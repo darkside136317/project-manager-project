@@ -23,6 +23,7 @@ Tiến độ từng phase: [docs/build-log/00-tong-quan-tien-do.md](docs/build-l
 Tài liệu:
 - [Hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG.md)
 - [Hướng dẫn thí điểm và kịch bản demo](docs/HUONG_DAN_THI_DIEM.md)
+- [Danh sách tính năng](docs/DANH_SACH_CHUC_NANG.md) và [kịch bản demo toàn bộ chức năng](docs/KICH_BAN_DEMO.md)
 - [Triển khai lên máy chủ](docs/DEPLOYMENT.md)
 - [Sao lưu và khôi phục](docs/SAO_LUU_KHOI_PHUC.md)
 - [Hiệu năng đo được](docs/HIEU_NANG.md)

@@ -1,6 +1,8 @@
 # Hướng dẫn thí điểm
 
-Thí điểm bắt đầu sau M7, khi hệ thống đã có lõi quản lý dự án, lớp thi công (BOQ, nhật ký, nghiệm thu) và cảnh báo. Tài liệu này dành cho người tổ chức thí điểm: cách dựng hệ thống, kịch bản demo trên dữ liệu mẫu, cách đưa một công trình thật vào, những gì cần quan sát và giới hạn hiện tại.
+Thí điểm bắt đầu sau M7, khi hệ thống đã có lõi quản lý dự án, lớp thi công (BOQ, nhật ký, nghiệm thu) và cảnh báo. Từ M12 hệ thống có thêm lớp lưu trữ hồ sơ dự án. Tài liệu này dành cho người tổ chức thí điểm: cách dựng hệ thống, kịch bản demo trên dữ liệu mẫu, cách đưa một công trình thật vào, những gì cần quan sát và giới hạn hiện tại.
+
+Kịch bản demo đầy đủ mọi chức năng (khoảng 3,5 giờ, có bản rút gọn 60 phút): [KICH_BAN_DEMO.md](KICH_BAN_DEMO.md).
 
 ## 1. Dựng hệ thống
 
@@ -21,7 +23,10 @@ Bootstrap làm các việc sau:
 - build image, tạo site, chạy thiết lập ERPNext;
 - cài các quy tắc cảnh báo mặc định.
 
-Sau đó dựng dữ liệu mẫu (trong thư mục `docker/`): trước là dự án nhà phố của lõi, rồi đến dự án nhà xưởng của lớp thi công.
+Sau đó dựng dữ liệu mẫu (trong thư mục `docker/`), đúng thứ tự:
+1. dự án nhà phố của lõi;
+2. dự án nhà xưởng của lớp thi công;
+3. hồ sơ lưu trữ của hai dự án trên, cùng một dự án nhà kho đã bàn giao (DEMO-LT01) có hồ sơ chờ nộp lưu và hồ sơ đã nộp lưu.
 
 ```bash
 docker compose exec backend bench --site pm.localhost execute project_manager.project_manager.setup.demo.up
@@ -29,6 +34,10 @@ docker compose exec backend bench --site pm.localhost execute project_manager.pr
 
 ```bash
 docker compose exec backend bench --site pm.localhost execute pm_construction.pm_construction.setup.demo.up
+```
+
+```bash
+docker compose exec backend bench --site pm.localhost execute pm_archive.pm_archive.setup.demo.up
 ```
 
 Địa chỉ:
@@ -46,6 +55,8 @@ Tài khoản quản trị là `Administrator`; mật khẩu nằm trong `docker/
 | `demo.kysu1@pm.localhost` | Nguyễn Kỹ Sư | Kỹ sư |
 | `demo.kysu2@pm.localhost` | Phạm Giám Sát | Kỹ sư |
 | `demo.totruong@pm.localhost` | Võ Tổ Trưởng | Tổ trưởng |
+| `demo.thukho@pm.localhost` | Đỗ Thủ Kho | Thủ kho (nhà xưởng) |
+| `demo.luutru@pm.localhost` | Đỗ Lưu Trữ | Nhóm quyền "Lưu trữ" (văn thư lưu trữ), không là thành viên dự án nào |
 
 Để đăng nhập bằng một người dùng mẫu, quản trị vào Quản trị → Người dùng → chọn người → "Gửi liên kết đặt mật khẩu", rồi mở liên kết đó.
 
@@ -126,7 +137,11 @@ Cũng trên nhà xưởng. Thủ kho mẫu là `demo.thukho@pm.localhost` (Đỗ
 
 Kịch bản `scripts/e2e/ui/site_flow.mjs` chạy các bước 2, 3, 4 (ghi ca), 5 (xác nhận) và 6.
 
-**Dựng lại dữ liệu mẫu nhà xưởng** sau khi demo (trong `docker/`):
+**Dựng lại dữ liệu mẫu nhà xưởng** sau khi demo (trong `docker/`). Lớp lưu trữ đã lập hồ sơ cho nhà xưởng, nên gỡ dữ liệu mẫu lưu trữ trước rồi dựng lại sau cùng:
+
+```bash
+docker compose exec backend bench --site pm.localhost execute pm_archive.pm_archive.setup.demo.down
+```
 
 ```bash
 docker compose exec backend bench --site pm.localhost execute pm_construction.pm_construction.setup.demo.down
@@ -134,6 +149,10 @@ docker compose exec backend bench --site pm.localhost execute pm_construction.pm
 
 ```bash
 docker compose exec backend bench --site pm.localhost execute pm_construction.pm_construction.setup.demo.up
+```
+
+```bash
+docker compose exec backend bench --site pm.localhost execute pm_archive.pm_archive.setup.demo.up
 ```
 
 ### Khối lượng công việc, hiệu suất, nhiều dự án (khoảng 10 phút)
@@ -174,7 +193,7 @@ Kịch bản `scripts/e2e/ui/people_flow.mjs` chạy các bước 1–4.
    - quản lý dự án duyệt hoặc từ chối (phải ghi lý do); người lập không tự duyệt;
    - duyệt thì chi phí cộng vào ngân sách đang dùng, công việc dời ngày cùng các việc phụ thuộc.
 4. **Trang "Báo cáo"** (thanh bên, nhóm Tổng quan):
-   - mười báo cáo theo nhóm Tiến độ, Nhân sự, Tài chính, Kiểm soát dự án, Thi công; mỗi báo cáo chỉ có dữ liệu trong phạm vi người xem;
+   - mười hai báo cáo theo nhóm Tiến độ, Nhân sự, Tài chính, Kiểm soát dự án, Thi công, Lưu trữ; mỗi báo cáo chỉ có dữ liệu trong phạm vi người xem;
    - xuất Excel, CSV, in, PDF có đầu trang công ty;
    - "Gửi theo lịch": hằng ngày, hằng tuần hoặc hằng tháng, PDF hoặc Excel. Mỗi người nhận nhận báo cáo theo quyền của chính họ; email chỉ đi khi hệ thống có tài khoản gửi email, thông báo trong ứng dụng luôn có. Quản lý dự án mẫu đã có lịch gửi "Tiến độ các dự án" sáng thứ Hai.
 5. **Tab "Công việc"**: "Xuất MS Project" ra tệp XML mở được bằng MS Project; "Nhập MS Project" đọc tệp XML (cây, ngày, mốc, phụ thuộc, người phụ trách) với bước xem trước.
@@ -184,6 +203,29 @@ Kịch bản `scripts/e2e/ui/people_flow.mjs` chạy các bước 1–4.
    - "Đóng dự án" (ghi kết luận) và "Mở lại".
 
 Kịch bản `scripts/e2e/ui/control_flow.mjs` chạy các bước 1–6.
+
+### Lưu trữ hồ sơ dự án (khoảng 10 phút)
+
+Cần dữ liệu mẫu lưu trữ (lệnh thứ ba ở mục 1). Người lưu trữ mẫu là `demo.luutru@pm.localhost` (Đỗ Lưu Trữ).
+
+1. **Quản lý dự án, nhà phố, tab "Hồ sơ lưu trữ":**
+   - mỗi danh mục hồ sơ một hồ sơ, trạng thái "Đang lập"; dòng "Còn thiếu" liệt kê danh mục bắt buộc chưa có tài liệu;
+   - "Cập nhật hồ sơ" xếp vào đúng hồ sơ tài liệu đã duyệt, biểu mẫu đã duyệt, ảnh mới. Hệ thống cũng tự làm mỗi đêm;
+   - mở một hồ sơ: sắp xếp, sửa số ký hiệu, ngày, tác giả, số tờ, trích yếu; chuyển tài liệu sang hồ sơ khác; thêm bản scan biên bản ký tay;
+   - ghi chỗ để bản giấy (Kho A › Giá 1 › Hộp …);
+   - quản lý dự án không có nút "Nộp lưu", chỉ có "Đề nghị nộp lưu".
+2. **Người lưu trữ, màn "Lưu trữ hồ sơ"** (thanh bên):
+   - thấy hồ sơ của mọi dự án dù không là thành viên; số hồ sơ chờ nộp lưu; lọc theo trạng thái, năm; tìm theo tiêu đề, trích yếu;
+   - dự án đã bàn giao DEMO-LT01: hồ sơ hợp đồng đã nộp lưu, có SHA-256 của hồ sơ, không còn sửa được, bản giấy ở Hộp 1;
+   - "Nộp lưu" một hồ sơ đang chờ: hệ thống tính SHA-256 từng tài liệu rồi khóa hồ sơ; tài liệu gốc không còn xóa được;
+   - "Lập gói nộp lưu" (Thông tư 05/2025/TT-BNV, gồm METS, EAD, PREMIS) rồi tải ZIP; "Mục lục (Excel)";
+   - "Kiểm tra toàn vẹn": đọc lại các tài liệu đã nộp lưu, so mã kiểm tra.
+3. **Trên điện thoại:**
+   - chỉ huy trưởng xem được hồ sơ của nhà xưởng nhưng không cập nhật được;
+   - kỹ sư được báo không xem được hồ sơ lưu trữ.
+4. **Báo cáo** (nhóm Lưu trữ): Mục lục hồ sơ, Mục lục văn bản trong hồ sơ; Excel, PDF, in.
+
+Kịch bản `scripts/e2e/ui/archive_flow.mjs` chạy các bước 1–3. Dựng lại dữ liệu mẫu lưu trữ: `pm_archive.pm_archive.setup.demo.down` rồi `.up`.
 
 ## 3. Đưa một công trình thật vào
 
@@ -217,6 +259,11 @@ Kịch bản `scripts/e2e/ui/control_flow.mjs` chạy các bước 1–6.
    - kỹ sư ghi nhật ký kèm khối lượng (được cả khi mất mạng); chỉ huy trưởng xác nhận;
    - kỹ sư đề xuất vật tư, ghi ca máy; tổ trưởng chấm công; thủ kho cấp phát; chỉ huy trưởng xác nhận chấm công;
    - khi công tác xong, lập biên bản nghiệm thu công việc, rồi duyệt.
+11. **Lưu trữ hồ sơ:**
+   - tạo tài khoản cho văn thư lưu trữ của công ty, gán nhóm quyền "Lưu trữ"; người này không cần là thành viên dự án;
+   - xác nhận Danh mục → Danh mục hồ sơ: các danh mục, danh mục nào bắt buộc, thời hạn bảo quản. Thời hạn mặc định là đề xuất (hồ sơ hoàn thành công trình để 10 năm), doanh nghiệp cần đối chiếu quy định hiện hành;
+   - ghi Danh mục → Kho lưu trữ: kho, phòng, giá, hộp đang dùng để bản giấy;
+   - trong lúc làm, quản lý dự án bấm "Cập nhật hồ sơ" và thêm bản scan các biên bản ký tay; khi đóng dự án, văn thư duyệt "Nộp lưu".
 
 ## 4. Quan sát và thu thập trong thí điểm
 
@@ -230,10 +277,12 @@ Kịch bản `scripts/e2e/ui/control_flow.mjs` chạy các bước 1–6.
 | Chuyển giai đoạn có đúng quy trình không? | Ô giai đoạn ở Tổng quan; Hoạt động gần đây |
 | Định mức có sát thực tế không? Hao hụt thật là bao nhiêu? | Tab Vật tư: chênh lệch theo công tác; cảnh báo "Vượt định mức vật tư" |
 | Chi phí thực tế có khớp sổ kế toán không? | Tab Chi phí so với báo cáo của ERPNext (theo dự án) |
+| Hồ sơ có đủ theo danh mục không? Có được nộp lưu kịp không? | Tab Hồ sơ lưu trữ (dòng "Còn thiếu"); màn Lưu trữ hồ sơ; cảnh báo "Hồ sơ chưa nộp lưu" |
+| Danh mục hồ sơ, thời hạn bảo quản có hợp với công ty không? | Danh mục → Danh mục hồ sơ; góp ý của văn thư lưu trữ |
 
 Ghi lại mỗi tuần: số cảnh báo theo loại, số cảnh báo được xác nhận, số cảnh báo phải leo thang, những cảnh báo người dùng thấy thừa.
 
-## 5. Giới hạn hiện tại (sẽ làm ở các phase sau)
+## 5. Giới hạn hiện tại
 
 - **Mua hàng** (PO, PR, hóa đơn) làm trong Desk của ERPNext; chưa có màn hình riêng. Danh mục vật tư (Item) cũng tạo trong Desk.
 - **Giờ tăng ca** được ghi trong chấm công nhưng chưa tính tiền.
@@ -242,7 +291,11 @@ Ghi lại mỗi tuần: số cảnh báo theo loại, số cảnh báo được 
 - **Chi phí thực tế của dự án chỉ dùng lõi** lấy từ Timesheet của ERPNext (chi phí nhân công); dữ liệu mẫu nhà phố chưa có timesheet nên chưa có AC. Mua hàng, hóa đơn chưa được tính vào AC.
 - **Báo cáo gửi theo lịch** đi vào phút thứ 5 của giờ đã chọn, theo giờ của hệ thống; email cần tài khoản gửi email của Frappe.
 - **MS Project**: chỉ trao đổi tệp XML (không đọc tệp .mpp); lịch làm việc, tài nguyên ngoài thành viên dự án, chi phí trong tệp không được nhập.
-- **Hồ sơ dự án** là tệp ZIP giữ trong hệ thống; chưa có cầu nối tự gửi sang hệ thống lưu trữ (điểm mở rộng `project_close_handlers` đã có).
+- **Lưu trữ hồ sơ** (M12) nằm ngay trong hệ thống, không qua hệ thống lưu trữ khác. Chưa có:
+  - khai thác hồ sơ cho người ngoài dự án (phiếu yêu cầu, duyệt, hạn sử dụng);
+  - quy trình hết hạn bảo quản và tiêu hủy (hiện chỉ hiện ngày hết hạn).
+
+  Muốn nộp cho một cơ quan lưu trữ khác thì xuất gói nộp lưu theo Thông tư 05/2025/TT-BNV.
 - **Kênh nhận:** cảnh báo chỉ đi qua thông báo trong ứng dụng và email; chưa có Zalo, SMS.
 - **Lịch chạy:** cảnh báo được đánh giá mỗi sáng 6 giờ, leo thang mỗi giờ. Một việc vừa quá hạn trong ngày sẽ được báo vào sáng hôm sau.
 - **Giờ yên lặng** chỉ áp dụng cho email; thông báo trong ứng dụng luôn đến.
