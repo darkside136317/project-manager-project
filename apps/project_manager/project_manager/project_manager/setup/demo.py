@@ -9,6 +9,7 @@ Forms: the general checklist is approved on 2.1, waits for approval on 2.3, and 
 Workload (M9): the second engineer is on leave three days next week; the weeks before are kept (performance trend).
 Control (M10): an approved budget by WBS section, three open risks (one high), an overdue issue, an approved change
 request (cost added, hand-over moved) and one waiting, a weekly report sent to the manager and the site commander.
+Brand (M13): a teal brand colour and no logo, so the shell shows the company's monogram (only when no colour is set).
 The demo accounts get no password: an administrator sets one (Người dùng → Gửi liên kết đặt mật khẩu) to log in as them.
 """
 
@@ -36,6 +37,7 @@ from project_manager.project_manager.services import (
 TEMPLATE_CODE = "DEMO-MAU"
 SIGNATURE = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 PROJECT_CODE = "DEMO-NP01"
+BRAND_COLOR = "#0f766e"
 PEOPLE = (
     ("demo.quanly@pm.localhost", "Trần Quản Lý", "Quản lý dự án"),
     ("demo.chihuy@pm.localhost", "Lê Chỉ Huy", "Chỉ huy trưởng"),
@@ -166,8 +168,18 @@ def up():
     _discussion(project, tasks, manager, commander, eng1)
     _people_weeks(today, eng2)
     _control(project, tasks, today, manager, commander, eng1)
+    _brand(BRAND_COLOR)
     frappe.db.commit()
     print(f"Demo created: {project} (template {template.name})")
+
+
+def _brand(colour) -> None:
+    """Set (or, with None, clear) the demo brand colour, leaving a colour an administrator chose alone."""
+    settings = frappe.get_single("PM Settings")
+    if (settings.brand_color or None) != (None if colour else BRAND_COLOR):
+        return
+    settings.brand_color = colour
+    settings.save(ignore_permissions=True)
 
 
 def _people_weeks(today, on_leave):
@@ -365,5 +377,6 @@ def down():
         frappe.db.delete("Notification Log", {"for_user": email})
         frappe.db.delete("PM Notification Preference", {"user": email})
         frappe.delete_doc("User", email, force=True, ignore_permissions=True, ignore_missing=True)
+    _brand(None)
     frappe.db.commit()
     print("Demo removed")

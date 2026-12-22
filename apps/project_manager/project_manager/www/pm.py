@@ -3,7 +3,8 @@
 The SPA is built by Vite into `public/spa` (see frontend/). This page only
   * keeps guests out (to the login page, back here afterwards) and website users out,
   * hands the SPA its boot data (user, company, CSRF token) as inline JSON,
-  * links the hashed JS/CSS files listed in Vite's manifest.
+  * links the hashed JS/CSS files listed in Vite's manifest,
+  * puts the company's brand in the page itself (colours, icons, name), so it shows from the first paint.
 """
 
 import json
@@ -45,5 +46,8 @@ def get_context(context):
     boot["lang"] = frappe.local.lang
     context.boot_json = inline_json(boot)
     context.pm_js, context.pm_css = entry_assets()
-    context.title = f"{boot['company'] or 'Quản lý dự án'} — Quản lý dự án"
+    brand = boot["brand"]
+    context.title = brand["name"]
+    context.brand = brand
+    context.brand_css = brand["css"]  # built from checked #rrggbb values only (services/branding.css)
     return context

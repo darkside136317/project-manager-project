@@ -38,8 +38,10 @@ def seed_all():
     ensure_task_paths()
     stop_erpnext_overdue_job()
     from project_manager.project_manager.policy import clear_cache
+    from project_manager.project_manager.services import branding
 
     clear_cache()
+    branding.apply_login()  # the company's name and logo on the sign-in page
 
 
 def ensure_roles():

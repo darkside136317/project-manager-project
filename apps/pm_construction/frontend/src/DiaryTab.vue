@@ -192,7 +192,7 @@ onMounted(() => {
           <legend class="label">Thời tiết</legend>
           <div class="flex flex-wrap gap-1.5">
             <button v-for="item in list?.weather || []" :key="item" type="button" class="rounded-full border px-3 py-1 text-sm"
-              :class="form.weather === item ? 'border-primary bg-primary text-white' : 'border-line'" :aria-pressed="form.weather === item"
+              :class="form.weather === item ? 'border-primary bg-primary text-on-primary' : 'border-line'" :aria-pressed="form.weather === item"
               @click="form.weather = form.weather === item ? '' : item">{{ item }}</button>
           </div>
         </fieldset>

@@ -71,7 +71,7 @@ function colors() {
   paletteTheme = theme;
   palette = {
     line: read("--pm-border", "#e2e8f0"), surface: read("--pm-surface", "#fff"), muted: read("--pm-surface-muted", "#f8fafc"),
-    ink: read("--pm-ink", "#1e293b"), soft: read("--pm-muted", "#64748b"), primary: read("--pm-primary", "#0a1f35"),
+    ink: read("--pm-ink", "#1e293b"), soft: read("--pm-muted", "#64748b"), primary: read("--pm-primary", "#1d4ed8"),
     danger: read("--pm-danger", "#dc2626"), warning: read("--pm-warning", "#d97706"), success: read("--pm-success", "#16a34a"),
   };
   return palette;

@@ -41,7 +41,7 @@ const remove = (index) => emit("update:modelValue", props.modelValue.filter((_it
     <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
       <li v-for="(item, index) in modelValue" :key="item.file" class="relative">
         <a :href="item.file" target="_blank" rel="noopener"><img :src="item.file" :alt="item.name || label" class="h-24 w-24 rounded-lg border border-line object-cover" /></a>
-        <button v-if="!readonly" class="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-danger text-white" type="button" aria-label="Bỏ ảnh" @click="remove(index)"><Icon name="x" :size="13" /></button>
+        <button v-if="!readonly" class="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-danger text-on-danger" type="button" aria-label="Bỏ ảnh" @click="remove(index)"><Icon name="x" :size="13" /></button>
       </li>
       <li v-if="!readonly">
         <label class="grid h-24 w-24 cursor-pointer place-items-center rounded-lg border border-dashed border-line-strong text-ink-muted hover:bg-surface-muted">

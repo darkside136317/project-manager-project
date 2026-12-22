@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from "vue";
+import { validHex } from "../lib/brand.js";
 import { selectOptions } from "../lib/doctype.js";
+import Icon from "./Icon.vue";
+import ImageInput from "./ImageInput.vue";
 import LinkSelect from "./LinkSelect.vue";
 import RichText from "./RichText.vue";
 import TableInput from "./TableInput.vue";
@@ -11,6 +14,9 @@ const props = defineProps({
   readOnly: { type: Boolean, default: false },
   error: { type: String, default: "" },
   linkFilters: { type: Object, default: null },
+  // the record the field belongs to: an "Attach Image" field uploads its picture onto it
+  doctype: { type: String, default: "" },
+  docname: { type: String, default: "" },
 });
 const emit = defineEmits(["update:modelValue"]);
 
@@ -83,6 +89,44 @@ const datetimeValue = computed(() => String(props.modelValue || "").replace(" ",
       @update:model-value="emit('update:modelValue', $event)"
     />
 
+    <div v-else-if="field.fieldtype === 'Color'" class="flex items-center gap-2">
+      <input
+        type="color"
+        class="color-swatch"
+        :value="validHex(modelValue) ? modelValue : '#ffffff'"
+        :disabled="disabled"
+        :aria-label="`${field.label}: bảng màu`"
+        @input="emit('update:modelValue', $event.target.value)"
+      />
+      <input
+        :id="id"
+        class="input max-w-[10rem] font-mono"
+        :class="{ 'is-invalid': invalid }"
+        :value="modelValue ?? ''"
+        :disabled="disabled"
+        placeholder="#rrggbb"
+        maxlength="7"
+        autocomplete="off"
+        spellcheck="false"
+        @input="emit('update:modelValue', $event.target.value.trim())"
+      />
+      <button v-if="modelValue && !disabled" class="btn btn-ghost btn-icon" type="button" :aria-label="`Bỏ ${field.label.toLowerCase()}`" @click="emit('update:modelValue', '')">
+        <Icon name="x" :size="16" />
+      </button>
+    </div>
+
+    <ImageInput
+      v-else-if="field.fieldtype === 'Attach Image'"
+      :input-id="id"
+      :model-value="modelValue || ''"
+      :doctype="doctype"
+      :docname="docname"
+      :fieldname="field.fieldname"
+      :label="field.label"
+      :disabled="disabled"
+      @update:model-value="emit('update:modelValue', $event)"
+    />
+
     <RichText
       v-else-if="field.fieldtype === 'Text Editor'"
       :input-id="id"
@@ -141,3 +185,16 @@ const datetimeValue = computed(() => String(props.modelValue || "").replace(" ",
     <p v-else-if="field.description" class="mt-1 text-xs text-ink-muted">{{ field.description }}</p>
   </div>
 </template>
+
+<style scoped>
+.color-swatch {
+  width: 3rem;
+  height: var(--pm-control-h);
+  flex-shrink: 0;
+  cursor: pointer;
+  border: 1px solid var(--pm-border);
+  border-radius: var(--pm-radius-sm);
+  background: var(--pm-surface);
+  padding: 3px;
+}
+</style>

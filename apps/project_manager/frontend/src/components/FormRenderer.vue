@@ -40,6 +40,8 @@ const shown = (section) => isVisible(section.depends_on, props.record) && stacke
           :read-only="locked(field)"
           :error="errors[field.fieldname] || ''"
           :link-filters="linkFilters(field)"
+          :doctype="meta.doctype"
+          :docname="record.name || ''"
           @update:model-value="record[field.fieldname] = $event"
         />
       </div>

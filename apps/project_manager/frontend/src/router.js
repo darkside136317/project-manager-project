@@ -48,6 +48,8 @@ export const routes = [
   { path: "/quan-tri/nhat-ky", name: "logs", component: LogsPage, meta: { title: "Nhật ký hệ thống" } },
   { path: "/quan-tri/giam-sat", name: "monitor", component: MonitorPage, meta: { title: "Giám sát hệ thống" } },
   { path: "/quan-tri/:slug", name: "admin-screen", component: MasterPage, meta: { title: "Quản trị", sources: ["admin"] } },
+  // the design system on one page, for administrators (not in the sidebar); loaded only when opened
+  { path: "/_mau-giao-dien", name: "style-guide", component: () => import("./pages/StyleGuidePage.vue"), meta: { title: "Mẫu giao diện", admin: true } },
   { path: "/khong-co-quyen", name: "forbidden", component: ForbiddenPage, meta: { title: "Không có quyền" } },
   ...moduleRoutes(),  // pages of the installed industry layers
   { path: "/:pathMatch(.*)*", name: "not-found", component: NotFound, meta: { title: "Không tìm thấy" } },
@@ -55,14 +57,15 @@ export const routes = [
 
 /** May the user open `path`? Administration pages only when the server put them in the sidebar (it still enforces
  * every call; this only avoids showing a page that would answer "no permission"). */
-export function routeAllowed(path, nav = boot.nav) {
+export function routeAllowed(path, nav = boot.nav, meta = {}) {
+  if (meta.admin) return Boolean(boot.user?.is_admin);
   if (!path.startsWith("/quan-tri/")) return true;
   return nav.flatMap((group) => group.items).some((item) => item.route.replace(/^\/pm/, "") === path);
 }
 
 export function createAppRouter(history = createWebHistory("/pm")) {
   const router = createRouter({ history, routes, scrollBehavior: () => ({ top: 0 }) });
-  router.beforeEach((to) => (routeAllowed(to.path) ? true : { name: "forbidden" }));
+  router.beforeEach((to) => (routeAllowed(to.path, boot.nav, to.meta) ? true : { name: "forbidden" }));
   router.afterEach(() => {
     pageTitle.value = "";
   });

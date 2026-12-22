@@ -106,6 +106,9 @@ doc_events = {
 }
 doc_events["Task"] = {"on_update": "project_manager.project_manager.services.progress.record_activity"}
 doc_events["Material Request"] = {"validate": "project_manager.project_manager.services.stock.copy_project"}
+# the brand falls back on the default Company and its main address (services/branding.py caches it)
+for _brand_source in ("Company", "Address"):
+    doc_events[_brand_source] = {"on_update": "project_manager.project_manager.services.branding.clear_cache"}
 doc_events["Timesheet"] = {
     "before_submit": _TASK + "timesheet_started",
     "before_cancel": _TASK + "timesheet_started",

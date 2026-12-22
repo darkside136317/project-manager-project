@@ -4,6 +4,7 @@ import { call } from "../lib/api.js";
 import { boot, initials } from "../lib/boot.js";
 import Icon from "./Icon.vue";
 import { clearOfflineData } from "../lib/pwa.js";
+import { density, toggleDensity } from "../lib/prefs.js";
 
 const emit = defineEmits(["change-password", "preferences"]);
 const open = ref(false);
@@ -20,7 +21,7 @@ async function logout() {
     await clearOfflineData();
     await call("logout", {}, { post: true });
   } finally {
-    window.location.assign("/dang-nhap");
+    window.location.assign("/login?redirect-to=/pm");
   }
 }
 </script>
@@ -28,7 +29,7 @@ async function logout() {
 <template>
   <div ref="root" class="relative">
     <button class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-muted" type="button" :aria-label="`Tài khoản: ${boot.user.full_name}`" :aria-expanded="open" aria-haspopup="menu" @click="open = !open">
-      <span class="grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-semibold text-white">{{ initials(boot.user.full_name) }}</span>
+      <span class="grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-semibold text-on-primary">{{ initials(boot.user.full_name) }}</span>
       <span class="hidden max-w-[160px] truncate text-sm font-medium sm:block">{{ boot.user.full_name }}</span>
       <Icon name="chevron-down" :size="14" class="text-ink-muted" />
     </button>
@@ -42,6 +43,10 @@ async function logout() {
       </button>
       <button class="flex w-full items-center gap-2 px-4 py-2 text-left text-sm hover:bg-surface-muted" type="button" role="menuitem" @click="open = false; emit('preferences')">
         <Icon name="bell" :size="16" /> Tùy chọn thông báo
+      </button>
+      <button class="flex w-full items-center gap-2 px-4 py-2 text-left text-sm hover:bg-surface-muted" type="button" role="menuitemcheckbox" :aria-checked="density === 'compact'" @click="toggleDensity">
+        <Icon name="sliders" :size="16" /> Hiển thị gọn
+        <Icon v-if="density === 'compact'" name="check" :size="16" class="ml-auto text-primary" />
       </button>
       <a class="flex items-center gap-2 px-4 py-2 text-sm text-ink no-underline hover:bg-surface-muted" href="/desk" role="menuitem">
         <Icon name="external-link" :size="16" /> ERPNext Desk

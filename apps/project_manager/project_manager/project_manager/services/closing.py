@@ -256,6 +256,6 @@ def build_dossier(project: str, user: str) -> str:
 
 def manifest_of(url: str) -> dict:
     file = frappe.get_doc("File", {"file_url": url})
-    with zipfile.ZipFile(io.BytesIO(file.get_content())) as archive:
+    with zipfile.ZipFile(io.BytesIO(file.get_content(encodings=()))) as archive:  # bytes, never decoded as text
         return json.loads(archive.read("manifest.json"))
 

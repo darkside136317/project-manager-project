@@ -1,0 +1,61 @@
+{#- The letterhead of every print (services/branding.py print_header(), set in PM Settings → "Đầu trang in").
+    Company: the logo, then name, address, phone, email and tax id.
+    State body (Nghị định 30/2020/NĐ-CP, Phụ lục I): the parent body and the body's name on the left, the national
+    title and motto on the right, then the place and date. Tables, not flex: wkhtmltopdf draws the PDF.
+    An included template does not inherit the page's autoescape: it turns it on itself. -#}
+{% autoescape true -%}
+<style>
+  .lh { width: 100%; border-collapse: collapse; margin: 0 0 12pt; }
+  .lh td { border: 0; padding: 0; vertical-align: top; background: none; }
+  .lh-company .lh-logo { width: 1%; padding-right: 10pt; }
+  .lh-company .lh-logo img { max-height: 52pt; max-width: 130pt; }
+  .lh-company .lh-info { font-size: 10pt; line-height: 1.4; }
+  .lh-company .lh-name { font-size: 12.5pt; font-weight: bold; text-transform: uppercase; }
+  .lh-company .lh-band { border-bottom: 1.5pt solid {{ letterhead.color }}; padding-bottom: 6pt; }
+  .lh-state { font-family: "Times New Roman", "Liberation Serif", "DejaVu Serif", serif; text-align: center; }
+  .lh-state .lh-left { width: 38%; padding-right: 6pt; }
+  .lh-state .lh-right { width: 62%; }
+  .lh-state .lh-parent { font-size: 12.5pt; text-transform: uppercase; }
+  .lh-state .lh-org { font-size: 12.5pt; font-weight: bold; text-transform: uppercase; }
+  .lh-state .lh-nation { font-size: 12pt; font-weight: bold; white-space: nowrap; }
+  .lh-state .lh-motto { font-size: 13.5pt; font-weight: bold; }
+  .lh-state .lh-motto span { border-bottom: 0.75pt solid #000; padding-bottom: 1pt; }
+  .lh-state .lh-rule { width: 40%; margin: 2pt auto 0; border-top: 0.75pt solid #000; }
+  .lh-state .lh-date { font-size: 13pt; font-style: italic; padding-top: 8pt; }
+</style>
+{%- if letterhead.state %}
+<table class="lh lh-state" data-letterhead="state">
+  <tr>
+    <td class="lh-left">
+      {% if letterhead.parent_org %}<div class="lh-parent">{{ letterhead.parent_org }}</div>{% endif %}
+      <div class="lh-org">{{ letterhead.name }}</div>
+      <div class="lh-rule"></div>
+    </td>
+    <td class="lh-right">
+      <div class="lh-nation">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+      <div class="lh-motto"><span>Độc lập - Tự do - Hạnh phúc</span></div>
+    </td>
+  </tr>
+  <tr>
+    <td></td>
+    <td class="lh-date">{{ letterhead.place or "......" }}, ngày {{ letterhead.day }} tháng {{ letterhead.month }} năm {{ letterhead.year }}</td>
+  </tr>
+</table>
+{%- else %}
+<table class="lh lh-company" data-letterhead="company">
+  <tr>
+    {% if letterhead.logo %}<td class="lh-logo lh-band"><img src="{{ letterhead.logo }}" alt=""></td>{% endif %}
+    <td class="lh-info lh-band">
+      <div class="lh-name">{{ letterhead.name }}</div>
+      {% if letterhead.address %}<div>{{ letterhead.address }}</div>{% endif %}
+      {% if letterhead.phone or letterhead.email %}<div>
+        {%- if letterhead.phone %}Điện thoại: {{ letterhead.phone }}{% endif %}
+        {%- if letterhead.phone and letterhead.email %} · {% endif %}
+        {%- if letterhead.email %}Email: {{ letterhead.email }}{% endif -%}
+      </div>{% endif %}
+      {% if letterhead.tax_id %}<div>Mã số thuế: {{ letterhead.tax_id }}</div>{% endif %}
+    </td>
+  </tr>
+</table>
+{%- endif %}
+{%- endautoescape %}

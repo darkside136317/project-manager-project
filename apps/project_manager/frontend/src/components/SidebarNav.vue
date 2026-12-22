@@ -33,7 +33,7 @@ watch(() => route.path, (path) => {
       <h2 class="m-0">
         <button type="button" class="nav-group-toggle" :aria-expanded="Boolean(expanded[group.group])" :aria-controls="`nav-group-${index}`" @click="toggleGroup(group.group)">
           <span class="min-w-0 flex-1 truncate text-left">{{ group.group }}</span>
-          <span v-if="groupBadge(group)" class="rounded-full bg-accent px-1.5 text-[10px] font-semibold text-primary">{{ groupBadge(group) }}</span>
+          <span v-if="groupBadge(group)" class="rounded-full bg-primary px-1.5 text-[10px] font-semibold text-on-primary">{{ groupBadge(group) }}</span>
           <Icon name="chevron-right" :size="14" class="nav-group-chevron" :class="{ 'is-open': expanded[group.group] }" />
         </button>
       </h2>
@@ -53,7 +53,7 @@ watch(() => route.path, (path) => {
         >
           <Icon :name="item.icon" :size="18" />
           <span class="truncate">{{ item.label }}</span>
-          <span v-if="item.badge" class="ml-auto rounded-full bg-accent px-2 text-xs font-semibold text-primary" :aria-label="`${item.badge} cần xử lý`">{{ item.badge }}</span>
+          <span v-if="item.badge" class="ml-auto rounded-full bg-primary px-2 text-xs font-semibold text-on-primary" :aria-label="`${item.badge} cần xử lý`">{{ item.badge }}</span>
         </a>
       </RouterLink>
       </div>
@@ -67,9 +67,9 @@ watch(() => route.path, (path) => {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 8px;
-  color: rgba(255, 255, 255, 0.78);
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--pm-radius-md);
+  color: var(--pm-sidebar-ink);
   text-decoration: none;
   font-size: 0.875rem;
   border-left: 3px solid transparent;
@@ -80,26 +80,24 @@ watch(() => route.path, (path) => {
   width: 100%;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.6rem 0.75rem;
+  padding: 0.55rem 0.75rem 0.35rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--pm-radius-md);
   background: transparent;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--pm-sidebar-muted);
   cursor: pointer;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
-.nav-group-toggle:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
-.nav-group-toggle:focus-visible { outline: 2px solid var(--pm-accent); outline-offset: -2px; }
+.nav-group-toggle:hover { background: var(--pm-sidebar-hover); color: var(--pm-ink); }
+.nav-group-toggle:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: -2px; }
 .nav-group-chevron { flex: none; transition: transform 0.15s; }
 .nav-group-chevron.is-open { transform: rotate(90deg); }
-.nav-item:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.nav-item:hover { background: var(--pm-sidebar-hover); color: var(--pm-ink); }
 .nav-item.is-active {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  border-left-color: var(--pm-accent);
+  background: var(--pm-sidebar-active-bg);
+  color: var(--pm-sidebar-active-ink);
+  border-left-color: var(--pm-primary);
   font-weight: 600;
 }
 </style>

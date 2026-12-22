@@ -2,32 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---------------------------------------------------------------------------
-   Dark theme: only the staff app sets data-theme, so the legacy pages keep their look.
-   --------------------------------------------------------------------------- */
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --pm-ink: #e6edf5;
-  --pm-ink-soft: #c3cfdd;
-  --pm-muted: #93a4b8;
-  --pm-subtle: #6c7f95;
-  --pm-border: #1f3047;
-  --pm-border-strong: #2c4260;
-  --pm-surface: #0f2034;
-  --pm-surface-muted: #132840;
-  --pm-background: #08131f;
-  --pm-primary: #4b8bd1;
-  --pm-primary-hover: #6aa2e0;
-  --pm-primary-soft: #12304d;
-  --pm-accent-soft: #2a2410;
-  --pm-success-soft: #0f2e25;
-  --pm-warning-soft: #33260c;
-  --pm-danger-soft: #3a1618;
-  --pm-info-soft: #0f2a4a;
-  --pm-brand-navy: #06121f;
-  --pm-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --pm-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
-}
+/* Colours, the dark theme and the two densities are tokens: src/styles/tokens.css. */
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
@@ -36,54 +11,83 @@ html[data-theme="dark"] {
     margin: 0;
     font-size: 14px;
     line-height: 1.5;
+    font-feature-settings: "cv11", "ss01";  /* Inter: plain "1" and open digits, easier to tell apart in tables */
   }
-  :focus-visible { outline: 2px solid var(--pm-accent); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
   h1, h2, h3 { margin: 0; }
 }
 
 @layer components {
+  /* Buttons: .btn (secondary look), .btn-primary, .btn-soft, .btn-danger, .btn-ghost; .btn-sm and .btn-icon for size */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-3.5 py-2
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-3 py-1.5
       text-sm font-medium text-ink transition-colors;
     cursor: pointer;
-    min-height: 38px;
+    min-height: var(--pm-control-h);
   }
   .btn:hover:not(:disabled) { @apply bg-surface-muted; }
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-  .btn-primary { @apply border-transparent bg-primary text-white; }
+  .btn-primary { @apply border-transparent bg-primary text-on-primary; }
   .btn-primary:hover:not(:disabled) { @apply bg-primary-hover; }
-  .btn-danger { @apply border-transparent bg-danger text-white; }
+  .btn-soft { @apply border-transparent bg-primary-soft text-primary; }
+  .btn-soft:hover:not(:disabled) { @apply bg-primary-soft; filter: brightness(0.97); }
+  .btn-danger { @apply border-transparent bg-danger text-on-danger; }
   .btn-danger:hover:not(:disabled) { filter: brightness(0.92); background: var(--pm-danger); }
   .btn-ghost { @apply border-transparent bg-transparent; }
-  .btn-icon { @apply px-2; min-width: 36px; }
+  .btn-sm { @apply gap-1.5 px-2.5 py-1 text-xs; min-height: 28px; }
+  .btn-icon { @apply px-2; min-width: var(--pm-control-h); }
+  .btn-sm.btn-icon { @apply px-1.5; min-width: 28px; }
 
   .input {
-    @apply block w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink;
-    min-height: 38px;
+    @apply block w-full rounded-md border border-line-strong bg-surface px-3 py-1.5 text-sm text-ink;
+    min-height: var(--pm-control-h);
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
+  .input:focus { border-color: var(--pm-primary); box-shadow: 0 0 0 3px var(--pm-primary-soft); outline: none; }
   .input::placeholder { color: var(--pm-subtle); }
   .input:disabled, .input[readonly] { @apply bg-surface-muted text-ink-muted; cursor: not-allowed; }
   .input.is-invalid { border-color: var(--pm-danger); }
   textarea.input { min-height: 84px; resize: vertical; }
 
+  /* Cards and page sections */
   .card { @apply rounded-xl border border-line bg-surface shadow-card; }
-  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-muted; }
+  .card-flat { @apply rounded-xl border border-line bg-surface; }
+  .card-body { padding: var(--pm-card-p); }
+  .section-title { @apply m-0 text-sm font-semibold text-ink; }
+  .label { @apply mb-1 block text-[13px] font-medium text-ink-soft; }
 
-  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
+  /* A figure on a card: .kpi > .kpi-label + .kpi-value (+ .kpi-note) */
+  .kpi { @apply rounded-xl border border-line bg-surface shadow-card; padding: var(--pm-card-p); }
+  .kpi-label { @apply m-0 text-xs font-medium text-ink-muted; }
+  .kpi-value { @apply m-0 mt-1 text-2xl font-semibold leading-tight text-ink; font-variant-numeric: tabular-nums; }
+  .kpi-note { @apply m-0 mt-0.5 text-xs text-ink-muted; }
+
+  /* A row of filters and actions above a list */
+  .toolbar { @apply flex flex-wrap items-end gap-3; }
+
+  /* Status labels: never break inside one */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+    white-space: nowrap;
+  }
   .badge-success { @apply bg-success-soft text-success; }
-  .badge-muted { @apply bg-surface-muted text-ink-muted; }
+  .badge-muted { @apply bg-surface-muted text-ink-muted; box-shadow: inset 0 0 0 1px var(--pm-border); }
   .badge-info { @apply bg-info-soft text-info; }
   .badge-warning { @apply bg-warning-soft text-warning; }
   .badge-danger { @apply bg-danger-soft text-danger; }
 
+  /* Figures: digits of the same width, right-aligned, so columns line up */
+  .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
   .table-wrap { @apply relative overflow-x-auto; }
-  .data-table { @apply w-full border-collapse text-sm; }
+  .data-table { @apply w-full border-collapse text-sm; font-variant-numeric: tabular-nums; }
   .data-table th {
-    @apply border-b border-line bg-surface-muted px-4 py-2.5 text-left text-xs font-semibold uppercase
-      tracking-wide text-ink-muted;
+    @apply border-b border-line bg-surface-muted text-left text-xs font-semibold text-ink-muted;
+    padding: calc(var(--pm-cell-py) - 1px) var(--pm-cell-px);
     white-space: nowrap;
   }
-  .data-table td { @apply border-b border-line px-4 py-3 align-middle; }
+  .data-table td { @apply border-b border-line align-middle; padding: var(--pm-cell-py) var(--pm-cell-px); }
+  .data-table th.num, .data-table td.num { text-align: right; }
   .data-table tbody tr:last-child td { border-bottom: 0; }
   .data-table tbody tr.is-clickable { cursor: pointer; }
   .data-table tbody tr.is-clickable:hover { @apply bg-surface-muted; }

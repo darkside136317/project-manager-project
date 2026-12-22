@@ -4,6 +4,7 @@ const empty = {
   csrf_token: "",
   user: { name: "", full_name: "", roles: [], capabilities: [], is_admin: false, all_projects: false },
   company: "",
+  brand: null, // name, logo, colour and icons of the company (lib/brand.js)
   version: "",
   home: "/pm",
   lang: "vi",

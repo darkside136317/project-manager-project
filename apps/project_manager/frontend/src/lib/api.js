@@ -159,6 +159,9 @@ export const api = {
   get: (doctype, name) => call(`${BASE}.crud.get`, { doctype, name }),
   save: (doctype, values, name = null) => call(`${BASE}.crud.save`, { doctype, values, name }, { post: true }),
   remove: (doctype, name) => call(`${BASE}.crud.delete`, { doctype, name }, { post: true }),
+  /** FormData: doctype, name, fieldname and the picture in `file`, for an "Attach Image" field. */
+  uploadImage: (form) => call(`${BASE}.crud.upload_image`, form, { post: true }),
+  brand: () => call(`${BASE}.boot.brand`),
   linkSearch: (doctype, txt = "", filters = null) => call(`${BASE}.crud.link_search`, { doctype, txt, filters }),
   treeChildren: (doctype, parent = null, filters = null) =>
     call(`${BASE}.crud.tree_children`, { doctype, parent, filters }),

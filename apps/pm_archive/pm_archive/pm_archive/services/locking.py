@@ -36,10 +36,10 @@ def chunks_of(item) -> tuple:
         if not name:
             raise MissingContent(f"{item.file_url}: không còn tệp")
         try:
-            content = frappe.get_doc("File", name).get_content()
+            # bytes as stored: plain get_content() may decode a small file as windows-1252 text
+            data = frappe.get_doc("File", name).get_content(encodings=())
         except Exception as error:  # noqa: BLE001
             raise MissingContent(f"{item.file_url}: {error}") from error
-        data = content.encode() if isinstance(content, str) else content
         return iter([data]), item.content_type, len(data)
     raise MissingContent(_("Tài liệu không có tệp"))
 

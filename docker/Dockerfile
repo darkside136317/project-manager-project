@@ -39,6 +39,10 @@ RUN sed -i -e '/location \/socket.io/,/proxy_pass/ s|proxy_set_header Origin .*;
     && grep -q 'proxy_set_header Origin http://${FRAPPE_SITE_NAME_HEADER}:8000;' /templates/nginx/frappe.conf.template \
     && grep -q 'proxy_set_header Host ${FRAPPE_SITE_NAME_HEADER}:8000;' /templates/nginx/frappe.conf.template
 
+# Prints ask for Times New Roman (the state letterhead of Nghị định 30/2020); in the PDF (wkhtmltopdf) Liberation Serif
+# stands in for it with the same letter widths, so a page breaks where it does on paper printed from the browser.
+RUN apt-get update     && apt-get install -y --no-install-recommends fonts-liberation2     && rm -rf /var/lib/apt/lists/*
+
 USER frappe
 WORKDIR /home/frappe/frappe-bench
 

@@ -1,0 +1,214 @@
+# M13 — Giao diện cho doanh nghiệp, tổ chức
+
+## 1. Bối cảnh và lựa chọn
+
+Sau M12, hệ thống đã đủ chức năng (19 phân hệ, 131 chức năng). Giao diện SPA `/pm` được dựng dần theo từng mốc nên còn ba vấn đề:
+- mang màu riêng của một công ty xây dựng (navy + hổ phách, viết cứng);
+- trang chủ chỉ là lưới lối tắt;
+- mỗi màn hình tự trình bày theo một kiểu.
+
+Khảo sát chi tiết trên mã nguồn và 61 ảnh e2e đã chỉ ra các điểm sau:
+- 22 tab dự án nằm trên một hàng cuộn ngang;
+- chưa có hộp "Chờ tôi duyệt";
+- bảng không thống nhất;
+- chữ trên huy hiệu không đạt WCAG AA (2,1–3,6:1);
+- email bị in vào ô địa chỉ ở đầu trang báo cáo.
+
+Người dùng đã chốt:
+
+| Câu hỏi | Lựa chọn |
+|---|---|
+| Thương hiệu | **Mỗi công ty tự đặt** logo, màu chủ đạo, tên (D22) |
+| Phạm vi | **Làm toàn diện**, khoảng 6 tuần, chia U1–U7 |
+| Mẫu in | **Cả hai**, chọn trong cài đặt: đầu trang doanh nghiệp có logo, hoặc thể thức NĐ 30/2020 |
+| Phong cách | **Sáng, trung tính**: thanh bên sáng, màu thương hiệu chỉ ở điểm nhấn |
+
+Các giai đoạn:
+
+| | Nội dung | Trạng thái |
+|---|---|---|
+| U1 | Hệ thống thiết kế v2: token, mật độ, font, thành phần, trang mẫu | ✅ Xong |
+| U2 | Thương hiệu theo công ty, manifest, trang đăng nhập, đầu trang in (D22) | ✅ Xong, chờ duyệt |
+| U3 | Khung và điều hướng: breadcrumb, thanh bên thu gọn, dự án ghim, nhóm tab (D24) | ⏳ |
+| U4 | `DataTable` v2, thanh lọc chung, form và drawer | ⏳ |
+| U5 | Trang làm việc theo vai trò, hộp "Chờ tôi duyệt" (D23) | ⏳ |
+| U6 | Rà từng màn hình, màu biểu đồ | ⏳ |
+| U7 | Tiếp cận (axe), tải lười, tài liệu | ⏳ |
+
+**Ràng buộc chung cho mọi giai đoạn:**
+- Không đổi URL hay slug tab.
+- Giữ nguyên nhãn, vai trò ARIA và `data-*` mà e2e và vitest dùng.
+- Ở 390 px không có màn hình nào cuộn ngang.
+- Lớp ngành vẫn cắm vào như cũ.
+- Không sửa mã ERPNext/Frappe.
+- Không dùng CDN.
+
+## 2. U1 — Hệ thống thiết kế v2
+
+### Token (`frontend/src/styles/tokens.css`)
+
+- **Một file chứa mọi token**, cả giao diện tối (trước đây phần tối nằm trong `app.css`) và hai mức mật độ.
+- **Bảng màu trung tính:**
+  - chữ: `ink #1c2433`, `ink-soft`, `muted #566174`; `subtle` chỉ dùng cho placeholder, chữ bị khóa và trang trí;
+  - nền trang `#f4f6f9`, mặt thẻ trắng.
+- **Màu thương hiệu mặc định:** xanh `#1d4ed8`, kèm `primary-hover`, `primary-soft` và **`on-primary`** (màu chữ đặt trên nền thương hiệu). U2 sẽ cho server ghi đè bốn biến này bằng màu của công ty.
+- **Màu trạng thái:** `success`, `warning`, `danger`, `info` dùng sắc đậm đạt 4,5:1 trên nền trắng *và* trên nền `-soft` của chính nó. Vì vậy không cần thêm biến `-fg` riêng: mọi chỗ đang dùng `text-danger` hay `badge-warning` tự đạt chuẩn mà không phải sửa markup. Thêm `on-danger` cho chữ trên nền đỏ.
+- **Giao diện tối:** màu thương hiệu sáng `#60a5fa`, chữ trên nó tối (`on-primary #0b1220`). Trước đây chữ trắng trên `#4b8bd1` chỉ đạt 3,5:1.
+- **Thanh bên:** có nhóm token riêng `--pm-sidebar-*`, nền sáng, viền phải. Phần cấu trúc (thu gọn, dự án ghim) để U3.
+- **Hình khối:** bo góc 6/8/12 px, bóng nhẹ hơn; bỏ các token `glass`, `glow`, `gradient`, `brand-navy`.
+- **Tên biến:** giữ `--pm-primary*` làm tên chuẩn. Tailwind và khoảng 50 chỗ trong mã đang đọc tên này, nên không đặt bí danh `--pm-brand*` như dự kiến trong kế hoạch.
+
+### Mật độ
+
+- `html[data-density="compact|comfortable"]` quyết định chiều cao ô nhập và nút (34/38 px), đệm ô bảng và đệm thẻ.
+- Mặc định "Gọn" khi màn hình rộng từ 1024 px, "Thoáng" trên điện thoại. Mặc định không được lưu như một lựa chọn: người dùng đổi thiết bị thì mặc định đổi theo.
+- `lib/theme.js` được thay bằng `lib/prefs.js` (theme và density). Menu tài khoản có thêm mục "Hiển thị gọn" (`menuitemcheckbox`).
+
+### Kiểu chữ
+
+- Inter Variable (OFL 1.1, gói `@fontsource-variable/inter` 5.3.2) do `src/styles/font.css` khai báo.
+- Chỉ lấy hai subset: latin (48 KB) và vietnamese (10 KB). Vite đóng gói chúng vào `public/spa/assets`, nên chạy được offline và không cần CDN.
+- Segoe UI và font hệ thống vẫn là font dự phòng.
+- `font-feature-settings: "cv11", "ss01"` cho số 1 dạng thẳng và các chữ số dễ phân biệt.
+- Bảng dùng `tabular-nums`.
+
+### Lớp thành phần (`frontend/src/styles/app.css`)
+
+- **Giữ nguyên mọi lớp đã có**, nên các màn hình cũ không phải sửa.
+- **Thêm mới:**
+  - `btn-sm`, `btn-soft` (nền thương hiệu nhạt);
+  - `card-flat`, `card-body`, `section-title`;
+  - `kpi`, `kpi-label`, `kpi-value`, `kpi-note`;
+  - `toolbar`, `num`.
+- **`badge`:** `white-space: nowrap`, nên "Chờ nộp lưu" không còn bị xuống dòng.
+- **`label` và đầu bảng:** bỏ chữ in hoa giãn cách, chuyển sang chữ thường cỡ 12–13 px.
+- **`input`:** khi focus có viền và vầng sáng màu thương hiệu.
+- **Ô nhập, nút và ô bảng** lấy kích thước từ biến mật độ.
+- **Chữ trên nền màu:** các chỗ ghép `bg-primary text-white` hoặc `bg-danger text-white` (avatar, nút bật/tắt trong Trao đổi, Dòng thời gian, BOQ, Nhật ký, số đếm chuông, nút xóa ảnh) đổi sang `text-on-primary` / `text-on-danger`.
+- **Tailwind** (`tailwind.config.js`) có thêm `on-primary`, `on-danger`; font `Inter Variable` đứng đầu danh sách.
+
+### Trang mẫu thành phần
+
+- `/pm/_mau-giao-dien` (`pages/StyleGuidePage.vue`) bày đủ thành phần trên một trang: màu, chữ, nút, ô nhập, nhãn trạng thái, thẻ số liệu, bảng, trạng thái trống. Có nút đổi giao diện và mật độ ngay trên trang.
+- Chỉ quản trị viên mở được: route có `meta.admin`, `routeAllowed()` kiểm `boot.user.is_admin`. Trang không có trên thanh bên.
+- Đây là route đầu tiên tải lười (`() => import()`), thành chunk riêng 7,5 KB.
+
+## 3. Kiểm tra U1
+
+- **vitest:** 286/286 đạt (trước: 228). `tests/tokens.test.js` mới kiểm:
+  - mọi cặp chữ/nền đạt 4,5:1 ở cả hai giao diện: chữ thường, chữ phụ, màu thương hiệu, 4 màu trạng thái trên mặt thẻ và trên nền nhạt của chính nó, chữ trên nền thương hiệu và nền đỏ, chữ trên thanh bên;
+  - placeholder đạt 3:1;
+  - mọi token Tailwind đọc đều có giá trị;
+  - mức "Gọn" nhỏ hơn mức "Thoáng";
+  - mật độ mặc định và việc ghi nhớ lựa chọn.
+
+  `tests/boot.test.js` có thêm kiểm tra: trang mẫu chỉ mở cho quản trị viên.
+- **Build** (`vite build`): CSS 37,5 KB (gzip 8,6 KB), hai file font 58,7 KB. JS chính 771,6 KB (gzip 228,9 KB) như trước; việc tách chunk thuộc U7.
+- **Kịch bản mới `scripts/e2e/ui/ui_tour.mjs`:**
+  - chỉ đọc, đi qua 12 màn hình chính ở 4 cấu hình (sáng/tối × máy tính 1366 px gọn / điện thoại 390 px thoáng);
+  - kiểm `data-theme`, `data-density`, không cuộn ngang trên điện thoại, không có lỗi trên trang;
+  - ảnh lưu ở `out/ui/<giao diện>-<thiết bị>/`.
+
+  Lần chạy cuối: 48 ảnh, đạt hết.
+- `scripts/ci/check_repo.py`: 0 lỗi.
+- **Bước SPA của Dockerfile** (`docker build --target spa`) từ bản làm việc: `npm ci` sạch trên Linux với lockfile mới, 286/286 test, build đạt. Phía Python không đổi trong U1.
+
+## 4. Kết quả các kịch bản e2e
+
+| Kịch bản | Kết quả |
+|---|---|
+| `forms_flow`, `schedule_flow`, `discussion_flow` | Đạt |
+| `construction_flow` | Lần đầu **không đạt**: màn Nghiệm thu trên điện thoại rộng 401 px. Nguyên nhân là `white-space: nowrap` mới thêm vào `.btn` khiến nút nhãn dài ("Biên bản nghiệm thu giai đoạn, bộ phận…") không xuống dòng. Đã bỏ dòng đó; chạy lại đạt |
+| `ui_tour` | Lần đầu bắt được trang mẫu cuộn ngang ở 390 px (dòng số dùng `.num` không xuống dòng; lưới bọc trang có cột `auto` bị bảng kéo rộng). Đã sửa (`grid-cols-1`); chạy lại đạt |
+| `people_flow` | 2 kiểm tra **không đạt**: xung đột cần trục, năng suất tổ. Cả hai đọc thẳng API theo cửa sổ thời gian (6 tuần từ thứ Hai này, 4 tuần gần nhất), trong khi dữ liệu demo tạo từ tháng 11. Đây là dữ liệu cũ theo ngày, không liên quan giao diện. Cần dựng lại demo |
+| `pilot_flow`, `site_flow`, `control_flow`, `archive_flow` | Chưa chạy: các kịch bản này đổi dữ liệu demo, phải dựng lại demo trước và sau khi chạy. Sẽ chạy cả 10 kịch bản cùng một lần dựng lại demo vào cuối U3, khi điều hướng thay đổi (rủi ro chính với e2e) |
+| `gantt_perf` | Chưa chạy (cần seed dự án lớn riêng; U1 không đổi logic vẽ) |
+
+Không có nhãn, vai trò ARIA hay thuộc tính `data-*` nào bị đổi trong U1.
+
+## 5. U2 — Thương hiệu theo công ty (D22)
+
+### Dữ liệu (PM Settings)
+
+Hai mục mới đứng đầu màn "Thiết lập hệ thống":
+
+| Mục | Trường | Để trống thì |
+|---|---|---|
+| Nhận diện thương hiệu | Tên hiển thị | tên công ty trong ERPNext |
+| | Tên ngắn (≤ 12 ký tự, dưới biểu tượng trên điện thoại) | cắt từ tên, bỏ phần "Công ty Cổ phần…" |
+| | Màu chủ đạo, màu nhấn | xanh mặc định; không có màu nhấn riêng |
+| | Logo, logo cho giao diện tối, biểu tượng ứng dụng | logo công ty trong ERPNext; biểu tượng mặc định theo màu chủ đạo |
+| | Dùng logo và tên ở trang đăng nhập (bật sẵn) | |
+| Đầu trang in | Kiểu: "Doanh nghiệp" / "Cơ quan nhà nước (NĐ 30/2020)" | Doanh nghiệp |
+| | Cơ quan chủ quản, địa danh (chỉ hiện với kiểu NĐ 30) | |
+| | Địa chỉ, điện thoại, email, mã số thuế | lấy từ Company và địa chỉ chính của công ty |
+
+Bốn trường ẩn `icon_192`, `icon_512`, `icon_maskable`, `icon_apple` giữ đường dẫn các biểu tượng đã vẽ.
+
+### Service `services/branding.py`
+
+- **`brand()`** ghép thiết lập với Company, cache trong Redis. Cache bị xóa khi lưu PM Settings, Company hoặc Address (`doc_events`).
+- **`palette(màu)`** tính các sắc độ cho cả hai giao diện, luôn đạt 4,5:1:
+  - giao diện sáng: làm đậm dần màu đến khi chữ trắng trên nó *và* chính nó trên nền nhạt (tint 92 %) đều đọc rõ;
+  - giao diện tối: làm sáng dần đến khi nó đọc rõ trên hai mặt nền tối và trên nền nhạt tối (tint 80 %); chữ trên nó tối.
+
+  Ví dụ: cam `#f59e0b` thành `#935f07` ở giao diện sáng, giữ nguyên ở giao diện tối; đỏ `#e11d48` thành `#cf1b42`. Màn thiết lập báo khi màu bị đổi.
+- **`css()`** chỉ nhận giá trị đã kiểm `#rrggbb`, nên không có gì người dùng gõ lọt vào CSS.
+- **Biểu tượng ứng dụng** (`services/icon_art.py`, Pillow): khi đổi màu, màu nhấn hoặc ảnh biểu tượng, server vẽ 4 cỡ (192, 512, maskable 512 với vùng an toàn 80 %, 180 cho iOS) thành file public, tên kèm mã băm nội dung. Không có thương hiệu thì dùng 4 file mặc định trong `public/icons`.
+- **Trang đăng nhập** của Frappe đọc logo và tên từ Website Settings. Khi bật "Dùng logo và tên ở trang đăng nhập", server ghi `app_logo` (logo, hoặc biểu tượng ứng dụng khi chưa có logo), `app_name`, `favicon` vào Website Settings: lúc lưu thiết lập và sau mỗi lần migrate. Tắt đi thì chỉ xóa những giá trị chính nó đã ghi; giá trị quản trị viên tự đổi được giữ lại. Không chèn CSS hay sửa mã của Frappe.
+
+### Đưa ra giao diện
+
+- **`www/pm.html`** chèn `<style id="pm-brand">` ngay sau CSS của SPA, thẻ meta `theme-color`, favicon và apple-touch-icon theo thương hiệu, nên màu đúng từ lần vẽ đầu tiên, không bị nháy. Tiêu đề tab là tên công ty.
+- **Manifest PWA** không còn là file tĩnh (`public/manifest.json` đã xóa) mà là endpoint `api/boot.manifest` (GET, cho cả khách, `application/manifest+json`): tên, tên ngắn, màu, biểu tượng theo thương hiệu.
+- **Boot data** có khóa `brand`. `lib/brand.js` giữ nó dạng reactive và chứa bản JS của `palette()`/`css()`; test hai bên kiểm cùng một bảng màu tham chiếu.
+- **Thanh bên** hiện logo (bản tối khi dùng giao diện tối), hoặc chữ viết tắt trên nền màu thương hiệu: "Công ty TNHH Một thành viên An Phát" thành "AP"; có tên ngắn do quản trị viên đặt thì lấy theo tên ngắn.
+- **Màn thiết lập** có khung "Xem trước nhận diện" (thanh bên thu nhỏ, nút, liên kết, nhãn), cảnh báo khi màu bị làm đậm, nút "Về mặc định". Màu đổi trên toàn trang ngay khi gõ; rời trang mà không lưu thì trả lại màu cũ; lưu xong thì áp thương hiệu mới mà không cần tải lại trang.
+- **Form chung** vẽ được hai kiểu trường mới:
+  - Color: ô chọn màu cạnh ô gõ mã hex;
+  - Attach Image: ảnh xem trước trên nền ô caro, nút "Tải ảnh"/"Đổi ảnh"/"Bỏ ảnh".
+
+  Ảnh đi qua endpoint mới `api.crud.upload_image`: chỉ cho trường Attach Image của màn đã đăng ký, người tải phải có quyền sửa bản ghi, chỉ nhận PNG/JPG/WebP (không SVG vì SVG public có thể chứa script), tối đa 2 MB và 4096 px mỗi chiều, Pillow kiểm ảnh có hỏng không. File lưu public, gắn với bản ghi. Khi lưu thiết lập, ảnh đã tải lên cho trường logo hay biểu tượng mà không còn được dùng (đã thay, hoặc tải lên rồi không lưu) bị xóa.
+- **Service worker:** biểu tượng thương hiệu được cache vĩnh viễn (tên theo nội dung), logo cache kiểu network-first để thanh bên vẫn đúng khi offline.
+- **Đăng xuất** chuyển về `/login?redirect-to=/pm` (trước đây là `/dang-nhap`, trang không tồn tại, trả 404).
+
+### Bản in
+
+- Partial chung `templates/pm_print_header.html`, dùng cho bản in báo cáo (cả mục lục hồ sơ của `pm_archive`) và bản in biểu mẫu:
+  - *Doanh nghiệp:* logo bên trái; tên in hoa, địa chỉ, điện thoại, email, mã số thuế bên phải; gạch chân màu thương hiệu;
+  - *NĐ 30/2020:* cột trái là cơ quan chủ quản (chữ đứng) và tên cơ quan (đậm) có gạch dưới; cột phải là Quốc hiệu và Tiêu ngữ có gạch chân; dòng "Địa danh, ngày … tháng … năm …" in nghiêng. Ngày dưới 10 và tháng 1, 2 có số 0 đứng trước, đúng Phụ lục I của nghị định.
+- `unit_header()` lấy từ `brand()`. Lỗi cũ email bị in vào ô địa chỉ đã hết.
+- Hai mẫu in cùng dùng họ font `Times New Roman` → `Liberation Serif` → `DejaVu Serif`. Image Docker cài thêm `fonts-liberation2`: Liberation Serif có cùng độ rộng chữ với Times New Roman, nên PDF ngắt trang giống bản in từ trình duyệt.
+- Biểu mẫu đã duyệt vẫn giữ PDF đã đóng băng; chỉ bản in mới mang đầu trang mới.
+
+### Dữ liệu demo
+
+`setup/demo.py` đặt màu chủ đạo xanh mòng két `#0f766e`, không đặt logo, để thanh bên hiện chữ viết tắt. Chỉ đặt khi chưa có màu; `down` chỉ gỡ đúng màu đó.
+
+### Lỗi có từ trước, sửa trong U2
+
+- **Partial không được escape.** Template được `include` không thừa hưởng `{% autoescape %}` của trang chứa nó; test `test_text_is_escaped` bắt được. Partial tự bật autoescape.
+- **Đọc tệp nhị phân sai.** Frappe 16 `File.get_content()` thử giải mã mọi tệp bằng utf-8, rồi windows-1250, rồi windows-1252. Một ảnh hoặc PDF nhỏ không có byte "cấm" của hai bảng mã này bị trả về dạng chuỗi; mã cũ `.encode()` lại thành UTF-8, nên ra bytes sai. Lỗi ảnh hưởng ảnh và chữ ký trong bản in biểu mẫu, PDF biểu mẫu đã đóng băng khi đọc lại, gói hồ sơ khi đọc manifest, và tệp tài liệu khi niêm phong ở `pm_archive` (băm SHA-256 trên bytes sai). Nay mọi chỗ đọc bằng `get_content(encodings=())` (bytes nguyên gốc); test `test_pictures_come_back_byte_for_byte` giữ lỗi không quay lại. Về lý thuyết, hồ sơ niêm phong trước bản sửa này mà có tệp nhỏ bị đọc sai sẽ báo sai lệch khi kiểm tra toàn vẹn. Đã kiểm trên site dev (chỉ đọc): 5 tệp đã niêm phong lấy từ tệp Frappe đều khớp mã băm với cách đọc mới.
+- **Chữ ký trên bản in báo cáo nằm dọc.** wkhtmltopdf không hiểu flex, nên "Người lập biểu" và "Lãnh đạo đơn vị" bị xếp chồng lên nhau trong PDF. Nay dùng `display: table`.
+
+### Lệch so với kế hoạch
+
+- Ngoài các cỡ 192/512/180 trong kế hoạch, có thêm bản maskable 512 cho Android.
+- Màu nhấn chỉ dùng cho điểm nhấn không phải chữ (thanh giữa của biểu tượng; vạch hôm nay trên Gantt sẽ làm ở U6).
+- `scripts/ci/check_repo.py` có thêm luật: màu mặc định phải giống nhau ở `tokens.css`, `branding.py` và `scripts/ci/default_icons.py` (script vẽ lại 4 biểu tượng mặc định bằng cùng mã với server).
+
+## 6. Kiểm tra U2
+
+- **Python** (bench run-tests): lõi 343 + 21, `pm_construction` 58, `pm_archive` 21, đều đạt. Trong ba lần chạy lõi đầy đủ liên tiếp, hai lần đầu `tearDownClass` của `test_assignments` hết thời gian chờ khóa MariaDB (1205) khi xóa dữ liệu thử, lần thứ ba đạt hết. Chạy riêng module đó thì đạt 11/11. Đây là lỗi chập chờn: trên site dev, worker thật chạy cùng lúc các job `rollup.process` do test đẩy vào hàng đợi. Module này không đụng tới phần thương hiệu, và chưa xác định được lỗi có từ trước U2 hay không.
+  - `tests/test_branding.py` mới (25 test): bảng màu tham chiếu (trùng với vitest); 300 màu ngẫu nhiên đều đạt 4,5:1 ở mọi cặp; CSS chỉ nhận mã hex; tên ngắn; giá trị thiếu lấy từ Company và địa chỉ chính; cache xóa khi lưu; giá trị sai bị từ chối; 4 biểu tượng được vẽ đúng cỡ và bị dọn khi bỏ thương hiệu; trang đăng nhập nhận rồi trả lại giá trị; trang `/pm` mang sẵn màu; manifest cho khách; endpoint `brand` chỉ cho nhân sự; tải ảnh (PNG/JPG nhận; SVG, GIF, ảnh hỏng, ảnh quá lớn bị từ chối; chỉ trường Attach Image, chỉ người có quyền sửa); ảnh đọc lại đúng từng byte; ảnh bị thay hoặc chưa từng lưu được dọn; đầu trang in hai kiểu, có và không có logo; ngày theo NĐ 30; chữ người dùng gõ được escape.
+  - `test_security.py`: manifest là endpoint duy nhất được mở cho khách (danh sách `PUBLIC`), chỉ nhận GET và chỉ trả đúng các khóa của manifest.
+- **vitest:** 299/299 đạt (U1: 286). `tests/brand.test.js` mới (13 test): bảng màu tham chiếu, 200 màu ngẫu nhiên, làm tròn giống server, CSS, chữ viết tắt, xem trước rồi trả lại màu, logo theo giao diện, ô màu, ô ảnh (tải lên, từ chối SVG, chờ bản ghi được lưu), khung xem trước, màn thiết lập áp thương hiệu sau khi lưu và trả màu cũ khi rời trang.
+- **Kịch bản mới `scripts/e2e/ui/brand_flow.mjs`** (21 kiểm tra, đạt hết): đặt tên, màu (trang đổi màu ngay khi gõ), tải logo, lưu; thanh bên có logo và tên; trang `/pm` mang sẵn màu, theme-color, tiêu đề tab; manifest và biểu tượng 192 px theo thương hiệu; giao diện tối dùng bản sáng hơn của màu; bản in kiểu doanh nghiệp có logo, địa chỉ, mã số thuế; PDF; bản in kiểu NĐ 30; trang đăng nhập có logo; điện thoại không cuộn ngang; về mặc định thì chữ viết tắt thay logo, màu xanh trở lại. Cuối kịch bản trả lại thiết lập cũ. Ảnh ở `out/brand/`.
+
+  Frappe 16 không in tên ứng dụng lên trang đăng nhập (tiêu đề luôn là "Login"), nên kịch bản kiểm `app_name` trong Website Settings thay vì tìm tên trên trang.
+- **Kịch bản cũ:** `forms_flow` 19/19 (gồm PDF đã duyệt giữ nguyên qua các lần tải), `discussion_flow` 27/27, `schedule_flow` 28/28, `ui_tour` đạt hết. Các kịch bản còn lại vẫn để cuối U3 như đã ghi ở mục 4.
+- **Bản in:** xuất PDF báo cáo ở cả hai kiểu, chuyển sang ảnh để xem. Font trong PDF là Liberation Serif; Quốc hiệu nằm trên một dòng; chữ ký "Người lập biểu" và "Lãnh đạo đơn vị" nằm ngang hàng.
+- **Image Docker** dựng từ bản làm việc: cài `fonts-liberation2`, 299 test SPA chạy trên Linux, build đạt, không còn manifest tĩnh trong `public/spa`.
+- `scripts/ci/check_repo.py`: 0 lỗi (có luật mới về màu mặc định). `scripts/ci/default_icons.py --check`: 4 biểu tượng mặc định khớp bản vẽ.
+- **Site dev:** đã `migrate` để thêm các trường mới; thương hiệu áp lên trang đăng nhập sau migrate. Container dev được cài tạm `fonts-liberation2` để xem PDF; dựng lại image thì có sẵn.
+

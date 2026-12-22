@@ -32,7 +32,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
 <template>
   <div class="relative">
     <button class="btn btn-ghost btn-icon relative" type="button" aria-label="Thông báo" :aria-expanded="open" @click="open = !open; if (open) refresh()">
-      <Icon name="bell" :size="18" /><span v-if="unread" class="absolute -right-1 -top-1 rounded-full bg-danger px-1 text-[10px] text-white">{{ unread > 99 ? '99+' : unread }}</span>
+      <Icon name="bell" :size="18" /><span v-if="unread" class="absolute -right-1 -top-1 rounded-full bg-danger px-1 text-[10px] text-on-danger">{{ unread > 99 ? '99+' : unread }}</span>
     </button>
     <div v-if="open" class="card absolute right-0 z-40 mt-2 max-h-96 w-80 overflow-y-auto p-2 shadow-pop">
       <p class="m-1 text-sm font-semibold">Thông báo</p>

@@ -67,10 +67,10 @@ watch(view, (value) => { if (value === "photos" && !photos.value.length) loadPho
   <div class="space-y-4">
     <div class="flex flex-wrap items-center gap-2">
       <div class="flex rounded-md border border-line p-0.5" role="group" aria-label="Cách xem">
-        <button type="button" class="inline-flex items-center gap-1.5 rounded px-3 py-1 text-sm" :class="view === 'timeline' ? 'bg-primary text-white' : 'text-ink-soft'" :aria-pressed="view === 'timeline'" @click="view = 'timeline'">
+        <button type="button" class="inline-flex items-center gap-1.5 rounded px-3 py-1 text-sm" :class="view === 'timeline' ? 'bg-primary text-on-primary' : 'text-ink-soft'" :aria-pressed="view === 'timeline'" @click="view = 'timeline'">
           <Icon name="message-square" :size="14" /> <span class="sm:hidden">Trao đổi</span><span class="hidden sm:inline">Dòng thời gian</span>
         </button>
-        <button type="button" class="inline-flex items-center gap-1.5 rounded px-3 py-1 text-sm" :class="view === 'photos' ? 'bg-primary text-white' : 'text-ink-soft'" :aria-pressed="view === 'photos'" @click="view = 'photos'">
+        <button type="button" class="inline-flex items-center gap-1.5 rounded px-3 py-1 text-sm" :class="view === 'photos' ? 'bg-primary text-on-primary' : 'text-ink-soft'" :aria-pressed="view === 'photos'" @click="view = 'photos'">
           <Icon name="images" :size="14" /> <span class="sm:hidden">Ảnh</span><span class="hidden sm:inline">Ảnh hiện trường</span>
         </button>
       </div>

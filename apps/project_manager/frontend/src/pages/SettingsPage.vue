@@ -1,9 +1,11 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import BrandPreview from "../components/BrandPreview.vue";
 import FormRenderer from "../components/FormRenderer.vue";
 import Icon from "../components/Icon.vue";
 import PageHeader from "../components/PageHeader.vue";
 import { api } from "../lib/api.js";
+import { applyBrand, endPreview, previewBrand } from "../lib/brand.js";
 import { missingRequired } from "../lib/doctype.js";
 import { toast } from "../lib/toast.js";
 
@@ -19,6 +21,18 @@ const fieldErrors = reactive({});
 
 const canWrite = computed(() => props.meta.permissions.write);
 const dirty = computed(() => JSON.stringify(record) !== original.value);
+// PM Settings carries the company's brand: its colours show on the whole page while they are edited
+const isBrand = computed(() => props.meta.doctype === "PM Settings");
+const BRAND_FIELDS = ["brand_name", "brand_short", "brand_color", "accent_color", "logo", "logo_dark", "app_icon"];
+
+watch(() => [record.brand_color, record.accent_color], ([colour, accent]) => {
+  if (isBrand.value && !loading.value) previewBrand(colour, accent);
+});
+onBeforeUnmount(() => { if (isBrand.value) endPreview(); });
+
+function resetBrand() {
+  for (const field of BRAND_FIELDS) if (field in record) record[field] = "";
+}
 
 function assign(values) {
   for (const key of Object.keys(record)) delete record[key];
@@ -49,6 +63,7 @@ async function save() {
   try {
     assign({ ...(await api.save(props.meta.doctype, { ...record }, props.meta.doctype)) });
     toast("Đã lưu thiết lập");
+    if (isBrand.value) api.brand().then((value) => applyBrand(value)).catch(() => endPreview());
   } catch (e) {
     error.value = e.message;
   } finally {
@@ -66,6 +81,7 @@ async function save() {
   <div v-if="loading" class="flex items-center gap-2 py-10 text-ink-muted"><Icon name="loader" spin /> Đang tải...</div>
   <section v-else class="card max-w-3xl p-5">
     <p v-if="error" class="mb-4 whitespace-pre-line rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
+    <BrandPreview v-if="isBrand" :record="record" :can-reset="canWrite" @reset="resetBrand" />
     <FormRenderer :meta="meta" :record="record" :errors="fieldErrors" :editing="true" :read-only="!canWrite" />
     <p v-if="!canWrite" class="mt-4 text-sm text-ink-muted">Bạn chỉ có quyền xem thiết lập này.</p>
   </section>

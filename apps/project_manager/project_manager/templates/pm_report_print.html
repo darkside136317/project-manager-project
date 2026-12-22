@@ -6,10 +6,7 @@
 <style>
   @page { size: A4 {{ 'landscape' if landscape else 'portrait' }}; margin: 14mm 12mm; }
   * { box-sizing: border-box; }
-  body { font-family: "Times New Roman", Times, serif; font-size: 12pt; color: #000; margin: 0; padding: 12mm; }
-  .unit { text-align: center; line-height: 1.35; margin-bottom: 10pt; }
-  .unit strong { text-transform: uppercase; font-size: 12.5pt; }
-  .unit small { display: block; font-size: 10.5pt; }
+  body { font-family: "Times New Roman", "Liberation Serif", "DejaVu Serif", serif; font-size: 12pt; color: #000; margin: 0; padding: 12mm; }
   h1 { text-align: center; font-size: 15pt; text-transform: uppercase; margin: 12pt 0 4pt; }
   .meta { text-align: center; font-size: 11pt; margin: 0 0 10pt; }
   .meta div { margin: 1pt 0; }
@@ -21,8 +18,9 @@
   thead { display: table-header-group; }
   tr { page-break-inside: avoid; }
   .empty { text-align: center; font-style: italic; padding: 14pt; }
-  .signatures { display: flex; justify-content: space-between; margin-top: 22pt; page-break-inside: avoid; }
-  .signatures > div { width: 45%; text-align: center; }
+  /* a table, not flex: wkhtmltopdf (the PDF) would stack flex boxes one under the other */
+  .signatures { display: table; width: 100%; table-layout: fixed; margin-top: 22pt; page-break-inside: avoid; }
+  .signatures > div { display: table-cell; width: 50%; text-align: center; vertical-align: top; }
   .signatures .date { font-style: italic; margin-bottom: 2pt; }
   .signatures .sign { height: 60pt; }
   @media screen { body { max-width: 1200px; margin: 0 auto; } }
@@ -30,11 +28,7 @@
 </style>
 </head>
 <body>
-  <div class="unit">
-    {% if unit.name %}<strong>{{ unit.name }}</strong>{% endif %}
-    {% if unit.address %}<small>{{ unit.address }}</small>{% endif %}
-    {% if unit.phone %}<small>Điện thoại: {{ unit.phone }}</small>{% endif %}
-  </div>
+  {% include "templates/pm_print_header.html" %}
   <h1>{{ title }}</h1>
   {% if info or filters %}
   <div class="meta">

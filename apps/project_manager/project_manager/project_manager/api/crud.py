@@ -170,6 +170,53 @@ def _save(doctype, values, name):
     return {**_record(saved, info), "_rights": _rights(saved)}
 
 
+IMAGE_MAX_BYTES = 2 * 1024 * 1024
+IMAGE_MAX_SIDE = 4096
+IMAGE_FORMATS = {"PNG": "png", "JPEG": "jpg", "WEBP": "webp"}  # not SVG: a public SVG can carry script
+
+
+@frappe.whitelist(methods=["POST"])
+def upload_image(doctype, name, fieldname):
+    """multipart/form-data with the picture in `file`, for an "Attach Image" field of a registered screen (a logo).
+    Saved as a public file attached to the record; the form then saves its URL in the field like any value."""
+    info = describe(doctype)
+    field = next((f for f in info["fields"] if f["fieldname"] == fieldname), None)
+    if not field or field["fieldtype"] != "Attach Image" or field["read_only"]:
+        frappe.throw(_("Trường này không nhận ảnh"), frappe.PermissionError)
+    frappe.get_doc(doctype, name).check_permission("write")
+    sent = frappe.request.files.get("file") if frappe.request else None
+    if not sent:
+        frappe.throw(_("Không nhận được ảnh"))
+    content = sent.stream.read(IMAGE_MAX_BYTES + 1)
+    if len(content) > IMAGE_MAX_BYTES:
+        frappe.throw(_("Ảnh lớn quá 2 MB"))
+    extension = _image_kind(content)
+    file = frappe.get_doc({"doctype": "File", "file_name": f"{frappe.scrub(fieldname)}.{extension}", "content": content,
+                           "is_private": 0, "attached_to_doctype": doctype, "attached_to_name": name,
+                           "attached_to_field": fieldname})
+    file.insert(ignore_permissions=True)  # write permission on the record was checked above
+    return {"file_url": file.file_url}
+
+
+def _image_kind(content: bytes) -> str:
+    """The extension of a PNG, JPEG or WebP picture; anything else, or a damaged or huge picture, is refused."""
+    import io
+
+    from PIL import Image, UnidentifiedImageError
+
+    try:
+        with Image.open(io.BytesIO(content)) as image:
+            kind = IMAGE_FORMATS.get(image.format)
+            if not kind:
+                raise UnidentifiedImageError
+            if max(image.size) > IMAGE_MAX_SIDE:
+                frappe.throw(_("Ảnh lớn quá {0} px mỗi chiều").format(IMAGE_MAX_SIDE))
+            image.verify()
+    except (UnidentifiedImageError, OSError, SyntaxError, ValueError):
+        frappe.throw(_("Chỉ nhận ảnh PNG, JPG hoặc WebP"))
+    return kind
+
+
 @frappe.whitelist(methods=["POST"])
 def delete(doctype, name):
     """Delete one record. Frappe refuses (with the list of links) while other records still use it."""

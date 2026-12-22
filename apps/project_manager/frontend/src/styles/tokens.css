@@ -1,56 +1,113 @@
 /*
- * PROJECT MANAGER — BRAND TOKENS (re-brand = this file; tailwind.config.js reads them)
- * Navy for trust, construction amber for action. The dark theme overrides them in app.css.
+ * PROJECT MANAGER — DESIGN TOKENS (tailwind.config.js reads them; tests/tokens.test.js checks their contrast)
+ *
+ * A light, neutral look: greys for surfaces and text, one brand colour for what the user acts on (buttons, links,
+ * the selected item). The company sets its own brand colour in Thiết lập hệ thống; the server then writes
+ * --pm-primary, --pm-primary-hover, --pm-primary-soft and --pm-on-primary into the page, over the defaults below.
+ *
+ * Every text colour here reaches WCAG AA (4.5:1) on the surfaces it is used on, in both themes:
+ *   ink, ink-soft, muted   on surface, surface-muted and background;
+ *   primary, success, warning, danger, info   on surface and on their own -soft background;
+ *   on-primary, on-danger   on primary and danger.
+ * subtle is for placeholders, disabled text and decoration only (3:1).
  */
 
 :root {
-    /* Brand colours: navy and amber */
-    --pm-primary: #0a1f35;
-    --pm-primary-hover: #133254;
-    --pm-primary-dark: #05101a;
-    --pm-primary-soft: #edf2f7;
-    
-    --pm-accent: #f59f0a;
-    --pm-accent-hover: #fbb733;
-    --pm-accent-soft: #fff6e5;
-    
-    --pm-brand-navy: #0a1f35;
-    --pm-brand-gradient: linear-gradient(135deg, #0a1f35 0%, #173d63 100%);
-    --pm-glass-bg: rgba(255, 255, 255, 0.85);
-    --pm-glass-border: rgba(255, 255, 255, 0.4);
+    /* Brand (replaced by the company's colour) */
+    --pm-primary: #1d4ed8;
+    --pm-primary-hover: #1e40af;
+    --pm-primary-soft: #eef3ff;
+    --pm-on-primary: #ffffff;
 
-    /* Semantic colors */
-    --pm-success: #10b981;
-    --pm-success-soft: #ecfdf5;
-    --pm-warning: #f59e0b;
-    --pm-warning-soft: #fffbeb;
-    --pm-danger: #ef4444;
-    --pm-danger-soft: #fef2f2;
-    --pm-info: #3b82f6;
-    --pm-info-soft: #eff6ff;
+    /* Highlight that is never text: the "today" line, a marker */
+    --pm-accent: #d97706;
+    --pm-accent-soft: #fff6e6;
 
-    /* Surfaces and text */
-    --pm-ink: #1e293b;
-    --pm-ink-soft: #475569;
-    --pm-muted: #64748b;
-    --pm-subtle: #94a3b8;
-    --pm-border: #e2e8f0;
-    --pm-border-strong: #cbd5e1;
+    /* Status colours: the main shade is used for text and for fills alike */
+    --pm-success: #047857;
+    --pm-success-soft: #e9f8f1;
+    --pm-warning: #b45309;
+    --pm-warning-soft: #fdf5e7;
+    --pm-danger: #b91c1c;
+    --pm-danger-soft: #fdeeee;
+    --pm-on-danger: #ffffff;
+    --pm-info: #1d4ed8;
+    --pm-info-soft: #eaf1fe;
+
+    /* Text and surfaces */
+    --pm-ink: #1c2433;
+    --pm-ink-soft: #364152;
+    --pm-muted: #566174;
+    --pm-subtle: #8a94a6;
+    --pm-border: #e3e7ee;
+    --pm-border-strong: #cdd4de;
     --pm-surface: #ffffff;
-    --pm-surface-muted: #f8fafc;
-    --pm-background: #f1f5f9;
+    --pm-surface-muted: #f9fafb;
+    --pm-background: #f4f6f9;
 
-    /* Shape, spacing and depth */
-    --pm-radius-sm: 8px;
-    --pm-radius-md: 12px;
-    --pm-radius-lg: 16px;
-    --pm-radius-xl: 24px;
-    
-    /* Premium Shadows */
-    --pm-shadow-sm: 0 2px 4px rgba(10, 31, 53, 0.04);
-    --pm-shadow-md: 0 4px 12px rgba(10, 31, 53, 0.08);
-    --pm-shadow-lg: 0 12px 32px rgba(10, 31, 53, 0.12);
-    --pm-shadow-glow: 0 0 20px rgba(245, 159, 10, 0.3);
-    
-    --pm-transition: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    /* Sidebar: light, set apart by a border */
+    --pm-sidebar-bg: #ffffff;
+    --pm-sidebar-ink: #364152;
+    --pm-sidebar-muted: #566174;
+    --pm-sidebar-hover: #f1f4f8;
+    --pm-sidebar-active-bg: var(--pm-primary-soft);
+    --pm-sidebar-active-ink: var(--pm-primary);
+    --pm-sidebar-border: var(--pm-border);
+
+    /* Shape and depth */
+    --pm-radius-sm: 6px;
+    --pm-radius-md: 8px;
+    --pm-radius-lg: 12px;
+    --pm-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+    --pm-shadow-lg: 0 10px 28px rgba(16, 24, 40, 0.14);
+    --pm-focus: var(--pm-primary);
+
+    /* Density: comfortable (phones, and whoever picks it) */
+    --pm-control-h: 38px;
+    --pm-cell-py: 10px;
+    --pm-cell-px: 14px;
+    --pm-card-p: 16px;
+}
+
+/* Density: compact (the default on a computer screen) */
+html[data-density="compact"] {
+    --pm-control-h: 34px;
+    --pm-cell-py: 7px;
+    --pm-cell-px: 12px;
+    --pm-card-p: 14px;
+}
+
+/* Dark theme: only the staff app sets data-theme, so the legacy pages keep their look. */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --pm-primary: #60a5fa;
+    --pm-primary-hover: #93c5fd;
+    --pm-primary-soft: #16294a;
+    --pm-on-primary: #0b1220;
+    --pm-accent: #f59e0b;
+    --pm-accent-soft: #2e2410;
+    --pm-success: #34d399;
+    --pm-success-soft: #0f2e25;
+    --pm-warning: #fbbf24;
+    --pm-warning-soft: #33260c;
+    --pm-danger: #f87171;
+    --pm-danger-soft: #3a1618;
+    --pm-on-danger: #0b1220;
+    --pm-info: #60a5fa;
+    --pm-info-soft: #0f2a4a;
+    --pm-ink: #e5e9f0;
+    --pm-ink-soft: #c5cdd9;
+    --pm-muted: #9aa6b8;
+    --pm-subtle: #6f7c91;
+    --pm-border: #24324a;
+    --pm-border-strong: #33445f;
+    --pm-surface: #111a2b;
+    --pm-surface-muted: #16213a;
+    --pm-background: #0b1220;
+    --pm-sidebar-bg: #111a2b;
+    --pm-sidebar-ink: #c5cdd9;
+    --pm-sidebar-muted: #9aa6b8;
+    --pm-sidebar-hover: #16213a;
+    --pm-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --pm-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
 }

@@ -127,7 +127,7 @@ onMounted(load);
     <div class="flex flex-wrap items-center gap-2">
       <div v-if="data?.versions.length" class="flex flex-wrap gap-1" role="group" aria-label="Phiên bản BOQ">
         <button v-for="version in data.versions" :key="version.name" type="button" class="rounded-full border px-3 py-1 text-xs"
-          :class="selected === version.name ? 'border-primary bg-primary text-white' : 'border-line text-ink-soft'" :aria-pressed="selected === version.name"
+          :class="selected === version.name ? 'border-primary bg-primary text-on-primary' : 'border-line text-ink-soft'" :aria-pressed="selected === version.name"
           @click="choose(version.name)">Bản {{ version.version_no }} · {{ version.status }}</button>
       </div>
       <a class="btn btn-ghost ml-auto px-2 text-sm" :href="construction.boqTemplateUrl()"><Icon name="download" :size="16" /> Tải mẫu BOQ</a>

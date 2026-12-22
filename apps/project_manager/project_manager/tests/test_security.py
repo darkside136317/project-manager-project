@@ -1,6 +1,7 @@
 """M11: the endpoints of the core and of the installed industry layers, enumerated.
 
-* None is open to guests.
+* None is open to guests, except PUBLIC: the PWA manifest (M13), which browsers fetch without the session cookie and
+  which holds only what the sign-in page shows anyway (name, colour, icon addresses).
 * An endpoint that changes data answers POST only (a link or an image tag cannot trigger it).
 * A signed-in account that is not on the app's staff (a website user, an ERPNext-only accountant) is refused by every
   endpoint, except the few that only touch the caller's own account (OWN).
@@ -22,6 +23,9 @@ from project_manager.tests.helpers import TAG, PMTestCase, drop_user, make_user
 WEBSITE = f"sec.website.{TAG}@example.com"
 ERP_ONLY = f"sec.accounts.{TAG}@example.com"
 OWN = {"account.change_password", "account.get_notifications", "account.mark_notifications_read"}
+PUBLIC = {"boot.manifest"}
+MANIFEST_KEYS = {"name", "short_name", "description", "lang", "start_url", "scope", "display", "background_color",
+                 "theme_color", "icons"}
 READS = {"wbs.import_template"}  # a download of the empty template, though its name starts with a verb
 WRITE_VERBS = {"save", "create", "delete", "remove", "update", "approve", "submit", "decide", "cancel", "close", "reopen",
                "book", "record", "assign", "respond", "move", "acknowledge", "mark", "send", "request", "add", "upload",
@@ -79,7 +83,18 @@ class TestEndpoints(PMTestCase):
     def test_none_is_open_to_guests(self):
         prefixes = tuple(f"{app}." for app in apps())
         mine = [f for f in frappe.guest_methods if getattr(f, "__module__", "").startswith(prefixes)]
-        self.assertEqual([label(f) for f in mine], [])
+        self.assertEqual([label(f) for f in mine if label(f) not in PUBLIC], [])
+
+    def test_public_manifest_reads_only_and_tells_nothing_more(self):
+        import json
+
+        from project_manager.project_manager.api import boot
+
+        self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func.get(boot.manifest), ["GET"])
+        frappe.set_user("Guest")
+        data = json.loads(boot.manifest().get_data(as_text=True))
+        self.assertEqual(set(data), MANIFEST_KEYS)
+        self.assertEqual({key for icon in data["icons"] for key in icon} - {"src", "sizes", "type", "purpose"}, set())
 
     def test_what_changes_data_answers_post_only(self):
         loose = []
@@ -94,7 +109,7 @@ class TestEndpoints(PMTestCase):
         let_through = []
         for user in (WEBSITE, ERP_ONLY):
             for fn in endpoints():
-                if label(fn) in OWN:
+                if label(fn) in OWN | PUBLIC:
                     continue
                 frappe.set_user(user)
                 try:

@@ -164,7 +164,7 @@ watch(() => [props.doctype, props.name], () => load());
       <span v-if="unread" class="badge badge-info">{{ unread }} mới</span>
       <div v-if="filters" class="flex flex-wrap gap-1" role="group" aria-label="Lọc theo loại">
         <button v-for="item in KINDS" :key="item.value" type="button" class="rounded-full border px-2.5 py-0.5 text-xs"
-          :class="kind === item.value ? 'border-primary bg-primary text-white' : 'border-line text-ink-soft'" :aria-pressed="kind === item.value"
+          :class="kind === item.value ? 'border-primary bg-primary text-on-primary' : 'border-line text-ink-soft'" :aria-pressed="kind === item.value"
           @click="kind = item.value">{{ item.label }}</button>
       </div>
       <button type="button" class="btn btn-ghost ml-auto px-2 text-xs" :aria-pressed="following" @click="toggleFollow">

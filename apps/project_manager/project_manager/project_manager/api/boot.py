@@ -1,11 +1,15 @@
 """Everything the SPA needs at start-up: who the user is, what the sidebar shows, which screens they may use."""
 
+import json
+
 import frappe
+from werkzeug.wrappers import Response
 
 from project_manager import __version__
 from project_manager.project_manager import extensions
 from project_manager.project_manager.constants import ADMIN_SCREENS, SPA_HOME
 from project_manager.project_manager.policy import capabilities_of, get_access, has_capability, is_admin, is_staff
+from project_manager.project_manager.services import branding
 
 GROUP_OVERVIEW = "Tổng quan"
 GROUP_WORK = "Công việc"
@@ -82,6 +86,7 @@ def build_boot() -> dict:
                  "capabilities": sorted(capabilities_of(user)), "is_admin": is_admin(user),
                  "all_projects": access.read is None},
         "company": frappe.defaults.get_user_default("company") or frappe.defaults.get_global_default("company"),
+        "brand": branding.public(),  # name, logo, colour, icons of the company (services/branding.py)
         "site": frappe.local.site,  # the realtime namespace (lib/realtime.js)
         "modules": extensions.spa_modules(),  # screens of the installed layers (frontend/src/modules.js)
         "version": __version__,
@@ -105,3 +110,20 @@ def csrf_token():
     if not is_staff():
         frappe.throw("Bạn không có quyền truy cập", frappe.PermissionError)
     return frappe.sessions.get_csrf_token()
+
+
+@frappe.whitelist()
+def brand():
+    """The company's brand as the shell uses it, e.g. to apply a colour just saved without reloading the page."""
+    if not is_staff():
+        frappe.throw("Bạn không có quyền truy cập", frappe.PermissionError)
+    return branding.public()
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+def manifest():
+    """The PWA manifest in the company's name, colour and icons. Browsers fetch it without the session cookie, and
+    it holds nothing the sign-in page does not already show."""
+    response = Response(json.dumps(branding.manifest(), ensure_ascii=False), content_type="application/manifest+json")
+    response.headers["Cache-Control"] = "no-cache"
+    return response

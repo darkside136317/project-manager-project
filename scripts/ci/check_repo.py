@@ -7,6 +7,8 @@
 2. No absolute machine paths and no references to sibling repositories in code, compose or scripts.
 3. Every variable that docker compose requires (${VAR:?}) has an entry in docker/.env.example (the production
    overlays: in docker/.env.prod.example).
+4. The default brand colour is the same in the design tokens, the server (services/branding.py) and the script that
+   draws the default app icons (scripts/ci/default_icons.py).
 Exit code 1 when a rule is broken.
 """
 
@@ -70,6 +72,17 @@ def main() -> int:
             names |= set(REQUIRED_VAR.findall((ROOT / "docker" / "docker-compose.yml").read_text(encoding="utf-8")))
         for name in sorted(names - declared(template)):
             problems.append(f"docker/{path.name}: ${{{name}}} is required but missing from docker/{template}")
+
+    colours = {}
+    for name, path, pattern in (
+            ("tokens.css", "apps/project_manager/frontend/src/styles/tokens.css", r"--pm-primary:\s*(#[0-9a-fA-F]{6})"),
+            ("branding.py", "apps/project_manager/project_manager/project_manager/services/branding.py",
+             r'DEFAULT_PRIMARY = "(#[0-9a-fA-F]{6})"'),
+            ("default_icons.py", "scripts/ci/default_icons.py", r'DEFAULT_PRIMARY = "(#[0-9a-fA-F]{6})"')):
+        match = re.search(pattern, (ROOT / path).read_text(encoding="utf-8"))  # the first one: the light theme
+        colours[name] = match.group(1).lower() if match else None
+    if len(set(colours.values())) != 1:
+        problems.append(f"default brand colour differs: {colours} (then run scripts/ci/default_icons.py)")
 
     for problem in problems:
         print(problem)

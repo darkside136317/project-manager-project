@@ -31,6 +31,19 @@ describe("router", () => {
     expect(routeAllowed("/quan-tri/nhat-ky", nav)).toBe(false);
     expect(routeAllowed("/danh-muc/loai-nut-wbs", nav)).toBe(true);
   });
+
+  it("opens the style guide to administrators only", async () => {
+    const { boot } = await import("../src/lib/boot.js");
+    const admin = boot.user.is_admin;
+    try {
+      boot.user.is_admin = false;
+      expect(routeAllowed("/_mau-giao-dien", nav, { admin: true })).toBe(false);
+      boot.user.is_admin = true;
+      expect(routeAllowed("/_mau-giao-dien", nav, { admin: true })).toBe(true);
+    } finally {
+      boot.user.is_admin = admin;
+    }
+  });
 });
 
 describe("App", () => {

@@ -18,7 +18,7 @@ from frappe.utils import cint, format_datetime, formatdate
 from frappe.utils.pdf import get_pdf
 
 from project_manager.project_manager import constants as C
-from project_manager.project_manager.services import form_templates
+from project_manager.project_manager.services import branding, form_templates
 
 TEMPLATE = "templates/pm_form_print.html"
 MAX_EXPORT_ROWS = 5000
@@ -28,9 +28,7 @@ def _picture(item: dict, allowed: dict) -> str | None:
     file_name = allowed.get(item.get("file"))
     if not file_name:
         return None
-    content = frappe.get_doc("File", file_name).get_content()
-    if isinstance(content, str):
-        content = content.encode()
+    content = branding.file_bytes(file_name)
     kind = mimetypes.guess_type(item["file"])[0] or "image/jpeg"
     return f"data:{kind};base64,{base64.b64encode(content).decode()}"
 
@@ -70,7 +68,7 @@ def render_html(doc) -> str:
     task = frappe.db.get_value("Task", doc.task, ["subject", "pm_wbs_code"], as_dict=True) if doc.task else None
     name_of = frappe.utils.get_fullname
     context = {
-        "company": frappe.defaults.get_global_default("company") or "",
+        "letterhead": branding.print_header(),
         "title": spec["title"], "code": f"{spec['code']} (phiên bản {spec['version']})", "number": doc.name,
         "project": frappe.db.get_value("Project", doc.project, "project_name"),
         "task": f"{task.pm_wbs_code or ''} {task.subject}".strip() if task else "",
@@ -93,8 +91,7 @@ def freeze(doc) -> bytes:
     if doc.pdf_file:
         name = frappe.db.get_value("File", {"file_url": doc.pdf_file, "attached_to_name": str(doc.name)}, "name")
         if name:
-            content = frappe.get_doc("File", name).get_content()
-            return content.encode() if isinstance(content, str) else content
+            return branding.file_bytes(name)
     content = _pdf(doc)
     file = frappe.get_doc({"doctype": "File", "file_name": f"bieu-mau-{doc.name}.pdf", "content": content, "is_private": 1,
                            "attached_to_doctype": doc.doctype, "attached_to_name": str(doc.name)})

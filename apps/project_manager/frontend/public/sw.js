@@ -62,8 +62,11 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate" && (url.pathname === "/pm" || url.pathname.startsWith("/pm/"))) {
     event.respondWith(networkFirst(request, SHELL, SHELL_KEY));
-  } else if (url.pathname.startsWith("/assets/")) {
+  } else if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/files/pm-icon-")) {
+    // the company's app icons are named after their content (services/branding.py), so they never change
     event.respondWith(cacheFirst(request, ASSETS));
+  } else if (url.pathname.startsWith("/files/") && /\.(png|jpe?g|webp)$/i.test(url.pathname)) {
+    event.respondWith(networkFirst(request, PHOTOS)); // the company logo, so the shell looks the same offline
   } else if (url.pathname === `${API}media.file` && url.searchParams.get("size") === "thumb") {
     event.respondWith(networkFirst(request, PHOTOS));
   } else if (url.pathname.startsWith(API) && !NEVER.some((name) => url.pathname === API + name)) {

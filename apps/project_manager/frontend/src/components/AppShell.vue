@@ -2,8 +2,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { boot } from "../lib/boot.js";
+import { brand, logoFor, monogram } from "../lib/brand.js";
 import { pageTitle } from "../lib/page.js";
-import { theme, toggleTheme } from "../lib/theme.js";
+import { theme, toggleTheme } from "../lib/prefs.js";
 import ChangePasswordDialog from "./ChangePasswordDialog.vue";
 import NotificationPrefsDialog from "./NotificationPrefsDialog.vue";
 import CommandPalette from "./CommandPalette.vue";
@@ -32,8 +33,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onShortcut));
 const title = computed(() => pageTitle.value || route.meta.title || "");
 
 watch(() => route.fullPath, () => (menuOpen.value = false));
-const product = boot.company || "Quản lý dự án";
-watch(title, (value) => { document.title = value ? `${value} — ${product}` : product; }, { immediate: true });
+const logo = computed(() => logoFor(theme.value));
+watch([title, () => brand.name], ([value, name]) => { document.title = value ? `${value} — ${name}` : name; }, { immediate: true });
 </script>
 
 <template>
@@ -43,11 +44,14 @@ watch(title, (value) => { document.title = value ? `${value} — ${product}` : p
       class="sidebar fixed inset-y-0 left-0 z-40 flex w-[272px] flex-col transition-transform duration-200 lg:translate-x-0"
       :class="menuOpen ? 'translate-x-0' : '-translate-x-full'"
     >
-      <div class="flex items-center gap-3 border-b border-white/10 px-5 py-4">
-        <span class="grid h-9 w-9 place-items-center rounded-lg bg-accent text-primary"><Icon name="folder-kanban" :size="20" /></span>
+      <div class="flex items-center gap-3 border-b border-line px-5 py-4">
+        <img v-if="logo" :src="logo" alt="" class="h-9 max-w-[96px] shrink-0 object-contain" data-brand-logo />
+        <span v-else class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary text-sm font-semibold text-on-primary" aria-hidden="true" data-brand-mark>
+          {{ monogram(brand) }}
+        </span>
         <div class="min-w-0">
-          <p class="m-0 truncate text-sm font-semibold text-white">{{ product }}</p>
-          <p class="m-0 text-xs text-white/55">Quản lý dự án</p>
+          <p class="m-0 truncate text-sm font-semibold text-ink" :title="brand.name" data-brand-name>{{ brand.name }}</p>
+          <p class="m-0 text-xs text-ink-muted">Quản lý dự án</p>
         </div>
       </div>
       <SidebarNav @navigate="menuOpen = false" />
@@ -83,5 +87,5 @@ watch(title, (value) => { document.title = value ? `${value} — ${product}` : p
 </template>
 
 <style scoped>
-.sidebar { background: var(--pm-brand-navy, #0a1f35); }
+.sidebar { background: var(--pm-sidebar-bg); border-right: 1px solid var(--pm-sidebar-border); }
 </style>

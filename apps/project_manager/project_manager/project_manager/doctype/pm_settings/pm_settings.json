@@ -4,6 +4,29 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "brand_section",
+  "brand_name",
+  "brand_short",
+  "brand_color",
+  "accent_color",
+  "apply_login_branding",
+  "brand_column",
+  "logo",
+  "logo_dark",
+  "app_icon",
+  "icon_192",
+  "icon_512",
+  "icon_maskable",
+  "icon_apple",
+  "print_section",
+  "print_style",
+  "parent_org",
+  "place_name",
+  "print_column",
+  "address",
+  "phone",
+  "email",
+  "tax_id",
   "audit_section",
   "enable_audit_log",
   "audit_retention_days",
@@ -21,6 +44,147 @@
   "digest_weekly"
  ],
  "fields": [
+  {
+   "fieldname": "brand_section",
+   "fieldtype": "Section Break",
+   "label": "Nhận diện thương hiệu"
+  },
+  {
+   "fieldname": "brand_name",
+   "fieldtype": "Data",
+   "label": "Tên hiển thị",
+   "description": "Tên trên thanh bên, tab trình duyệt và ứng dụng cài trên điện thoại. Để trống: tên công ty trong ERPNext."
+  },
+  {
+   "fieldname": "brand_short",
+   "fieldtype": "Data",
+   "label": "Tên ngắn",
+   "length": 12,
+   "description": "Tối đa 12 ký tự, hiện dưới biểu tượng ứng dụng trên điện thoại. Để trống: cắt từ tên hiển thị."
+  },
+  {
+   "fieldname": "brand_color",
+   "fieldtype": "Color",
+   "label": "Màu chủ đạo",
+   "description": "Màu của nút chính, liên kết, mục đang chọn. Màu quá nhạt sẽ được làm đậm để chữ đọc rõ. Để trống: xanh mặc định."
+  },
+  {
+   "fieldname": "accent_color",
+   "fieldtype": "Color",
+   "label": "Màu nhấn",
+   "description": "Chỉ dùng cho điểm nhấn không phải chữ (vạch hôm nay trên Gantt, thanh giữa của biểu tượng). Có thể để trống."
+  },
+  {
+   "fieldname": "apply_login_branding",
+   "fieldtype": "Check",
+   "label": "Dùng logo và tên này ở trang đăng nhập",
+   "default": "1"
+  },
+  {
+   "fieldname": "brand_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo",
+   "description": "PNG, JPG hoặc WebP, tối đa 2 MB, nên có nền trong suốt. Để trống: logo công ty trong ERPNext."
+  },
+  {
+   "fieldname": "logo_dark",
+   "fieldtype": "Attach Image",
+   "label": "Logo cho giao diện tối",
+   "description": "Bản sáng màu của logo, dùng khi người dùng chọn giao diện tối. Có thể để trống."
+  },
+  {
+   "fieldname": "app_icon",
+   "fieldtype": "Attach Image",
+   "label": "Biểu tượng ứng dụng",
+   "description": "Ảnh vuông, từ 512 px. Để trống: biểu tượng mặc định theo màu chủ đạo."
+  },
+  {
+   "fieldname": "icon_192",
+   "fieldtype": "Data",
+   "label": "Biểu tượng 192 px",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "icon_512",
+   "fieldtype": "Data",
+   "label": "Biểu tượng 512 px",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "icon_maskable",
+   "fieldtype": "Data",
+   "label": "Biểu tượng maskable",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "icon_apple",
+   "fieldtype": "Data",
+   "label": "Biểu tượng iOS",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "print_section",
+   "fieldtype": "Section Break",
+   "label": "Đầu trang in"
+  },
+  {
+   "fieldname": "print_style",
+   "fieldtype": "Select",
+   "label": "Kiểu đầu trang",
+   "default": "Doanh nghiệp",
+   "options": "Doanh nghiệp\nCơ quan nhà nước (NĐ 30/2020)",
+   "description": "Doanh nghiệp: logo, tên, địa chỉ, mã số thuế. Cơ quan nhà nước: Quốc hiệu, Tiêu ngữ và tên cơ quan theo Nghị định 30/2020/NĐ-CP."
+  },
+  {
+   "fieldname": "parent_org",
+   "fieldtype": "Data",
+   "label": "Cơ quan chủ quản",
+   "depends_on": "eval:doc.print_style==\"Cơ quan nhà nước (NĐ 30/2020)\"",
+   "description": "Dòng trên tên cơ quan, ví dụ: UBND TỈNH BÌNH DƯƠNG."
+  },
+  {
+   "fieldname": "place_name",
+   "fieldtype": "Data",
+   "label": "Địa danh",
+   "depends_on": "eval:doc.print_style==\"Cơ quan nhà nước (NĐ 30/2020)\"",
+   "description": "Cho dòng \"…, ngày … tháng … năm …\", ví dụ: Thủ Dầu Một."
+  },
+  {
+   "fieldname": "print_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Địa chỉ",
+   "description": "Để trống: địa chỉ chính của công ty trong ERPNext."
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Điện thoại",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "tax_id",
+   "fieldtype": "Data",
+   "label": "Mã số thuế",
+   "description": "Để trống: mã số thuế của công ty trong ERPNext."
+  },
   {
    "fieldname": "audit_section",
    "fieldtype": "Section Break",
@@ -117,7 +281,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-11 08:00:00.000000",
+ "modified": "2026-12-22 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Project Manager",
  "name": "PM Settings",

@@ -12,7 +12,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt, now_datetime
 
-from project_manager.project_manager.services import reports
+from project_manager.project_manager.services import branding, reports
 from project_manager.project_manager.services.reports.base import parse_filters
 
 MAX_EXPORT_ROWS = 50_000
@@ -91,11 +91,9 @@ def _title_of(doctype: str, name: str) -> str:
 
 
 def unit_header() -> dict:
-    """The default company of ERPNext: its name, and the phone and email when filled in."""
-    company = frappe.defaults.get_global_default("company")
-    info = frappe.db.get_value("Company", company, ["company_name", "phone_no", "email"], as_dict=True) if company else None
-    info = info or frappe._dict()
-    return {"name": info.company_name or company or "", "type": "", "address": info.email or "", "phone": info.phone_no or ""}
+    """The organisation a report is printed for (PM Settings → "Đầu trang in", gaps filled from ERPNext's Company)."""
+    p = branding.brand()["print"]
+    return {k: p[k] for k in ("name", "address", "phone", "email", "tax_id")}
 
 
 # --- CSV and XLSX ---------------------------------------------------------------------------------------------------
@@ -172,7 +170,7 @@ def _cell(column: dict, value):
 def render_html(result: dict, applied: list[tuple[str, str]]) -> str:
     columns = result["columns"]
     return frappe.render_template(TEMPLATE, {
-        "title": result["title"], "unit": unit_header(), "info": result.get("info", []), "filters": applied,
+        "title": result["title"], "letterhead": branding.print_header(), "info": result.get("info", []), "filters": applied,
         "columns": columns, "landscape": result.get("landscape", True),
         "rows": [[display(c, row.get(c["fieldname"])) for c in columns] for row in result["rows"]],
         "summary": [display(c, result["summary"].get(c["fieldname"])) for c in columns] if result.get("summary") else None,

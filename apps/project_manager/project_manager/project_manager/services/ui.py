@@ -14,10 +14,10 @@ from project_manager.project_manager.extensions import registry
 from project_manager.project_manager.policy import is_staff
 
 BREAKS = ("Section Break", "Column Break", "Tab Break")
-# Field types the generic form can draw. Anything else (tables, attachments, ...) is left out
-# until a dedicated screen needs it.
+# Field types the generic form can draw ("Attach Image" uploads through api.crud.upload_image). Anything else
+# (other attachments, ...) is left out until a dedicated screen needs it.
 SUPPORTED = ("Data", "Int", "Float", "Check", "Select", "Date", "Datetime", "Small Text", "Text", "Long Text",
-             "Text Editor", "Link", "Read Only", "Table")
+             "Text Editor", "Link", "Read Only", "Table", "Color", "Attach Image")
 # Column types of a child table the grid can edit.
 CELL_TYPES = ("Data", "Int", "Float", "Check", "Select", "Link", "Date", "Small Text")
 MAX_TABLE_ROWS = 200
