@@ -11,7 +11,8 @@
   "quiet_end",
   "digest_daily",
   "digest_weekly",
-  "muted_types"
+  "muted_types",
+  "pinned_projects"
  ],
  "fields": [
   {
@@ -62,12 +63,19 @@
    "fieldtype": "Small Text",
    "label": "Không nhận các loại cảnh báo",
    "read_only": 1
+  },
+  {
+   "fieldname": "pinned_projects",
+   "fieldtype": "Small Text",
+   "label": "Dự án ghim",
+   "read_only": 1,
+   "description": "Mã các dự án người này ghim lên thanh bên, mỗi dòng một dự án, tối đa 5 (M13)."
   }
  ],
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-02 12:00:00.000000",
+ "modified": "2026-12-23 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Project Manager",
  "name": "PM Notification Preference",

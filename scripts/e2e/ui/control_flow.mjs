@@ -170,7 +170,9 @@ async function managerReports(browser) {
   await page.goto(`${BASE}/pm/bao-cao/ngan-sach-evm`);
   await page.locator("[data-report-row]").first().waitFor();
   check("báo cáo EVM mở dưới 3 giây", Date.now() - started < 3000, `${Date.now() - started} ms`);
-  check("báo cáo EVM: hai dự án mẫu", (await page.locator("[data-report-row]").count()) === 2);
+  // the two demo projects (a scratch "E2E MS Project" left open by an interrupted earlier run may be listed too)
+  const evmRows = await page.locator("[data-report-row]").allInnerTexts();
+  check("báo cáo EVM: hai dự án mẫu", evmRows.filter((text) => !text.startsWith("E2E MS Project")).length === 2, evmRows.join(" | ").slice(0, 300));
   const xlsx = await context.request.get(await page.locator("[data-export=xlsx]").getAttribute("href").then((h) => `${BASE}${h}`));
   check("xuất Excel", xlsx.ok() && (await xlsx.body()).subarray(0, 2).toString() === "PK", String(xlsx.status()));
   const pdf = await context.request.get(await page.locator("[data-export=pdf]").getAttribute("href").then((h) => `${BASE}${h}`));

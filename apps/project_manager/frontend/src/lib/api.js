@@ -249,6 +249,8 @@ export const api = {
     addMember: (project, values) => call(`${BASE}.projects.add_member`, { project, ...values }, { post: true }),
     setMember: (name, values) => call(`${BASE}.projects.set_member`, { name, values }, { post: true }),
     candidates: (project, txt = "") => call(`${BASE}.projects.member_candidates`, { project, txt }),
+    pins: () => call(`${BASE}.projects.pins`),
+    setPin: (project, pinned) => call(`${BASE}.projects.set_pin`, { project, pinned: pinned ? 1 : 0 }, { post: true }),
   },
   wbs: {
     children: (project, parent = null, start = 0) => call(`${BASE}.wbs.children`, { project, parent, start }),

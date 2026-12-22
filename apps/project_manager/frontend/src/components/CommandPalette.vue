@@ -1,10 +1,14 @@
 <script setup>
 import { computed, nextTick, ref, watch } from "vue";
 import { useRouter } from "vue-router";
+import { api } from "../lib/api.js";
 import { boot } from "../lib/boot.js";
+import { debounce } from "../lib/format.js";
+import { fold, pathOf, pinned, projectPath, recent, toPath } from "../lib/nav.js";
 import Icon from "./Icon.vue";
 
-// Ctrl/Cmd+K: jump to any screen of the sidebar from anywhere (finding projects and tasks comes with search, M5).
+// Ctrl/Cmd+K: the pinned projects, what was opened lately, any screen of the sidebar, and projects found by name or
+// code. Typing without accents finds accented names ("nha xuong" finds "Nhà xưởng").
 const props = defineProps({ open: { type: Boolean, default: false } });
 const emit = defineEmits(["close"]);
 const router = useRouter();
@@ -12,19 +16,54 @@ const router = useRouter();
 const query = ref("");
 const input = ref(null);
 const active = ref(0);
+const found = ref([]);
 
-const toPath = (route) => route.replace(/^\/pm/, "") || "/";
-const screens = computed(() => [
-  ...boot.nav.flatMap((g) => g.items.map((i) => ({ label: i.label, icon: i.icon, to: toPath(i.route) }))),
-]);
-const matchingScreens = computed(() => {
-  const needle = query.value.trim().toLowerCase();
-  return screens.value.filter((s) => !needle || s.label.toLowerCase().includes(needle)).slice(0, 8);
+const screens = computed(() => boot.nav.flatMap((group) => group.items.map((item) => ({ label: item.label, icon: item.icon, hint: group.group, to: toPath(item.route) }))));
+const pins = computed(() => pinned.value.map((row) => ({ label: row.project_name, hint: row.pm_code || "", icon: "pin", to: projectPath(row.name), key: `p:${row.name}` })));
+const lately = computed(() => recent.value.map((row) => ({ label: row.label, hint: row.hint, icon: row.kind === "task" ? "clipboard-check" : "history", to: pathOf(row), key: `${row.kind === "task" ? "t" : "p"}:${row.name}` })));
+
+const matches = (entry, needle) => !needle || fold(`${entry.label} ${entry.hint || ""}`).includes(needle);
+
+const entries = computed(() => {
+  const needle = fold(query.value.trim());
+  const seen = new Set();
+  const out = [];
+  const add = (group, list, limit, filtered = true) => {
+    for (const entry of (filtered ? list.filter((item) => matches(item, needle)) : list).slice(0, limit)) {
+      const key = entry.key || entry.to;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ ...entry, group });
+    }
+  };
+  add("Dự án ghim", pins.value, 5);
+  add("Gần đây", lately.value, needle ? 5 : 6);
+  add("Đi tới", screens.value, 8);
+  if (needle) add("Dự án", found.value, 6, false); // the server already matched them
+  return out;
 });
 
-const entries = computed(() => matchingScreens.value.map((s) => ({ ...s, group: "Đi tới" })));
+let asked = 0;
+const searchProjects = debounce(async (text) => {
+  const ticket = ++asked;
+  try {
+    const data = await api.projects.list({ search: text, limit: 6 });
+    if (ticket !== asked) return;
+    found.value = (data.rows || []).map((row) => ({ label: row.project_name, hint: row.pm_code || "", icon: "folder-kanban", to: projectPath(row.name), key: `p:${row.name}` }));
+  } catch {
+    if (ticket === asked) found.value = [];
+  }
+}, 250);
 
-watch(query, () => { active.value = 0; });
+watch(query, (text) => {
+  active.value = 0;
+  const value = text.trim();
+  if (value.length >= 2) searchProjects(value);
+  else {
+    asked += 1;
+    found.value = [];
+  }
+});
 watch(() => props.open, async (open) => {
   if (!open) return;
   query.value = "";
@@ -52,12 +91,12 @@ function onKey(event) {
       <div class="card relative w-full max-w-xl overflow-hidden shadow-pop" @keydown="onKey">
         <div class="flex items-center gap-3 border-b border-line px-4">
           <Icon name="search" class="text-ink-muted" />
-          <input ref="input" v-model="query" class="h-12 flex-1 border-0 bg-transparent text-base outline-none" type="text" placeholder="Đi tới màn hình..." aria-label="Tìm nhanh" role="combobox" aria-expanded="true" autocomplete="off" />
+          <input ref="input" v-model="query" class="h-12 flex-1 border-0 bg-transparent text-base outline-none" type="text" placeholder="Tìm dự án hoặc đi tới màn hình..." aria-label="Tìm nhanh" role="combobox" aria-expanded="true" aria-controls="palette-results" autocomplete="off" />
           <kbd class="rounded border border-line px-1.5 py-0.5 text-xs text-ink-muted">Esc</kbd>
         </div>
-        <ul class="m-0 max-h-[52vh] list-none overflow-y-auto p-2" role="listbox">
-          <template v-for="(entry, index) in entries" :key="entry.group + entry.label + index">
-            <li v-if="index === 0 || entries[index - 1].group !== entry.group" class="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted" role="presentation">{{ entry.group }}</li>
+        <ul id="palette-results" class="m-0 max-h-[52vh] list-none overflow-y-auto p-2" role="listbox" aria-label="Kết quả">
+          <template v-for="(entry, index) in entries" :key="entry.group + (entry.key || entry.to)">
+            <li v-if="index === 0 || entries[index - 1].group !== entry.group" class="px-3 pb-1 pt-2 text-xs font-semibold text-ink-muted" role="presentation">{{ entry.group }}</li>
             <li
               role="option"
               :aria-selected="index === active"

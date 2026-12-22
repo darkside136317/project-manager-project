@@ -83,7 +83,8 @@ class TestPalette(unittest.TestCase):
 class BrandCase(PMTestCase):
     def setUp(self):
         super().setUp()
-        values = dict.fromkeys(BRAND_FIELDS)
+        # the icons drawn for the site's own brand go too (a site with a brand colour, as the demo sets, has them)
+        values = dict.fromkeys((*BRAND_FIELDS, *branding.ICON_FIELDS.values()))
         values.update({"apply_login_branding": 0, "print_style": branding.PRINT_COMPANY})
         self.files_before = set(self.settings_files())
         frappe.db.set_single_value("PM Settings", values, update_modified=False)

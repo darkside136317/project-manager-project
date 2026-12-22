@@ -28,8 +28,8 @@ Các giai đoạn:
 | | Nội dung | Trạng thái |
 |---|---|---|
 | U1 | Hệ thống thiết kế v2: token, mật độ, font, thành phần, trang mẫu | ✅ Xong |
-| U2 | Thương hiệu theo công ty, manifest, trang đăng nhập, đầu trang in (D22) | ✅ Xong, chờ duyệt |
-| U3 | Khung và điều hướng: breadcrumb, thanh bên thu gọn, dự án ghim, nhóm tab (D24) | ⏳ |
+| U2 | Thương hiệu theo công ty, manifest, trang đăng nhập, đầu trang in (D22) | ✅ Xong (cùng U1 trong f64842d) |
+| U3 | Khung và điều hướng: breadcrumb, thanh bên thu gọn, dự án ghim, nhóm tab (D24) | ✅ Xong, chờ duyệt |
 | U4 | `DataTable` v2, thanh lọc chung, form và drawer | ⏳ |
 | U5 | Trang làm việc theo vai trò, hộp "Chờ tôi duyệt" (D23) | ⏳ |
 | U6 | Rà từng màn hình, màu biểu đồ | ⏳ |
@@ -211,4 +211,116 @@ Bốn trường ẩn `icon_192`, `icon_512`, `icon_maskable`, `icon_apple` giữ
 - **Image Docker** dựng từ bản làm việc: cài `fonts-liberation2`, 299 test SPA chạy trên Linux, build đạt, không còn manifest tĩnh trong `public/spa`.
 - `scripts/ci/check_repo.py`: 0 lỗi (có luật mới về màu mặc định). `scripts/ci/default_icons.py --check`: 4 biểu tượng mặc định khớp bản vẽ.
 - **Site dev:** đã `migrate` để thêm các trường mới; thương hiệu áp lên trang đăng nhập sau migrate. Container dev được cài tạm `fonts-liberation2` để xem PDF; dựng lại image thì có sẵn.
+
+## 7. U3 — Khung ứng dụng và điều hướng (D24)
+
+### Thanh bên (`SidebarNav.vue`, `AppShell.vue`, `lib/nav.js` mới)
+
+- **Nhóm mở độc lập:** mỗi nhóm mở hay đóng riêng và được nhớ trong trình duyệt (`pm-nav-open`). Trang đang xem tự mở nhóm của nó mà không đóng nhóm khác. Trước đây mở một nhóm thì mọi nhóm khác đóng lại.
+- **Thu gọn trên máy tính:** thanh bên thu thành dải biểu tượng 72 px bằng nút "Thu gọn" ở đáy, trạng thái nhớ trong `pm-sidebar-folded`.
+  - Mọi màn hình hiện thành biểu tượng có `title`; trình đọc màn hình vẫn đọc được tên.
+  - Số việc cần xử lý thu thành một chấm màu.
+  - Menu trượt trên điện thoại luôn hiện đầy đủ.
+- **Dự án ghim:** mỗi người ghim tối đa 5 dự án, bằng nút "Ghim" ở đầu trang dự án.
+  - Danh sách lưu trên server theo người, trong trường mới `pinned_projects` của PM Notification Preference (cùng chỗ với tùy chọn thông báo, như kế hoạch).
+  - Danh sách đi kèm dữ liệu khởi động (`boot.pinned`) nên hiện ngay khi mở trang.
+  - Mỗi dự án ghim có chấm màu sức khỏe.
+- **Gần đây:** 3 dự án mở gần nhất mà chưa ghim. Danh sách lưu trong trình duyệt (`pm-recent`, tối đa 8 mục, tính cả công việc) và bị xóa khi đăng xuất.
+
+### Thanh trên
+
+- **Breadcrumb** (`nav "Vị trí"`) thay dòng tiêu đề.
+  - Mặc định ghép từ mục thanh bên và tiêu đề trang, ví dụ "Công việc › Việc của tôi".
+  - Trang có thể tự đặt breadcrumb (`pageCrumbs`); router xóa nó ở mỗi lần chuyển trang. Trang dự án dùng cách này: "Dự án › Nhà xưởng Tân Uyên › Gantt".
+  - Trên điện thoại chỉ hiện mục cuối.
+- **Ô tìm** rộng hơn: "Tìm hoặc đi tới… Ctrl K", hiện từ 768 px.
+- **Nút sáng/tối** chuyển vào menu tài khoản thành mục "Giao diện tối" (`menuitemcheckbox`), cạnh "Hiển thị gọn".
+- **Chiều cao cố định** 56 px (`h-14`), để các phần dính bên dưới căn đúng.
+
+### Ctrl K (`CommandPalette.vue`)
+
+- **Thứ tự kết quả:**
+  1. Dự án ghim;
+  2. Gần đây (dự án và công việc);
+  3. Đi tới (các màn hình);
+  4. Dự án: khi gõ từ 2 ký tự, tìm trên server theo tên hoặc mã (`projects.list_projects`, chờ 250 ms sau lần gõ cuối).
+- **Gõ không dấu vẫn khớp:** "nha pho" ra "Nhà phố anh Minh". Phía server, collation `utf8mb4_unicode_ci` của MariaDB cũng so không dấu.
+- **Không lặp:** mỗi dự án chỉ hiện một lần, kể cả khi vừa được ghim vừa mới mở.
+
+### Trang dự án (`ProjectPage.vue`, `lib/work.js`, `modules.js`)
+
+- **Nhóm tab (D24):** `TAB_GROUPS` gồm Tổng quan, Kế hoạch, Hiện trường, Kiểm soát, Nhân sự, Hồ sơ, Trao đổi; mỗi tab lõi có `group`.
+  - Hợp đồng `projectTabs` chỉ thêm trường tùy chọn `group`. Tab của lớp ngành không khai nhóm thì vào nhóm của tab nó đứng sau (`after`).
+  - `pm_construction` khai nhóm cho cả 7 tab. Chi phí chuyển sang đứng sau Ngân sách, trong nhóm Kiểm soát.
+  - `pm_archive` giữ nguyên: tab "Hồ sơ lưu trữ" tự vào nhóm Hồ sơ. Đây là ví dụ sống cho lớp ngành viết trước U3.
+- **Máy tính (từ 768 px):**
+  - Hàng 1 là các nhóm, hàng 2 là các tab của nhóm đang mở. Nhóm chỉ có một tab trùng tên (Tổng quan, Trao đổi) thì không có hàng 2.
+  - Bấm vào nhóm sẽ mở tab dùng gần nhất trong nhóm đó (trong lần xem này).
+  - Phím ←, →, Home, End di chuyển trong một hàng.
+  - Hai hàng dính dưới thanh trên khi cuộn.
+  - URL và slug tab không đổi.
+- **Điện thoại:** một ô chọn "Mục", các tab xếp trong optgroup theo nhóm.
+- **Nhóm rỗng bị ẩn:** khi chỉ cài lõi thì không có nhóm Hiện trường. Kế hoạch có ý "ẩn nhóm khi mất quyền", nhưng tab hiện chưa lọc theo quyền nên điều này chỉ còn là ẩn nhóm rỗng.
+- **Đầu trang gọn:** một thẻ gồm tên, mã · trạng thái, sức khỏe, người quản lý, thời gian, thanh tiến độ nhỏ (thực tế, có vạch kế hoạch) và nút Ghim.
+  - Overview trả thêm `manager_name` cho người quản lý.
+  - Bỏ liên kết "‹ Dự án" vì breadcrumb đã có.
+- **Sửa kèm một lỗi cũ:** khi đổi tab, router xóa `pageTitle` mà trang không đặt lại, nên thanh trên hiện "Dự án" thay cho tên dự án. Nay tiêu đề được đặt lại theo từng tab.
+
+### Server
+
+- `services/projects.py`:
+  - `pinned()` và `set_pin()`: kiểm quyền đọc dự án; giới hạn 5. Dự án đã ghim mà người đó không còn quyền đọc thì không được liệt kê và nhường chỗ cho ghim mới. Lần ghim đầu tiên tạo bản ghi tùy chọn của người đó, các mặc định thông báo vẫn bật.
+  - Overview thêm `manager_name` và `pinned`.
+- `api/projects.py`: `pins` (GET) và `set_pin` (POST), chỉ cho nhân sự.
+- `api/boot.py`: dữ liệu khởi động có thêm `pinned`.
+- `PM Notification Preference`: trường `pinned_projects` (Small Text, chỉ đọc).
+
+### Lệch so với kế hoạch
+
+- **Đầu trang dự án không dính khi cuộn**, chỉ hai hàng mục dính. Breadcrumb trên thanh trên đã mang tên dự án, và trên màn 1366×768 một đầu trang dính sẽ chiếm quá nhiều chiều cao.
+- **Ctrl K tìm thêm dự án trên server.** Kế hoạch chỉ nêu dự án ghim và gần đây.
+- **"Hồ sơ gần đây" là công việc mở gần đây**, mở từ ngăn kéo hoặc từ trang công việc.
+
+### CI của commit f64842d (U1–U2)
+
+- Bước "Tests of the three apps" của job clean clone không đạt; các job khác đều đạt (kiểm tĩnh, SPA, lõi chạy một mình). Log của job cần đăng nhập GitHub nên chưa đọc được.
+- Đã dựng lại đúng các bước của job trên một site mới tinh trong bench dev, với mã hiện tại. Kết quả đạt hết: lõi 343 + 21, `pm_construction` 58, `pm_archive` 21. Site thử đã được xóa. Các bước:
+  - `bench new-site` cài 4 app;
+  - setup wizard và migrate, làm hai lần như bootstrap;
+  - tắt developer mode như image thật;
+  - chạy test 3 app theo đúng thứ tự CI.
+- Nghi đây là lỗi khóa chập chờn 1205 ở `test_assignments` (mục 6), nhưng chưa xác nhận được.
+
+## 8. Kiểm tra U3
+
+- **Python:**
+  - Lõi trên site dev: 348 + 21, gồm 5 test mới ở `test_pins.py` (ghim và bỏ ghim, giới hạn 5, chỉ dự án được đọc, dự án mất quyền thì nhường chỗ, lần ghim đầu giữ nguyên tùy chọn thông báo, dữ liệu khởi động có danh sách ghim).
+  - Lượt đầu 2 test `test_branding` không đạt. Lý do: demo đặt màu thương hiệu nên PM Settings có sẵn bộ biểu tượng vẽ theo màu đó (`icon_192`…), mà `setUp` của test chỉ xóa các trường thương hiệu, không xóa biểu tượng. Đây là lỗi cách ly của test, không phải lỗi chức năng, vì lưu thương hiệu trống thì biểu tượng cũng về mặc định. Đã sửa `setUp`; chạy lại 21/21.
+  - `pm_construction` 58, `pm_archive` 21, đạt trên site mới tinh (mục 7).
+- **vitest:** 22 file, 315 test, gồm 16 test mới ở `tests/shell.test.js`: breadcrumb, gần đây và ghim, thanh bên thu gọn, nhóm tab (cả tab của lớp không khai nhóm), trang dự án, Ctrl K.
+- **E2E:** dựng lại ba demo rồi chạy lần lượt 12 kịch bản.
+
+  | Kịch bản | Kết quả |
+  |---|---|
+  | `ui_tour` | 81/81 |
+  | `shell_flow` (mới) | 30/30 |
+  | `brand_flow` | 21/21 |
+  | `forms_flow` | 19/19 |
+  | `schedule_flow` | 28/28 |
+  | `discussion_flow` | 27/27 |
+  | `people_flow` | 40/40. Hai lỗi ở mục 4 hết sau khi dựng lại demo, đúng như dự đoán là do dữ liệu cũ |
+  | `construction_flow` | 19/20 trong lượt chạy liền, rồi 20/20 sau khi sửa. Kiểm tra tab dự án đổi theo nhóm (BOQ ở hàng tab, nhóm Hiện trường có Nhật ký, Nghiệm thu). Kiểm tra "Đã thi công 1,6%" đọc thẻ ngay khi thấy nhãn, nhãn có sẵn trước khi số liệu về nên khi server bận thì đọc được 0%. Nay chờ số liệu (tối đa 10 giây) |
+  | `site_flow` | 33/33 |
+  | `control_flow` | 36/37, rồi 37/37 sau khi sửa. Báo cáo EVM liệt kê 4 dự án thay vì 2, vì trên site dev còn hai dự án tạm "E2E MS Project …" đang mở do các lần chạy bị ngắt từ M10. Kiểm tra nay chỉ đếm dự án không phải dự án tạm |
+  | `pilot_flow` | 23/23 |
+  | `archive_flow` | 31/31 |
+
+- **Kiểm repo:** `check_repo.py` 0 lỗi, ruff sạch. SPA build trong `spa-watch` không lỗi. Không build lại image vì U3 không đổi Dockerfile, `package.json` hay thư viện Python. Phần cài trên site mới đã kiểm ở mục 7.
+- **Ảnh** (`scripts/e2e/ui/out/shell/`; `forms_flow` xóa cả thư mục `out/` khi bắt đầu, nên chạy `shell_flow` sau nó hoặc chạy riêng):
+  - `01` tổng quan dự án với hàng nhóm;
+  - `02` nhóm Kế hoạch;
+  - `03` Ctrl K;
+  - `04` thanh bên thu gọn;
+  - `05` giao diện tối;
+  - `06` điện thoại.
 

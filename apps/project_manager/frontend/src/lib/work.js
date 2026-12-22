@@ -79,19 +79,47 @@ export function clientUuid() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
-export const PROJECT_TABS = [
-  { slug: "tong-quan", label: "Tổng quan", icon: "layout-dashboard" },
-  { slug: "cong-viec", label: "Công việc", icon: "list-tree" },
-  { slug: "trao-doi", label: "Trao đổi", icon: "message-square" },
-  { slug: "gantt", label: "Gantt", icon: "chart-bar" },
-  { slug: "kanban", label: "Kanban", icon: "kanban" },
-  { slug: "lich", label: "Lịch", icon: "calendar-clock" },
-  { slug: "ai-lam-gi", label: "Ai làm gì", icon: "user-check" },
-  { slug: "tai-lieu", label: "Tài liệu", icon: "folder-open" },
-  { slug: "bieu-mau", label: "Biểu mẫu", icon: "clipboard-list" },
-  { slug: "baseline", label: "Baseline", icon: "history" },
-  { slug: "ngan-sach", label: "Ngân sách", icon: "wallet" },
-  { slug: "rui-ro", label: "Rủi ro, vấn đề", icon: "shield-alert" },
-  { slug: "phat-sinh", label: "Phát sinh", icon: "git-pull-request" },
-  { slug: "thanh-vien", label: "Thành viên", icon: "users" },
+// The project's tabs and the groups they sit in (D24). A layer's tab names its group, or takes the group of the tab it
+// follows (modules.js). Groups show in this order; a group no tab uses is not shown.
+export const TAB_GROUPS = [
+  { label: "Tổng quan", icon: "layout-dashboard" },
+  { label: "Kế hoạch", icon: "list-tree" },
+  { label: "Hiện trường", icon: "hard-hat" },
+  { label: "Kiểm soát", icon: "wallet" },
+  { label: "Nhân sự", icon: "users" },
+  { label: "Hồ sơ", icon: "folder-open" },
+  { label: "Trao đổi", icon: "message-square" },
 ];
+
+export const PROJECT_TABS = [
+  { slug: "tong-quan", label: "Tổng quan", icon: "layout-dashboard", group: "Tổng quan" },
+  { slug: "cong-viec", label: "Công việc", icon: "list-tree", group: "Kế hoạch" },
+  { slug: "trao-doi", label: "Trao đổi", icon: "message-square", group: "Trao đổi" },
+  { slug: "gantt", label: "Gantt", icon: "chart-bar", group: "Kế hoạch" },
+  { slug: "kanban", label: "Kanban", icon: "kanban", group: "Kế hoạch" },
+  { slug: "lich", label: "Lịch", icon: "calendar-clock", group: "Kế hoạch" },
+  { slug: "ai-lam-gi", label: "Ai làm gì", icon: "user-check", group: "Nhân sự" },
+  { slug: "tai-lieu", label: "Tài liệu", icon: "folder-open", group: "Hồ sơ" },
+  { slug: "bieu-mau", label: "Biểu mẫu", icon: "clipboard-list", group: "Hồ sơ" },
+  { slug: "baseline", label: "Baseline", icon: "history", group: "Kế hoạch" },
+  { slug: "ngan-sach", label: "Ngân sách", icon: "wallet", group: "Kiểm soát" },
+  { slug: "rui-ro", label: "Rủi ro, vấn đề", icon: "shield-alert", group: "Kiểm soát" },
+  { slug: "phat-sinh", label: "Phát sinh", icon: "git-pull-request", group: "Kiểm soát" },
+  { slug: "thanh-vien", label: "Thành viên", icon: "users", group: "Nhân sự" },
+];
+
+/** The tabs sorted into their groups, in TAB_GROUPS order (unknown groups after, in the order met); empty groups left out. */
+export function groupTabs(tabs, groups = TAB_GROUPS) {
+  const known = groups.map((group) => ({ ...group, tabs: [] }));
+  const extra = [];
+  for (const tab of tabs) {
+    const label = tab.group || "Khác";
+    let group = known.find((item) => item.label === label) || extra.find((item) => item.label === label);
+    if (!group) {
+      group = { label, icon: tab.icon, tabs: [] };
+      extra.push(group);
+    }
+    group.tabs.push(tab);
+  }
+  return [...known, ...extra].filter((group) => group.tabs.length);
+}

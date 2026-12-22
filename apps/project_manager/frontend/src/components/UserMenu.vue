@@ -4,7 +4,8 @@ import { call } from "../lib/api.js";
 import { boot, initials } from "../lib/boot.js";
 import Icon from "./Icon.vue";
 import { clearOfflineData } from "../lib/pwa.js";
-import { density, toggleDensity } from "../lib/prefs.js";
+import { forgetRecent } from "../lib/nav.js";
+import { density, theme, toggleDensity, toggleTheme } from "../lib/prefs.js";
 
 const emit = defineEmits(["change-password", "preferences"]);
 const open = ref(false);
@@ -19,6 +20,7 @@ onBeforeUnmount(() => document.removeEventListener("click", onDocumentClick));
 async function logout() {
   try {
     await clearOfflineData();
+    forgetRecent();
     await call("logout", {}, { post: true });
   } finally {
     window.location.assign("/login?redirect-to=/pm");
@@ -43,6 +45,10 @@ async function logout() {
       </button>
       <button class="flex w-full items-center gap-2 px-4 py-2 text-left text-sm hover:bg-surface-muted" type="button" role="menuitem" @click="open = false; emit('preferences')">
         <Icon name="bell" :size="16" /> Tùy chọn thông báo
+      </button>
+      <button class="flex w-full items-center gap-2 px-4 py-2 text-left text-sm hover:bg-surface-muted" type="button" role="menuitemcheckbox" :aria-checked="theme === 'dark'" @click="toggleTheme">
+        <Icon name="moon" :size="16" /> Giao diện tối
+        <Icon v-if="theme === 'dark'" name="check" :size="16" class="ml-auto text-primary" />
       </button>
       <button class="flex w-full items-center gap-2 px-4 py-2 text-left text-sm hover:bg-surface-muted" type="button" role="menuitemcheckbox" :aria-checked="density === 'compact'" @click="toggleDensity">
         <Icon name="sliders" :size="16" /> Hiển thị gọn

@@ -123,6 +123,14 @@ Kịch bản kiểm soát dự án M10 trên dữ liệu mẫu nhà phố (ngân
 cd scripts/e2e/ui && node control_flow.mjs
 ```
 
+Kịch bản giao diện M13 (chạy từ gốc repo; mỗi kịch bản trả lại cài đặt như cũ khi xong):
+
+```bash
+cd scripts/e2e/ui && node ui_tour.mjs      # mọi màn hình chính: sáng/tối, máy tính/điện thoại, không cuộn ngang
+cd scripts/e2e/ui && node brand_flow.mjs   # U2: thương hiệu công ty, manifest, trang đăng nhập, đầu trang in
+cd scripts/e2e/ui && node shell_flow.mjs   # U3: breadcrumb, nhóm tab, dự án ghim, gần đây, Ctrl K, thanh bên thu gọn
+```
+
 Đo báo cáo, EVM, MS Project 2.000 việc, hồ sơ dự án trên 50 dự án tạm (trong `docker/`; tự dọn khi xong):
 
 ```bash

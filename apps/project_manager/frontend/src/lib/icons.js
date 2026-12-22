@@ -11,7 +11,7 @@ import {
   ThumbsUp, ThumbsDown, ChartLine, Camera,
   BellOff, EyeOff, CloudUpload, Image, Images, MapPin, WifiOff, Paperclip, FileUp, BadgeCheck, Sheet, NotebookPen,
   CloudSun, Truck, HardHat, Package, Coins, AlarmClock, Wallet, ShieldAlert, CircleAlert, GitPullRequest,
-  FileChartColumn, Mail,
+  FileChartColumn, Mail, Pin, PinOff, PanelLeftClose, PanelLeftOpen,
 } from "lucide-vue-next";
 
 export const icons = {
@@ -69,6 +69,10 @@ export const icons = {
   printer: Printer,
   download: Download,
   sliders: SlidersHorizontal,
+  pin: Pin,
+  "pin-off": PinOff,
+  "panel-left-close": PanelLeftClose,
+  "panel-left-open": PanelLeftOpen,
   bookmark: Bookmark,
   command: Command,
   "file-image": FileImage,

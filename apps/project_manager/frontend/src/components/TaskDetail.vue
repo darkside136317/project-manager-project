@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { api } from "../lib/api.js";
 import { formatDate } from "../lib/format.js";
+import { remember } from "../lib/nav.js";
 import { onSent, reportProgress } from "../lib/sync.js";
 import { toast } from "../lib/toast.js";
 import {
@@ -54,6 +55,8 @@ async function load() {
   error.value = "";
   try {
     detail.value = await api.tasks.detail(props.name);
+    remember({ kind: "task", name: props.name, label: `${task.value.pm_wbs_code || ""} ${task.value.subject}`.trim(),
+      hint: task.value.project_name || task.value.project || "" });  // Ctrl K "Gần đây"
     form.progress = clampProgress(task.value.progress);
     form.note = "";
     form.delay_reason = task.value.pm_delay_reason || "";

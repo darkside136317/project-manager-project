@@ -9,7 +9,7 @@ from project_manager import __version__
 from project_manager.project_manager import extensions
 from project_manager.project_manager.constants import ADMIN_SCREENS, SPA_HOME
 from project_manager.project_manager.policy import capabilities_of, get_access, has_capability, is_admin, is_staff
-from project_manager.project_manager.services import branding
+from project_manager.project_manager.services import branding, projects
 
 GROUP_OVERVIEW = "Tổng quan"
 GROUP_WORK = "Công việc"
@@ -92,6 +92,7 @@ def build_boot() -> dict:
         "version": __version__,
         "home": SPA_HOME,
         "nav": nav,
+        "pinned": projects.pinned(user),  # the projects pinned to the sidebar (M13)
         "masters": _with_permissions(masters),
         "admin": _with_permissions([e for e in ADMIN_SCREENS if _can_read(e["doctype"])]),
     }

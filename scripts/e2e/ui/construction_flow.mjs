@@ -75,8 +75,11 @@ async function until(test, timeout = 15000, step = 400) {
 async function importBoq(page, project) {
   await page.goto(`${BASE}/pm/du-an/${project}/boq`);
   await page.getByText("Chưa có BOQ").waitFor();
+  // tabs in groups (M13 U3): BOQ beside Công việc, the site's tabs in their own group
   const tabs = await page.getByRole("navigation", { name: "Các mục của dự án" }).innerText();
-  check("dự án có tab BOQ, Nhật ký, Nghiệm thu", ["BOQ", "Nhật ký", "Nghiệm thu"].every((label) => tabs.includes(label)), tabs);
+  const field = await page.locator('#project-section optgroup[label="Hiện trường"]').textContent();
+  check("dự án có tab BOQ, nhóm Hiện trường có Nhật ký, Nghiệm thu",
+    tabs.includes("BOQ") && tabs.includes("Hiện trường") && ["Nhật ký", "Nghiệm thu"].every((label) => field.includes(label)), `${tabs} / ${field}`);
   const template = await page.request.get(`${BASE}/api/method/${LAYER}.boq_template`);
   check("tải được tệp BOQ mẫu", template.ok(), String(template.status()));
   await page.getByRole("button", { name: "Nhập BOQ từ Excel" }).click();
@@ -150,7 +153,10 @@ async function confirmAndAccept(page, project) {
   check("chỉ huy xác nhận nhật ký", true);
   await page.goto(`${BASE}/pm/du-an/${project}/boq`);
   await page.getByText("Đã thi công").waitFor();
-  const done = await page.locator("section[aria-label='Giá trị theo BOQ'] .card").nth(1).innerText();
+  // the card shows 0% until the summary arrives: wait for the figure, not only for the label
+  const card = page.locator("section[aria-label='Giá trị theo BOQ'] .card").nth(1);
+  await until(async () => /1,6%/.test(await card.innerText()), 10000);
+  const done = await card.innerText();
   check("BOQ cho thấy phần giá trị đã thi công: 1,6%", /1,6%/.test(done), done.replace(/\s+/g, " "));
   const overview = await call(page, "project_manager.project_manager.api.projects.overview", { project }, false);
   const expected = (43.2 * 285000) / 758989000 * 100;

@@ -22,6 +22,18 @@ def overview(project):
     return projects.overview(project)
 
 
+@frappe.whitelist()
+def pins():
+    assert_staff()
+    return projects.pinned()
+
+
+@frappe.whitelist(methods=["POST"])
+def set_pin(project, pinned=1):
+    assert_staff()
+    return projects.set_pin(project, pinned)
+
+
 @frappe.whitelist(methods=["POST"])
 def create(values, template=None):
     assert_staff()

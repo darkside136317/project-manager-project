@@ -39,12 +39,12 @@ registerKind("attendance", (item) => {
 export default {
   name: "construction",
   projectTabs: [
-    { slug: "boq", label: "BOQ", icon: "sheet", component: BoqTab, after: "cong-viec" },
-    { slug: "nhat-ky", label: "Nhật ký", icon: "notebook-pen", component: DiaryTab, after: "trao-doi" },
-    { slug: "vat-tu", label: "Vật tư", icon: "package", component: MaterialsTab, after: "nhat-ky" },
-    { slug: "may", label: "Máy", icon: "truck", component: MachinesTab, after: "vat-tu" },
-    { slug: "cham-cong", label: "Chấm công", icon: "hard-hat", component: LabourTab, after: "may" },
-    { slug: "nghiem-thu", label: "Nghiệm thu", icon: "clipboard-check", component: AcceptanceTab, after: "tai-lieu" },
-    { slug: "chi-phi", label: "Chi phí", icon: "coins", component: CostTab, after: "nghiem-thu" },
+    { slug: "boq", label: "BOQ", icon: "sheet", component: BoqTab, after: "cong-viec", group: "Kế hoạch" },
+    { slug: "nhat-ky", label: "Nhật ký", icon: "notebook-pen", component: DiaryTab, after: "trao-doi", group: "Hiện trường" },
+    { slug: "vat-tu", label: "Vật tư", icon: "package", component: MaterialsTab, after: "nhat-ky", group: "Hiện trường" },
+    { slug: "may", label: "Máy", icon: "truck", component: MachinesTab, after: "vat-tu", group: "Hiện trường" },
+    { slug: "cham-cong", label: "Chấm công", icon: "hard-hat", component: LabourTab, after: "may", group: "Hiện trường" },
+    { slug: "nghiem-thu", label: "Nghiệm thu", icon: "clipboard-check", component: AcceptanceTab, after: "tai-lieu", group: "Hiện trường" },
+    { slug: "chi-phi", label: "Chi phí", icon: "coins", component: CostTab, after: "ngan-sach", group: "Kiểm soát" },
   ],
 };

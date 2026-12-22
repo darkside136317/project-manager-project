@@ -9,6 +9,7 @@ const empty = {
   home: "/pm",
   lang: "vi",
   nav: [],
+  pinned: [], // projects pinned to the sidebar (lib/nav.js)
   masters: [],
   admin: [],
 };

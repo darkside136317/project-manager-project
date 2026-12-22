@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { boot } from "./lib/boot.js";
-import { pageTitle } from "./lib/page.js";
+import { pageCrumbs, pageTitle } from "./lib/page.js";
 import AlertsPage from "./pages/AlertsPage.vue";
 import DashboardHome from "./pages/DashboardHome.vue";
 import ForbiddenPage from "./pages/ForbiddenPage.vue";
@@ -68,6 +68,7 @@ export function createAppRouter(history = createWebHistory("/pm")) {
   router.beforeEach((to) => (routeAllowed(to.path, boot.nav, to.meta) ? true : { name: "forbidden" }));
   router.afterEach(() => {
     pageTitle.value = "";
+    pageCrumbs.value = null;
   });
   return router;
 }

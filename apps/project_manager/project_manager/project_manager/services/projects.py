@@ -22,6 +22,8 @@ from project_manager.project_manager.services import activity, baseline, control
 from project_manager.project_manager.services import phases as phase_gates
 
 MANAGER_ROLE = "Quản lý dự án"
+PIN_LIMIT = 5  # projects a person may pin to the sidebar (M13)
+PREFERENCE = "PM Notification Preference"  # a person's own choices, the pins among them
 LIST_FIELDS = ["name", "project_name", "pm_code", "pm_state", "percent_complete", "expected_start_date",
                "expected_end_date", "pm_manager", "pm_is_template", "pm_rollup_method", "company", "pm_forecast_end", "pm_spi",
                "pm_health", "pm_health_reason", "pm_current_phase"]
@@ -117,6 +119,8 @@ def overview(project: str) -> dict:
         row["task_label"] = labels.get(row.task)
     return {
         "project": {f: doc.get(f) for f in LIST_FIELDS + ["notes", "percent_complete"]},
+        "manager_name": frappe.utils.get_fullname(doc.pm_manager) if doc.pm_manager else None,
+        "pinned": project in _pins(frappe.session.user),
         "planned_progress": baseline.planned_on(project, nowdate(), rollup.planned_progress(doc.expected_start_date, doc.expected_end_date)),
         "schedule": schedule.summary(project),
         "tasks": {k: cint(v) for k, v in leaf.items()},
@@ -299,3 +303,40 @@ def candidates(project: str, txt: str = "") -> list[dict]:
            where enabled = 1 and user_type = 'System User' and name not in ('Administrator', 'Guest')
              and (name like %(like)s or full_name like %(like)s)
            order by full_name limit 20""", {"like": like}, as_dict=True)
+
+
+# --- projects pinned to the sidebar (M13) ---------------------------------------------------------------------------------
+
+def _pins(user: str) -> list[str]:
+    text = frappe.db.get_value(PREFERENCE, user, "pinned_projects") or ""
+    return [line.strip() for line in text.splitlines() if line.strip()]
+
+
+def pinned(user: str | None = None) -> list[dict]:
+    """The person's pinned projects they may still read, in the order they were pinned."""
+    names = _pins(user or frappe.session.user)
+    if not names:
+        return []
+    rows = {row.name: row for row in frappe.get_list(
+        "Project", filters={"name": ["in", names]}, fields=["name", "project_name", "pm_code", "pm_health"],
+        limit_page_length=PIN_LIMIT * 2)}
+    return [rows[name] for name in names if name in rows]
+
+
+def set_pin(project: str, pin) -> list[dict]:
+    """Pin a project the person may read to their sidebar, or take it off. At most PIN_LIMIT."""
+    user = frappe.session.user
+    frappe.get_doc("Project", project).check_permission("read")
+    names = [name for name in _pins(user) if name != project]
+    if cint(pin):
+        readable = {row["name"] for row in pinned(user)}
+        names = [name for name in names if name in readable]  # pins of projects no longer readable make room
+        if len(names) >= PIN_LIMIT:
+            frappe.throw(_("Chỉ ghim được tối đa {0} dự án. Bỏ ghim một dự án trước.").format(PIN_LIMIT))
+        names.append(project)
+    value = "\n".join(names)
+    if frappe.db.exists(PREFERENCE, user):
+        frappe.db.set_value(PREFERENCE, user, "pinned_projects", value)
+    else:
+        frappe.get_doc({"doctype": PREFERENCE, "user": user, "pinned_projects": value}).insert(ignore_permissions=True)
+    return pinned(user)
