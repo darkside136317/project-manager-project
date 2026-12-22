@@ -38,6 +38,11 @@ const title = computed(() => {
   return `${props.meta.label}: ${record[props.meta.title_field] || props.name}`;
 });
 const dirty = computed(() => JSON.stringify(record) !== original.value);
+// a long form (or one with a table) opens wide, where its fields sit two by two
+const size = computed(() => {
+  const fields = props.meta.fields.filter((f) => !f.hidden && !["Section Break", "Column Break", "Tab Break"].includes(f.fieldtype));
+  return fields.some((f) => f.fieldtype === "Table") || fields.length > 8 ? "lg" : "md";
+});
 
 function assign(values) {
   for (const key of Object.keys(record)) delete record[key];
@@ -112,7 +117,7 @@ async function remove() {
 </script>
 
 <template>
-  <Drawer :open="open" :title="title" :width="meta.drawer_width || '560px'" @close="requestClose">
+  <Drawer :open="open" :title="title" :size="size" :width="meta.drawer_width || ''" @close="requestClose">
     <div v-if="loading" class="flex items-center gap-2 py-8 text-ink-muted"><Icon name="loader" spin /> Đang tải...</div>
     <template v-else>
       <p v-if="error" class="mb-4 whitespace-pre-line rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>

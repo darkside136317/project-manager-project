@@ -1,6 +1,7 @@
 // The construction layer's calls to its API, and the parts of its screens that are not drawing: amounts in đồng,
 // quantities, a BOQ as rows with their sections, a diary's quantities as they are written.
 import { call } from "@pm/lib/api.js";
+import { badgeClass, registerTones } from "@pm/lib/tone.js";
 
 const M = "pm_construction.pm_construction.api.construction";
 
@@ -77,8 +78,13 @@ export function diaryRows(lines) {
   return { rows, errors: [...new Set(errors)] };
 }
 
-export const DIARY_TONE = { "Nháp": "badge-muted", "Đã nộp": "badge-warning", "Đã xác nhận": "badge-success" };
-export const BOQ_TONE = { "Nháp": "badge-warning", "Đã duyệt": "badge-success", "Thay thế": "badge-muted" };
+// the layer's states in the core's one colour map (lib/tone.js)
+registerTones("diary", { "Nháp": "muted", "Đã nộp": "warning", "Đã xác nhận": "success" });
+registerTones("boq", { "Nháp": "warning", "Đã duyệt": "success", "Thay thế": "muted" });
+registerTones("sheet", { "Nháp": "muted", "Đã nộp": "warning", "Đã xác nhận": "success" });
+export const diaryBadge = (state) => badgeClass(state, "diary");
+export const boqBadge = (state) => badgeClass(state, "boq");
+export const sheetBadge = (state) => badgeClass(state, "sheet");
 
 /** Today's date as the server reads it (local time). */
 export function today(date = new Date()) {
@@ -173,7 +179,6 @@ export function attendanceLines(lines) {
   return { lines: out, errors, total: out.reduce((sum, line) => sum + line.man_days, 0) };
 }
 
-export const SHEET_TONE = { "Nháp": "badge-muted", "Đã nộp": "badge-warning", "Đã xác nhận": "badge-success" };
 export const REQUEST_STATUS = { Pending: "Chờ cấp", "Partially Ordered": "Cấp một phần", Issued: "Đã cấp", Stopped: "Đã dừng", Ordered: "Đã cấp" };
 
 /** "Dự án khác 08/01–10/01" for the other projects' bookings of the same days. */

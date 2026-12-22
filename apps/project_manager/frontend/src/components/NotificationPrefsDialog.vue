@@ -51,7 +51,7 @@ async function save() {
 </script>
 
 <template>
-  <Drawer :open="open" title="Tùy chọn thông báo" width="460px" @close="emit('close')">
+  <Drawer :open="open" title="Tùy chọn thông báo" size="sm" @close="emit('close')">
     <form id="notification-prefs" class="space-y-5" @submit.prevent="save">
       <p v-if="error" class="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
       <fieldset class="space-y-2" :disabled="loading">

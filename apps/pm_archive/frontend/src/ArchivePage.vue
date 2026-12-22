@@ -1,13 +1,28 @@
 <script setup>
-import { onMounted, reactive, ref } from "vue";
-import EmptyState from "@pm/components/EmptyState.vue";
+import { onMounted, ref } from "vue";
+import DataTable from "@pm/components/DataTable.vue";
+import ListToolbar from "@pm/components/ListToolbar.vue";
 import PageHeader from "@pm/components/PageHeader.vue";
 import { toast, toastError } from "@pm/lib/toast.js";
 import { archive, dayText, periodText, retentionText, stateClass, STATES } from "./archive.js";
 
 // /pm/luu-tru — every archive file the user may read, across projects: filters (state, year, text), the files waiting for
 // the archivist, the last integrity check; "Kiểm tra toàn vẹn" for the archivist.
-const filters = reactive({ status: "", year: "", search: "" });
+const FILTERS = [
+  { fieldname: "status", label: "Trạng thái", fieldtype: "Select", options: STATES },
+  { fieldname: "year", label: "Năm kết thúc", fieldtype: "Int" },
+];
+const COLUMNS = [
+  { key: "file_number", label: "Số hồ sơ" },
+  { key: "title", label: "Tiêu đề", minWidth: "14rem" },
+  { key: "project_name", label: "Dự án" },
+  { key: "period", label: "Thời gian", value: (file) => periodText(file.start_date, file.end_date) },
+  { key: "item_count", label: "Tài liệu", type: "number" },
+  { key: "retention", label: "Bảo quản" },
+  { key: "status", label: "Trạng thái", type: "status", tone: "archive" },
+];
+const search = ref("");
+const filters = ref({ status: "", year: "" });
 const rows = ref([]);
 const next = ref(null);
 const info = ref(null);
@@ -17,7 +32,7 @@ const error = ref("");
 async function load(more = false) {
   loading.value = true;
   try {
-    const result = await archive.listing({ ...filters }, more ? next.value : null);
+    const result = await archive.listing({ ...filters.value, search: search.value }, more ? next.value : null);
     rows.value = more ? [...rows.value, ...result.rows] : result.rows;
     next.value = result.next;
     info.value = result;
@@ -30,7 +45,12 @@ async function load(more = false) {
 }
 
 function waitingOnly() {
-  filters.status = "Chờ nộp lưu";
+  filters.value = { ...filters.value, status: "Chờ nộp lưu" };
+  load();
+}
+
+function onSearch(value) {
+  search.value = value;
   load();
 }
 
@@ -64,37 +84,24 @@ onMounted(() => load());
     </div>
   </div>
 
-  <form class="mb-4 flex flex-wrap items-end gap-3" @submit.prevent="load()">
-    <label class="text-sm">Trạng thái
-      <select v-model="filters.status" class="input mt-1 block" data-filter-status>
-        <option value="">Tất cả</option><option v-for="state in STATES" :key="state">{{ state }}</option>
-      </select></label>
-    <label class="text-sm">Năm kết thúc <input v-model="filters.year" class="input mt-1 block w-28" inputmode="numeric" /></label>
-    <label class="min-w-0 flex-1 text-sm">Tìm (tiêu đề, số hồ sơ, trích yếu)
-      <input v-model="filters.search" class="input mt-1 block w-full" type="search" data-filter-search /></label>
-    <button class="btn btn-primary" type="submit" :disabled="loading">Lọc</button>
-  </form>
+  <ListToolbar :search="search" v-model="filters" :filters="FILTERS" views="luu-tru" placeholder="Tìm tiêu đề, số hồ sơ, trích yếu"
+               search-label="Tìm hồ sơ" reload :loading="loading" @update:search="onSearch" @apply="load()" @reload="load()" />
 
-  <p v-if="error" class="rounded-md bg-surface-muted px-3 py-2 text-sm text-ink-muted" role="status">{{ error }}</p>
-  <EmptyState v-else-if="!loading && !rows.length" icon="archive" title="Không có hồ sơ"
-              text="Hồ sơ lưu trữ hình thành từ các dự án, ở tab Hồ sơ lưu trữ của từng dự án." />
-  <div v-else class="card overflow-x-auto">
-    <table class="w-full min-w-[760px] text-sm">
-      <thead><tr class="border-b border-line text-left text-xs text-ink-muted">
-        <th class="px-4 py-2">Số hồ sơ</th><th class="px-2">Tiêu đề</th><th class="px-2">Dự án</th><th class="px-2">Thời gian</th>
-        <th class="px-2 text-right">Tài liệu</th><th class="px-2">Bảo quản</th><th class="px-4">Trạng thái</th></tr></thead>
-      <tbody>
-        <tr v-for="file in rows" :key="file.name" class="border-b border-line last:border-0" data-register-row>
-          <td class="px-4 py-2 font-medium"><RouterLink :to="`/luu-tru/${encodeURIComponent(file.name)}`">{{ file.file_number }}</RouterLink></td>
-          <td class="px-2">{{ file.title }}</td>
-          <td class="px-2"><RouterLink :to="`/du-an/${encodeURIComponent(file.project)}/ho-so-luu-tru`">{{ file.project_name }}</RouterLink></td>
-          <td class="px-2">{{ periodText(file.start_date, file.end_date) }}</td>
-          <td class="px-2 text-right">{{ file.item_count }}</td>
-          <td class="px-2">{{ retentionText(file.retention) }}<span v-if="file.expires_on" class="block text-xs text-ink-muted">đến {{ dayText(file.expires_on) }}</span></td>
-          <td class="px-4"><span :class="stateClass(file.status)">{{ file.status }}</span></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <p v-if="error" class="mb-3 rounded-md bg-surface-muted px-3 py-2 text-sm text-ink-muted" role="status">{{ error }}</p>
+  <section class="card overflow-hidden">
+    <DataTable :columns="COLUMNS" :rows="rows" :loading="loading" label="Hồ sơ lưu trữ" storage-key="luu-tru" sticky-first
+               :row-label="(file) => file.file_number" :row-attrs="() => ({ 'data-register-row': '' })" empty-icon="archive"
+               empty-title="Không có hồ sơ" empty-text="Hồ sơ lưu trữ hình thành từ các dự án, ở tab Hồ sơ lưu trữ của từng dự án.">
+      <template #cell-file_number="{ row }">
+        <RouterLink class="whitespace-nowrap" :to="`/luu-tru/${encodeURIComponent(row.name)}`">{{ row.file_number }}</RouterLink>
+      </template>
+      <template #cell-project_name="{ row }">
+        <RouterLink :to="`/du-an/${encodeURIComponent(row.project)}/ho-so-luu-tru`">{{ row.project_name }}</RouterLink>
+      </template>
+      <template #cell-retention="{ row }">
+        {{ retentionText(row.retention) }}<span v-if="row.expires_on" class="block text-xs text-ink-muted">đến {{ dayText(row.expires_on) }}</span>
+      </template>
+    </DataTable>
+  </section>
   <div v-if="next" class="mt-3 text-center"><button class="btn" type="button" :disabled="loading" @click="load(true)">Xem thêm</button></div>
 </template>

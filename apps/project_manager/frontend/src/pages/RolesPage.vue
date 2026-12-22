@@ -284,7 +284,7 @@ function leave() {
   <ConfirmDialog :open="confirm === 'reset'" title="Khôi phục quyền mặc định?" confirm-text="Khôi phục" message="Quyền trên dữ liệu và chức năng của nhóm trở về như khi cài đặt; các thay đổi đã lưu của nhóm này bị bỏ." @confirm="reset" @cancel="confirm = ''" />
   <ConfirmDialog :open="confirm === 'leave'" title="Bỏ thay đổi chưa lưu?" confirm-text="Bỏ thay đổi" message="Nhóm quyền đang mở có thay đổi chưa lưu." @confirm="leave" @cancel="confirm = ''" />
 
-  <Drawer :open="Boolean(creating)" :title="creating?.copy_from ? 'Nhân bản nhóm quyền' : 'Thêm nhóm quyền'" width="480px" @close="creating = null">
+  <Drawer :open="Boolean(creating)" :title="creating?.copy_from ? 'Nhân bản nhóm quyền' : 'Thêm nhóm quyền'" size="sm" @close="creating = null">
     <form v-if="creating" class="space-y-4" @submit.prevent="create">
       <p v-if="createError" class="whitespace-pre-line rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ createError }}</p>
       <label class="block text-sm"><span class="label">Tên nhóm quyền<span class="text-danger"> *</span></span><input v-model="creating.label" class="input" type="text" maxlength="60" /></label>

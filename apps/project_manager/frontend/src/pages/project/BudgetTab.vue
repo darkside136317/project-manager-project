@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, onMounted, reactive, ref } from "vue";
+import DataTable from "../../components/DataTable.vue";
 import EmptyState from "../../components/EmptyState.vue";
 import Icon from "../../components/Icon.vue";
 import LinkSelect from "../../components/LinkSelect.vue";
@@ -72,6 +73,25 @@ const revise = () => run(() => api.control.reviseBudget(project.value), "Đã t�
 const approve = (name) => run(() => api.control.approveBudget(name), "Đã duyệt: ngân sách này được dùng từ nay");
 const discard = (name) => run(() => api.control.discardBudget(name), "Đã bỏ bản nháp");
 
+const fmtMoney = (value) => money(value);
+const CATEGORY_COLUMNS = [
+  { key: "category", label: "Khoản mục" },
+  { key: "budget", label: "Ngân sách", type: "money", format: fmtMoney },
+  { key: "actual", label: "Thực tế", type: "money", format: fmtMoney },
+  { key: "used", label: "Đã dùng", sortable: false },
+];
+const SECTION_COLUMNS = [
+  { key: "label", label: "Hạng mục" },
+  { key: "budget", label: "Ngân sách", type: "money", format: fmtMoney },
+  { key: "actual", label: "Thực tế", type: "money", format: fmtMoney },
+];
+const LINE_COLUMNS = [
+  { key: "category", label: "Khoản mục" },
+  { key: "task_label", label: "Hạng mục, công việc", format: (value) => value || "—" },
+  { key: "description", label: "Diễn giải", minWidth: "10rem" },
+  { key: "amount", label: "Số tiền", type: "money", format: fmtMoney },
+];
+
 onMounted(load);
 </script>
 
@@ -88,39 +108,27 @@ onMounted(load);
     <p v-if="!data.in_use" class="m-0 rounded-md bg-warning-soft px-3 py-2 text-sm text-warning">Chưa có ngân sách được duyệt: các chỉ số giá trị thu được chưa có ý nghĩa.</p>
 
     <div class="grid gap-5 lg:grid-cols-2">
-      <section class="card overflow-x-auto" aria-labelledby="budget-categories">
-        <h2 id="budget-categories" class="m-0 px-4 pt-3 text-sm font-semibold">Theo khoản mục</h2>
-        <table class="w-full min-w-[420px] text-sm">
-          <thead><tr class="border-b border-line text-left text-xs text-ink-muted">
-            <th class="px-4 py-2">Khoản mục</th><th class="px-2 py-2 text-right">Ngân sách</th><th class="px-2 py-2 text-right">Thực tế</th><th class="px-4 py-2">Đã dùng</th></tr></thead>
-          <tbody>
-            <tr v-for="row in data.by_category" :key="row.category" class="border-b border-line last:border-0" data-category-row>
-              <td class="px-4 py-2">{{ row.category }}</td>
-              <td class="px-2 py-2 text-right tabular-nums">{{ money(row.budget) }}</td>
-              <td class="px-2 py-2 text-right tabular-nums" :class="usage(row.budget, row.actual).over ? 'font-semibold text-danger' : ''">{{ money(row.actual) }}</td>
-              <td class="px-4 py-2">
-                <div class="h-2 w-24 rounded bg-surface-muted"><div class="h-2 rounded" :class="usage(row.budget, row.actual).over ? 'bg-danger' : 'bg-primary'" :style="{ width: `${usage(row.budget, row.actual).width}%` }"></div></div>
-                <span class="text-xs text-ink-muted">{{ usage(row.budget, row.actual).pct === null ? "ngoài ngân sách" : `${usage(row.budget, row.actual).pct}%` }}</span>
-              </td>
-            </tr>
-            <tr v-if="!data.by_category.length"><td colspan="4" class="px-4 py-3 text-ink-muted">Chưa có số liệu.</td></tr>
-          </tbody>
-        </table>
+      <section class="card overflow-hidden" aria-labelledby="budget-categories">
+        <h2 id="budget-categories" class="section-title px-4 pt-3">Theo khoản mục</h2>
+        <DataTable :columns="CATEGORY_COLUMNS" :rows="data.by_category" row-key="category" label="Theo khoản mục" :scroll="false" compact
+                   :row-attrs="() => ({ 'data-category-row': '' })" empty-icon="wallet" empty-title="Chưa có số liệu.">
+          <template #cell-actual="{ row }">
+            <span :class="usage(row.budget, row.actual).over ? 'font-semibold text-danger' : ''">{{ money(row.actual) }}</span>
+          </template>
+          <template #cell-used="{ row }">
+            <div class="h-2 w-24 rounded bg-surface-muted"><div class="h-2 rounded" :class="usage(row.budget, row.actual).over ? 'bg-danger' : 'bg-primary'" :style="{ width: `${usage(row.budget, row.actual).width}%` }"></div></div>
+            <span class="text-xs text-ink-muted">{{ usage(row.budget, row.actual).pct === null ? "ngoài ngân sách" : `${usage(row.budget, row.actual).pct}%` }}</span>
+          </template>
+        </DataTable>
       </section>
-      <section class="card overflow-x-auto" aria-labelledby="budget-sections">
-        <h2 id="budget-sections" class="m-0 px-4 pt-3 text-sm font-semibold">Theo hạng mục</h2>
-        <table class="w-full min-w-[380px] text-sm">
-          <thead><tr class="border-b border-line text-left text-xs text-ink-muted">
-            <th class="px-4 py-2">Hạng mục</th><th class="px-2 py-2 text-right">Ngân sách</th><th class="px-4 py-2 text-right">Thực tế</th></tr></thead>
-          <tbody>
-            <tr v-for="row in data.by_section" :key="row.task || 'chung'" class="border-b border-line last:border-0">
-              <td class="px-4 py-2">{{ row.label }}</td>
-              <td class="px-2 py-2 text-right tabular-nums">{{ money(row.budget) }}</td>
-              <td class="px-4 py-2 text-right tabular-nums" :class="row.budget && row.actual > row.budget ? 'font-semibold text-danger' : ''">{{ money(row.actual) }}</td>
-            </tr>
-            <tr v-if="!data.by_section.length"><td colspan="3" class="px-4 py-3 text-ink-muted">Chưa có số liệu.</td></tr>
-          </tbody>
-        </table>
+      <section class="card overflow-hidden" aria-labelledby="budget-sections">
+        <h2 id="budget-sections" class="section-title px-4 pt-3">Theo hạng mục</h2>
+        <DataTable :columns="SECTION_COLUMNS" :rows="data.by_section" :row-key="(row) => row.task || 'chung'" label="Theo hạng mục" :scroll="false" compact
+                   empty-icon="wallet" empty-title="Chưa có số liệu.">
+          <template #cell-actual="{ row }">
+            <span :class="row.budget && row.actual > row.budget ? 'font-semibold text-danger' : ''">{{ money(row.actual) }}</span>
+          </template>
+        </DataTable>
       </section>
     </div>
 
@@ -146,19 +154,15 @@ onMounted(load);
           <button class="btn btn-ghost" type="button" :disabled="busy" @click="discard(data.draft.name)">Bỏ bản nháp</button>
         </div>
       </div>
-      <div v-if="data.in_use" class="mt-3 overflow-x-auto">
-        <table class="w-full min-w-[520px] text-sm">
-          <caption class="mb-1 text-left text-xs text-ink-muted">Đang dùng: {{ data.in_use.title }}</caption>
-          <thead><tr class="border-b border-line text-left text-xs text-ink-muted">
-            <th class="py-2 pr-2">Khoản mục</th><th class="px-2 py-2">Hạng mục, công việc</th><th class="px-2 py-2">Diễn giải</th><th class="py-2 pl-2 text-right">Số tiền</th></tr></thead>
-          <tbody>
-            <tr v-for="line in data.in_use.lines" :key="line.name" class="border-b border-line last:border-0">
-              <td class="py-1.5 pr-2">{{ line.category }}</td><td class="px-2 py-1.5">{{ line.task_label || "—" }}</td>
-              <td class="px-2 py-1.5">{{ line.description || "" }}<span v-if="line.change_request" class="badge badge-info ml-1">{{ line.change_request }}</span></td>
-              <td class="py-1.5 pl-2 text-right tabular-nums">{{ money(line.amount) }}</td>
-            </tr>
-          </tbody>
-        </table>
+      <div v-if="data.in_use" class="mt-3">
+        <p class="m-0 mb-1 text-xs text-ink-muted">Đang dùng: {{ data.in_use.title }}</p>
+        <div class="overflow-hidden rounded-md border border-line">
+          <DataTable :columns="LINE_COLUMNS" :rows="data.in_use.lines" :label="`Đang dùng: ${data.in_use.title}`" :scroll="false" compact
+                     :totals="{ amount: data.in_use.lines.reduce((sum, line) => sum + (Number(line.amount) || 0), 0) }"
+                     empty-icon="wallet" empty-title="Bản này chưa có dòng nào.">
+            <template #cell-description="{ row }">{{ row.description || "" }}<span v-if="row.change_request" class="badge badge-info ml-1">{{ row.change_request }}</span></template>
+          </DataTable>
+        </div>
       </div>
     </section>
 

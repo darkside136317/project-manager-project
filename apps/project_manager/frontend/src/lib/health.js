@@ -1,11 +1,12 @@
 // Health (Xanh / Vàng / Đỏ), alerts and phase gates as the screens show them (services/risk.py, alerts.py, phases.py).
 
+import { badgeClass, toneFor } from "./tone.js";
+
 export const HEALTH = ["Đỏ", "Vàng", "Xanh"];
-const HEALTH_TONES = { Xanh: "success", Vàng: "warning", Đỏ: "danger" };
 const HEALTH_TEXT = { Xanh: "Đúng tiến độ", Vàng: "Cần chú ý", Đỏ: "Nguy cơ trễ" };
 
-export const healthTone = (level) => HEALTH_TONES[level] || "muted";
-export const healthBadge = (level) => `badge badge-${healthTone(level)}`;
+export const healthTone = (level) => toneFor(level, "health");
+export const healthBadge = (level) => badgeClass(level, "health");
 const HEALTH_COLOURS = { Xanh: "text-success", Vàng: "text-warning", Đỏ: "text-danger" };  // whole names: Tailwind sees them
 export const healthColour = (level) => HEALTH_COLOURS[level] || "text-ink-muted";
 export const healthText = (level) => (level ? `${level} · ${HEALTH_TEXT[level] || ""}`.replace(/ · $/, "") : "Chưa đánh giá");
@@ -13,8 +14,7 @@ export const healthText = (level) => (level ? `${level} · ${HEALTH_TEXT[level] 
 export const ALERT_OPEN = "Đang mở";
 export const ALERT_ACKED = "Đã xác nhận";
 export const ALERT_OVER = "Đã hết";
-const ALERT_TONES = { [ALERT_OPEN]: "danger", [ALERT_ACKED]: "info", [ALERT_OVER]: "muted" };
-export const alertBadge = (state) => `badge badge-${ALERT_TONES[state] || "muted"}`;
+export const alertBadge = (state) => badgeClass(state, "alert");
 export const levelText = (level) => (Number(level) > 0 ? `Leo thang bậc ${level}` : "");
 
 // A link of the server ("/pm/cong-viec/X") is a route of the SPA ("/cong-viec/X").

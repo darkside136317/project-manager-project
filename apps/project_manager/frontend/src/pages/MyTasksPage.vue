@@ -1,16 +1,23 @@
 <script setup>
 import { onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import EmptyState from "../components/EmptyState.vue";
+import DataTable from "../components/DataTable.vue";
 import Icon from "../components/Icon.vue";
 import PageHeader from "../components/PageHeader.vue";
-import ProgressBar from "../components/ProgressBar.vue";
 import TaskDrawer from "../components/TaskDrawer.vue";
 import { api } from "../lib/api.js";
 import { formatDate } from "../lib/format.js";
-import { deadlineText, deadlineTone, stateBadge, statusBadge, statusLabel } from "../lib/work.js";
+import { deadlineText, deadlineTone, statusLabel } from "../lib/work.js";
 
 // Việc của tôi: what was given to me (or my crew). Work waiting for my answer first, then late work, then by deadline.
+const COLUMNS = [
+  { key: "subject", label: "Công việc", minWidth: "18rem" },
+  { key: "state", label: "Nhận việc", type: "status", tone: "assignment" },
+  { key: "raci", label: "Vai trò" },
+  { key: "exp_end_date", label: "Hạn", type: "date" },
+  { key: "progress", label: "Tiến độ", type: "progress" },
+  { key: "status", label: "Trạng thái", type: "status", tone: "task", format: (value) => statusLabel(value) },
+];
 const route = useRoute();
 const router = useRouter();
 const done = ref(false);
@@ -85,27 +92,22 @@ onMounted(() => {
     </ul>
   </section>
 
-  <p v-if="error" class="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
-  <EmptyState v-else-if="!loading && !rows.length" icon="clipboard-check" :title="done ? 'Chưa có việc nào xong' : 'Bạn chưa được giao việc nào'" />
-
-  <ul class="m-0 list-none space-y-2 p-0">
-    <li v-for="row in rows" :key="row.assignment">
-      <button class="card block w-full px-4 py-3 text-left hover:shadow-pop" type="button" @click="show(row.name)">
-        <div class="flex flex-wrap items-center gap-2">
-          <span :class="stateBadge(row.state)">{{ row.state }}</span>
-          <span class="text-xs text-ink-muted">{{ row.raci }}<template v-if="row.team"> · đội {{ row.team }}</template></span>
-          <span class="ml-auto text-xs" :class="deadlineTone(deadlineText(row))">{{ deadlineText(row) || formatDate(row.exp_end_date) }}</span>
-        </div>
-        <p class="m-0 mt-1 font-medium"><span class="text-ink-muted">{{ row.pm_wbs_code }}</span> {{ row.subject }}</p>
-        <p class="m-0 text-xs text-ink-muted">{{ row.project_name }}</p>
-        <div class="mt-2 flex items-center gap-3">
-          <ProgressBar class="flex-1" :value="row.progress" />
-          <span class="w-10 text-right text-xs">{{ Math.round(row.progress || 0) }}%</span>
-          <span :class="statusBadge(row.status)">{{ statusLabel(row.status) }}</span>
-        </div>
-      </button>
-    </li>
-  </ul>
+  <section class="card overflow-hidden">
+    <DataTable :columns="COLUMNS" :rows="rows" row-key="assignment" :loading="loading" :error="error" label="Việc của tôi"
+               storage-key="viec-cua-toi" clickable :row-label="(row) => row.subject" :row-attrs="(row) => ({ 'data-my-task': row.name })"
+               empty-icon="clipboard-check" :empty-title="done ? 'Chưa có việc nào xong' : 'Bạn chưa được giao việc nào'" @open="show($event.name)">
+      <template #cell-subject="{ row }">
+        <span class="block"><span class="text-ink-muted">{{ row.pm_wbs_code }}</span> {{ row.subject }}</span>
+        <span class="block text-xs font-normal text-ink-muted">{{ row.project_name }}</span>
+      </template>
+      <template #cell-raci="{ row }">
+        <span class="whitespace-nowrap">{{ row.raci }}</span><span v-if="row.team" class="block text-xs text-ink-muted">đội {{ row.team }}</span>
+      </template>
+      <template #cell-exp_end_date="{ row }">
+        <span class="whitespace-nowrap" :class="deadlineTone(deadlineText(row))">{{ deadlineText(row) || formatDate(row.exp_end_date) }}</span>
+      </template>
+    </DataTable>
+  </section>
   <div v-if="more" class="mt-3 text-center">
     <button class="btn" type="button" :disabled="loading" @click="load(true)"><Icon v-if="loading" name="loader" spin /> Xem thêm</button>
   </div>

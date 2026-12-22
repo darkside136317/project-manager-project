@@ -23,6 +23,13 @@ const emit = defineEmits(["update:modelValue"]);
 const id = computed(() => `f-${props.field.fieldname}`);
 const disabled = computed(() => props.readOnly || props.field.read_only);
 const invalid = computed(() => Boolean(props.error));
+// the error (or else the help text) is read with the control, and the control says when it is required or wrong
+const messageId = computed(() => (props.error || props.field.description ? `${id.value}-msg` : undefined));
+const aria = computed(() => ({
+  "aria-describedby": messageId.value,
+  "aria-invalid": invalid.value ? "true" : undefined,
+  "aria-required": props.field.reqd && !disabled.value ? "true" : undefined,
+}));
 const inputType = computed(() => {
   const { fieldtype, options } = props.field;
   if (fieldtype === "Int" || fieldtype === "Float") return "number";
@@ -50,12 +57,13 @@ const datetimeValue = computed(() => String(props.modelValue || "").replace(" ",
   />
   <div v-else>
     <label v-if="field.fieldtype !== 'Check'" :for="id" class="label">
-      {{ field.label }}<span v-if="field.reqd" class="text-danger"> *</span>
+      {{ field.label }}<span v-if="field.reqd" class="text-danger" aria-hidden="true"> *</span>
     </label>
 
     <label v-if="field.fieldtype === 'Check'" :for="id" class="flex cursor-pointer items-center gap-2 py-2 text-sm font-medium">
       <input
         :id="id"
+        v-bind="aria"
         type="checkbox"
         class="h-4 w-4 accent-[var(--pm-primary)]"
         :checked="Boolean(modelValue)"
@@ -68,6 +76,7 @@ const datetimeValue = computed(() => String(props.modelValue || "").replace(" ",
     <select
       v-else-if="field.fieldtype === 'Select'"
       :id="id"
+      v-bind="aria"
       class="input"
       :class="{ 'is-invalid': invalid }"
       :value="modelValue ?? ''"
@@ -100,6 +109,7 @@ const datetimeValue = computed(() => String(props.modelValue || "").replace(" ",
       />
       <input
         :id="id"
+        v-bind="aria"
         class="input max-w-[10rem] font-mono"
         :class="{ 'is-invalid': invalid }"
         :value="modelValue ?? ''"
@@ -138,6 +148,7 @@ const datetimeValue = computed(() => String(props.modelValue || "").replace(" ",
     <textarea
       v-else-if="multiline"
       :id="id"
+      v-bind="aria"
       class="input"
       :class="{ 'is-invalid': invalid }"
       :value="modelValue ?? ''"
@@ -149,6 +160,7 @@ const datetimeValue = computed(() => String(props.modelValue || "").replace(" ",
     <input
       v-else-if="field.fieldtype === 'Int' || field.fieldtype === 'Float'"
       :id="id"
+      v-bind="aria"
       class="input"
       :class="{ 'is-invalid': invalid }"
       type="number"
@@ -161,6 +173,7 @@ const datetimeValue = computed(() => String(props.modelValue || "").replace(" ",
     <input
       v-else-if="field.fieldtype === 'Datetime'"
       :id="id"
+      v-bind="aria"
       class="input"
       :class="{ 'is-invalid': invalid }"
       type="datetime-local"
@@ -172,6 +185,7 @@ const datetimeValue = computed(() => String(props.modelValue || "").replace(" ",
     <input
       v-else
       :id="id"
+      v-bind="aria"
       class="input"
       :class="{ 'is-invalid': invalid }"
       :type="inputType"
@@ -181,8 +195,8 @@ const datetimeValue = computed(() => String(props.modelValue || "").replace(" ",
       @input="emit('update:modelValue', $event.target.value)"
     />
 
-    <p v-if="error" class="mt-1 text-xs text-danger" role="alert">{{ error }}</p>
-    <p v-else-if="field.description" class="mt-1 text-xs text-ink-muted">{{ field.description }}</p>
+    <p v-if="error" :id="messageId" class="mt-1 text-xs text-danger" role="alert">{{ error }}</p>
+    <p v-else-if="field.description" :id="messageId" class="mt-1 text-xs text-ink-muted">{{ field.description }}</p>
   </div>
 </template>
 

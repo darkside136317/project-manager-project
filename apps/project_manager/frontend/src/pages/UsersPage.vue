@@ -2,25 +2,32 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import ConfirmDialog from "../components/ConfirmDialog.vue";
+import DataTable from "../components/DataTable.vue";
 import Drawer from "../components/Drawer.vue";
-import EmptyState from "../components/EmptyState.vue";
 import Icon from "../components/Icon.vue";
+import ListToolbar from "../components/ListToolbar.vue";
 import OneTimeLinkDialog from "../components/OneTimeLinkDialog.vue";
 import PageHeader from "../components/PageHeader.vue";
 import PaginationBar from "../components/PaginationBar.vue";
 import ProjectPicker from "../components/ProjectPicker.vue";
-import StatusBadge from "../components/StatusBadge.vue";
 import { api } from "../lib/api.js";
 import {
   READ_ALL, READ_CHOSEN, READ_MEMBER, WRITE_CHOSEN, WRITE_MEMBER, WRITE_SAME,
   absoluteLink, blankUser, canEditUser, changedValues, sortRoles, toggleValue, userProblem, userToForm,
 } from "../lib/admin.js";
 import { boot } from "../lib/boot.js";
-import { debounce, formatDateTime } from "../lib/format.js";
+import { formatDateTime } from "../lib/format.js";
 import { toast } from "../lib/toast.js";
 
 // User accounts: search and filter, create, edit permission groups, staff groups and project scope, lock,
 // hand over a set-password link, delete.
+const COLUMNS = [
+  { key: "full_name", label: "Họ và tên", minWidth: "14rem" },
+  { key: "roles", label: "Vai trò" },
+  { key: "groups", label: "Nhóm", value: (user) => (user.groups || []).join(", ") },
+  { key: "enabled", label: "Tình trạng", type: "status", value: (user) => (user.enabled ? "Hoạt động" : "Đã khóa") },
+  { key: "last_login", label: "Đăng nhập gần nhất", type: "datetime", format: (value) => formatDateTime(value) || "Chưa đăng nhập" },
+];
 const roles = ref([]);
 const groups = ref([]);
 const list = ref({ data: [], total: 0, page: 1, page_size: 20 });
@@ -63,8 +70,10 @@ async function load(page = 1) {
     if (mine === ticket) loading.value = false;
   }
 }
-const reload = debounce(() => load(1), 300);
-watch(() => filters.value.search, reload);
+function onSearch(value) {
+  filters.value.search = value;
+  load(1);
+}
 watch(() => [filters.value.role, filters.value.group, filters.value.enabled], () => load(1));
 
 onMounted(async () => {
@@ -163,44 +172,33 @@ async function remove() {
     <button class="btn btn-primary" type="button" @click="openNew"><Icon name="user-plus" :size="16" /> Thêm người dùng</button>
   </PageHeader>
 
-  <p v-if="error" class="mb-4 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
+  <ListToolbar :search="filters.search" placeholder="Tìm theo tên, email, điện thoại…" search-label="Tìm người dùng" reload
+               :loading="loading" @update:search="onSearch" @reload="load(list.page)">
+    <select v-model="filters.role" class="input w-auto" aria-label="Lọc theo vai trò"><option value="">Mọi vai trò</option><option v-for="r in roles" :key="r.role" :value="r.role">{{ r.label }}</option></select>
+    <select v-model="filters.group" class="input w-auto" aria-label="Lọc theo nhóm"><option value="">Mọi nhóm</option><option v-for="g in groups" :key="g.name" :value="g.name">{{ g.group_name || g.name }}</option></select>
+    <select v-model="filters.enabled" class="input w-auto" aria-label="Lọc theo tình trạng"><option value="">Mọi tình trạng</option><option value="1">Đang hoạt động</option><option value="0">Đã khóa</option></select>
+  </ListToolbar>
 
-  <section class="card">
-    <header class="flex flex-wrap items-end gap-3 border-b border-line px-4 py-3">
-      <label class="min-w-[14rem] flex-1 text-sm"><span class="sr-only">Tìm người dùng</span>
-        <input v-model="filters.search" class="input" type="search" placeholder="Tìm theo tên, email, điện thoại…" aria-label="Tìm người dùng" /></label>
-      <label class="text-sm"><span class="sr-only">Vai trò</span>
-        <select v-model="filters.role" class="input w-auto" aria-label="Lọc theo vai trò"><option value="">Mọi vai trò</option><option v-for="r in roles" :key="r.role" :value="r.role">{{ r.label }}</option></select></label>
-      <label class="text-sm"><span class="sr-only">Nhóm</span>
-        <select v-model="filters.group" class="input w-auto" aria-label="Lọc theo nhóm"><option value="">Mọi nhóm</option><option v-for="g in groups" :key="g.name" :value="g.name">{{ g.group_name || g.name }}</option></select></label>
-      <label class="text-sm"><span class="sr-only">Tình trạng</span>
-        <select v-model="filters.enabled" class="input w-auto" aria-label="Lọc theo tình trạng"><option value="">Mọi tình trạng</option><option value="1">Đang hoạt động</option><option value="0">Đã khóa</option></select></label>
-    </header>
-    <div v-if="loading && !list.data.length" class="space-y-2 p-5"><div v-for="n in 5" :key="n" class="h-9 animate-pulse rounded bg-surface-muted"></div></div>
-    <EmptyState v-else-if="!list.data.length" icon="users" title="Không có người dùng nào" text="Thử bớt điều kiện lọc hoặc thêm người dùng mới." />
-    <div v-else class="table-wrap" :class="{ 'opacity-60': loading }">
-      <table class="data-table">
-        <caption class="sr-only">Danh sách người dùng</caption>
-        <thead><tr><th scope="col">Họ và tên</th><th scope="col">Vai trò</th><th scope="col">Nhóm</th><th scope="col">Tình trạng</th><th scope="col">Đăng nhập gần nhất</th></tr></thead>
-        <tbody>
-          <tr v-for="user in list.data" :key="user.name" class="is-clickable" tabindex="0" @click="openUser(user)" @keydown.enter="openUser(user)">
-            <td><span class="block font-medium">{{ user.full_name }}<span v-if="user.is_me" class="badge badge-info ml-2">Bạn</span></span><span class="block text-xs text-ink-muted">{{ user.name }}</span></td>
-            <td>
-              <span v-for="r in sortRoles(user.roles)" :key="r" class="badge badge-muted mr-1">{{ roleLabel(r) }}</span>
-              <span v-if="user.protected" class="badge badge-warning" title="Có quyền quản trị toàn hệ thống">Quản trị hệ thống</span>
-              <span v-if="user.scoped" class="badge badge-info" title="Được xem hoặc sửa thêm dự án ngoài các dự án mình tham gia">Phạm vi riêng</span>
-            </td>
-            <td class="text-sm text-ink-soft">{{ user.groups.join(", ") }}</td>
-            <td><StatusBadge :value="user.enabled ? 'Hoàn thành' : 'Đã hủy'" /><span class="sr-only">{{ user.enabled ? "Đang hoạt động" : "Đã khóa" }}</span><span class="ml-2 text-xs text-ink-muted">{{ user.enabled ? "Hoạt động" : "Đã khóa" }}</span></td>
-            <td class="whitespace-nowrap text-sm text-ink-muted">{{ formatDateTime(user.last_login) || "Chưa đăng nhập" }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  <section class="card overflow-hidden">
+    <DataTable :columns="COLUMNS" :rows="list.data" :loading="loading" :error="error" label="Danh sách người dùng" storage-key="nguoi-dung"
+               clickable :row-label="(user) => user.full_name" empty-icon="users" empty-title="Không có người dùng nào"
+               empty-text="Thử bớt điều kiện lọc hoặc thêm người dùng mới." @open="openUser">
+      <template #cell-full_name="{ row }">
+        <span class="block font-medium">{{ row.full_name }}<span v-if="row.is_me" class="badge badge-info ml-2">Bạn</span></span>
+        <span class="block text-xs font-normal text-ink-muted">{{ row.name }}</span>
+      </template>
+      <template #cell-roles="{ row }">
+        <span class="flex flex-wrap gap-1">
+          <span v-for="r in sortRoles(row.roles)" :key="r" class="badge badge-muted">{{ roleLabel(r) }}</span>
+          <span v-if="row.protected" class="badge badge-warning" title="Có quyền quản trị toàn hệ thống">Quản trị hệ thống</span>
+          <span v-if="row.scoped" class="badge badge-info" title="Được xem hoặc sửa thêm dự án ngoài các dự án mình tham gia">Phạm vi riêng</span>
+        </span>
+      </template>
+    </DataTable>
     <PaginationBar v-if="list.total" :page="list.page" :page-size="list.page_size" :total="list.total" @change="load" />
   </section>
 
-  <Drawer :open="drawer" :title="creating ? 'Thêm người dùng' : editing?.full_name || ''" width="560px" @close="drawer = false">
+  <Drawer :open="drawer" :title="creating ? 'Thêm người dùng' : editing?.full_name || ''" size="md" @close="drawer = false">
     <form class="space-y-5" @submit.prevent="save">
       <p v-if="formError" class="whitespace-pre-line rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ formError }}</p>
       <p v-if="locked" class="m-0 rounded-md bg-warning-soft px-3 py-2 text-sm text-warning" role="status">Tài khoản này có quyền quản trị toàn hệ thống: chỉ System Manager mới thay đổi được.</p>

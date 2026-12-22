@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import DataTable from "@pm/components/DataTable.vue";
 import Drawer from "@pm/components/Drawer.vue";
 import Icon from "@pm/components/Icon.vue";
 import { api } from "@pm/lib/api.js";
@@ -21,6 +22,21 @@ const form = reactive({ open: false, mode: "request", lines: [], note: "", date:
 
 const can = computed(() => data.value?.can || {});
 const groups = computed(() => byWork(data.value?.rows || []));
+const qty = (value) => (value === null || value === undefined ? "—" : qtyText(value));
+const short = (value) => moneyText(value, { short: true });
+// the money columns only for who may see the project's money
+const USAGE_COLUMNS = computed(() => [
+  { key: "item_name", label: "Vật tư", minWidth: "10rem" },
+  ...[["planned", "Kế hoạch"], ["requested", "Đề xuất"], ["issued", "Đã cấp"], ["returned", "Trả lại"], ["used", "Đã dùng"],
+    ["norm_done", "Định mức KL đã làm"], ["gap", "Chênh lệch"]].map(([key, label]) => ({ key, label, type: "number", format: qty })),
+  ...(can.value.finance ? [{ key: "value", label: "Giá trị", type: "money", format: short }] : []),
+]);
+const STOCK_COLUMNS = computed(() => [
+  { key: "item_name", label: "Vật tư" },
+  { key: "qty", label: "Tồn", type: "number", format: (value, row) => qtyText(value, row.uom) },
+  ...(can.value.finance ? [{ key: "value", label: "Giá trị", type: "money", format: short }] : []),
+]);
+const usageTone = (row) => (row.over_norm ? "bg-danger-soft" : row.ahead ? "bg-warning-soft" : "");
 const openRequests = computed(() => (data.value?.requests || []).filter((r) => r.open));
 const queued = computed(() => network.items.filter((item) => item.kind === "material-request" && item.payload.project === project.value));
 const action = computed(() => (form.mode === "request" ? { label: "Đề xuất vật tư", task: true } : STOCK_ACTIONS[form.mode]));
@@ -188,27 +204,15 @@ onMounted(load);
         <h3 class="m-0 flex flex-wrap items-center gap-2 text-sm font-medium">{{ group.label }}
           <span v-if="group.over" class="badge badge-danger">Vượt định mức</span>
           <span v-else-if="group.ahead" class="badge badge-warning" title="Đã cấp nhiều hơn khối lượng đã làm cần: vật tư chờ ở mặt bằng, công tác chưa xong">Cấp trước khối lượng</span></h3>
-        <div class="mt-1 overflow-x-auto">
-          <table class="w-full min-w-[640px] text-sm">
-            <thead><tr class="text-left text-xs text-ink-muted">
-              <th class="py-1 pr-2">Vật tư</th><th class="px-2 text-right">Kế hoạch</th><th class="px-2 text-right">Đề xuất</th>
-              <th class="px-2 text-right">Đã cấp</th><th class="px-2 text-right">Trả lại</th><th class="px-2 text-right">Đã dùng</th>
-              <th class="px-2 text-right" title="Định mức nhân với khối lượng đã làm">Định mức KL đã làm</th><th class="px-2 text-right">Chênh lệch</th>
-              <th v-if="can.finance" class="pl-2 text-right">Giá trị</th></tr></thead>
-            <tbody>
-              <tr v-for="row in group.rows" :key="row.item" class="border-t border-line" :class="{ 'bg-danger-soft': row.over_norm, 'bg-warning-soft': row.ahead }">
-                <td class="py-1.5 pr-2">{{ row.item_name }}<span class="block text-xs text-ink-muted">{{ row.uom }}</span></td>
-                <td class="px-2 text-right">{{ qtyText(row.planned) }}</td>
-                <td class="px-2 text-right">{{ qtyText(row.requested) }}</td>
-                <td class="px-2 text-right">{{ qtyText(row.issued) }}</td>
-                <td class="px-2 text-right">{{ qtyText(row.returned) }}</td>
-                <td class="px-2 text-right font-medium">{{ qtyText(row.used) }}</td>
-                <td class="px-2 text-right">{{ row.norm_done === null ? "—" : qtyText(row.norm_done) }}</td>
-                <td class="px-2 text-right" :class="row.over_norm ? 'font-semibold text-danger' : row.ahead ? 'text-warning' : ''">{{ row.gap === null ? "—" : qtyText(row.gap) }}</td>
-                <td v-if="can.finance" class="pl-2 text-right">{{ moneyText(row.value, { short: true }) }}</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="mt-1 overflow-hidden rounded-md border border-line">
+          <DataTable :columns="USAGE_COLUMNS" :rows="group.rows" row-key="item" :label="`Vật tư của ${group.label}`" :scroll="false" compact
+                     :row-class="usageTone" empty-title="Chưa có vật tư">
+            <template #cell-item_name="{ row }">{{ row.item_name }}<span class="block text-xs font-normal text-ink-muted">{{ row.uom }}</span></template>
+            <template #cell-used="{ row }"><span class="font-medium text-ink">{{ qtyText(row.used) }}</span></template>
+            <template #cell-gap="{ row }">
+              <span :class="row.over_norm ? 'font-semibold text-danger' : row.ahead ? 'text-warning' : ''">{{ qty(row.gap) }}</span>
+            </template>
+          </DataTable>
         </div>
       </div>
     </section>
@@ -216,15 +220,9 @@ onMounted(load);
     <section v-if="data.store" class="card p-4" aria-labelledby="stock-title">
       <h2 id="stock-title" class="m-0 text-sm font-semibold">Tồn kho công trường</h2>
       <p v-if="!data.stock.length" class="mt-2 text-sm text-ink-muted">Kho chưa có vật tư.</p>
-      <table v-else class="mt-2 w-full text-sm">
-        <tbody>
-          <tr v-for="row in data.stock" :key="row.item" class="border-t border-line first:border-0">
-            <td class="py-1.5">{{ row.item_name }}</td>
-            <td class="text-right font-medium">{{ qtyText(row.qty, row.uom) }}</td>
-            <td v-if="can.finance" class="pl-2 text-right text-xs text-ink-muted">{{ moneyText(row.value, { short: true }) }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-else class="mt-2 overflow-hidden rounded-md border border-line">
+        <DataTable :columns="STOCK_COLUMNS" :rows="data.stock" row-key="item" label="Tồn kho công trường" :scroll="false" compact empty-title="Kho chưa có vật tư." />
+      </div>
     </section>
 
     <section v-if="data.entries.length" class="card p-4" aria-labelledby="entries-title">
@@ -238,7 +236,7 @@ onMounted(load);
     </section>
   </div>
 
-  <Drawer :open="form.open" :title="action.label" width="560px" @close="form.open = false">
+  <Drawer :open="form.open" :title="action.label" size="md" @close="form.open = false">
     <form id="stock-form" class="space-y-3" @submit.prevent="save">
       <div v-for="(line, index) in form.lines" :key="index" class="space-y-2 rounded-lg border border-line p-3" data-line>
         <div>

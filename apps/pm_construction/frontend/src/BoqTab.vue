@@ -6,7 +6,7 @@ import EmptyState from "@pm/components/EmptyState.vue";
 import Icon from "@pm/components/Icon.vue";
 import { formatDateTime } from "@pm/lib/format.js";
 import { toast } from "@pm/lib/toast.js";
-import { BOQ_TONE, boqRows, construction, moneyText, percentText, qtyText, share } from "./construction.js";
+import { boqBadge, boqRows, construction, moneyText, percentText, qtyText, share } from "./construction.js";
 
 // BOQ of a project: its imported versions, the one in force with what has been done and accepted on each line, and
 // importing a new version from Excel (shown first, then kept as a draft until approved: approving updates the WBS).
@@ -140,7 +140,7 @@ onMounted(load);
     <section v-if="detail" class="space-y-3" :aria-label="detail.title">
       <div class="flex flex-wrap items-center gap-2">
         <h3 class="m-0 text-base font-semibold">{{ detail.title }}</h3>
-        <span class="badge" :class="BOQ_TONE[detail.status]">{{ detail.status }}</span>
+        <span :class="boqBadge(detail.status)">{{ detail.status }}</span>
         <span class="text-xs text-ink-muted">{{ detail.item_count }} công tác · {{ moneyText(detail.total_value) }} · nhập {{ formatDateTime(detail.imported_on) }}{{ detail.source_file ? ` từ ${detail.source_file}` : "" }}</span>
       </div>
       <div v-if="detail.can.approve" class="flex flex-wrap items-center gap-3 rounded-lg border border-warning bg-warning-soft p-3 text-sm">
@@ -180,7 +180,7 @@ onMounted(load);
       </div>
     </section>
 
-    <Drawer :open="upload.open" title="Nhập BOQ từ Excel" width="720px" @close="upload.open = false">
+    <Drawer :open="upload.open" title="Nhập BOQ từ Excel" size="lg" @close="upload.open = false">
       <div class="space-y-3">
         <p class="m-0 text-sm text-ink-soft">Tệp .xlsx có các cột STT, Mã hiệu, Nội dung công việc, Đơn vị, Khối lượng, Đơn giá, Thành tiền (tên cột viết khác vẫn nhận). Dòng không có khối lượng và đơn vị là hạng mục.</p>
         <div>

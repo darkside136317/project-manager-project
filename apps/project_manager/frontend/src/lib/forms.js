@@ -1,5 +1,7 @@
 // Helpers of the form screens: states, what is still missing, pictures. No Vue, no network.
 
+import { badgeClass } from "./tone.js";
+
 export const SUB = { DRAFT: "Nháp", SUBMITTED: "Đã nộp", APPROVED: "Đã duyệt", RETURNED: "Trả lại" };
 export const TEMPLATE = { DRAFT: "Nháp", ACTIVE: "Đang dùng", RETIRED: "Ngừng dùng" };
 export const F = {
@@ -7,11 +9,8 @@ export const F = {
   TABLE: "Bảng", IMAGE: "Ảnh", SIGNATURE: "Chữ ký", SECTION: "Tiêu đề mục",
 };
 
-const STATE_TONES = { "Nháp": "muted", "Đã nộp": "warning", "Đã duyệt": "success", "Trả lại": "danger" };
-const TEMPLATE_TONES = { "Nháp": "warning", "Đang dùng": "success", "Ngừng dùng": "muted" };
-
-export const formStateBadge = (state) => `badge badge-${STATE_TONES[state] || "muted"}`;
-export const templateStateBadge = (state) => `badge badge-${TEMPLATE_TONES[state] || "muted"}`;
+export const formStateBadge = (state) => badgeClass(state, "form");
+export const templateStateBadge = (state) => badgeClass(state, "template");
 
 const empty = (value) => value === undefined || value === null || value === "" || (Array.isArray(value) && !value.length);
 

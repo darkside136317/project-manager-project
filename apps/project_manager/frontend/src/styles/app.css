@@ -54,6 +54,9 @@
   .card-flat { @apply rounded-xl border border-line bg-surface; }
   .card-body { padding: var(--pm-card-p); }
   .section-title { @apply m-0 text-sm font-semibold text-ink; }
+  /* a form: two columns where each gets at least 16rem, else one; .form-wide takes the whole row */
+  .form-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(max(16rem, calc((100% - 1rem) / 2)), 1fr)); }
+  .form-grid > .form-wide { grid-column: 1 / -1; }
   .label { @apply mb-1 block text-[13px] font-medium text-ink-soft; }
 
   /* A figure on a card: .kpi > .kpi-label + .kpi-value (+ .kpi-note) */
@@ -91,7 +94,61 @@
   .data-table tbody tr:last-child td { border-bottom: 0; }
   .data-table tbody tr.is-clickable { cursor: pointer; }
   .data-table tbody tr.is-clickable:hover { @apply bg-surface-muted; }
+
+  /* DataTable v2 (M13 U4): the header stays in view while long tables scroll inside their box (desktop) */
+  .data-table thead th { position: sticky; top: 0; z-index: 2; }
+  @media (min-width: 1024px) {
+    .table-scroll { max-height: min(72vh, calc(100vh - 13rem)); overflow-y: auto; }
+  }
+  .data-table tfoot td { @apply border-t border-line-strong bg-surface-muted font-semibold text-ink; padding: var(--pm-cell-py) var(--pm-cell-px); }
+  .data-table .is-sticky { position: sticky; left: 0; z-index: 1; @apply bg-surface; }
+  .data-table thead th.is-sticky { z-index: 3; @apply bg-surface-muted; }
+  .data-table .is-sticky-end { position: sticky; right: 0; z-index: 1; @apply bg-surface; }
+  .data-table thead th.is-sticky-end { z-index: 3; @apply bg-surface-muted; }
+  .data-table tbody tr.is-clickable:hover td.is-sticky, .data-table tbody tr.is-clickable:hover td.is-sticky-end { @apply bg-surface-muted; }
+  .data-table tbody tr.is-picked td { @apply bg-primary-soft; }
+  /* a group row of a tree (a section and its work items): shaded, bold, also its sticky cells */
+  .data-table tbody tr.is-group td { @apply bg-surface-muted font-semibold text-ink; }
+  .data-table tbody tr.is-clickable:focus-visible { outline: 2px solid var(--pm-primary); outline-offset: -2px; }
+  /* links in cells look like links (low specificity: a utility such as text-ink on the link still wins) */
+  :where(.data-table td, .data-card) a:where(:not(.btn)) { color: var(--pm-primary); }
+  :where(.data-table td, .data-card) a:where(:not(.btn)):hover { text-decoration: underline; }
+  .th-sort { @apply inline-flex items-center gap-1 font-semibold; color: inherit; }
+  .th-sort:hover { @apply text-ink; }
+  .column-menu {
+    @apply absolute right-0 top-full z-30 mt-1 rounded-lg border border-line bg-surface py-1 text-left shadow-pop;
+    min-width: 12rem;
+  }
+  .bulk-bar { @apply mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-primary bg-primary-soft px-3 py-2 text-ink; }
+  /* phone: rows as a list of cards, divided by lines; framed unless a .card already frames them */
+  .data-cards { @apply m-0 list-none overflow-hidden rounded-xl border border-line bg-surface p-0; }
+  .card .data-cards { @apply rounded-none border-0; }
+  .data-card { @apply border-b border-line px-4 py-3 text-ink; }
+  .data-card:last-child { border-bottom: 0; }
+  .data-card.is-clickable { cursor: pointer; }
+  .data-card.is-clickable:active { @apply bg-surface-muted; }
+  .data-card.is-picked { @apply bg-primary-soft; }
+  .data-card.is-group { @apply bg-surface-muted; }
+  .data-card-total { @apply bg-surface-muted; }
+  .skeleton { @apply block h-3 rounded bg-surface-muted; width: 70%; animation: pm-pulse 1.2s ease-in-out infinite; }
+  .avatar {
+    @apply inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[10px] font-semibold text-primary;
+  }
+
+  /* A row of filters above a list: search, filter chips, views (ListToolbar) */
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-line bg-surface-muted py-0.5 pl-2.5 pr-1 text-xs text-ink;
+    white-space: nowrap;
+  }
+  .chip button { @apply inline-flex h-5 w-5 items-center justify-center rounded-full text-ink-muted; }
+  .chip button:hover { @apply bg-surface text-ink; }
+  .popover {
+    @apply absolute left-0 top-full z-30 mt-1 rounded-xl border border-line bg-surface p-4 shadow-pop;
+    width: min(40rem, calc(100vw - 2rem));
+  }
 }
+
+@keyframes pm-pulse { 50% { opacity: 0.45; } }
 
 /* Rich-text editor surface (contenteditable) */
 .rich-surface { min-height: 120px; max-height: 320px; overflow-y: auto; }

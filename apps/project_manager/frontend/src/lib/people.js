@@ -1,12 +1,13 @@
 // Workload and performance of people as the screens show them (services/workload.py, performance.py).
 
+import { badgeClass } from "./tone.js";
+
 export const OTHER = "Dự án khác";  // the load of projects the viewer may not name (workload.OTHER)
 export const LEVELS = ["Quá tải", "Bận", "Vừa sức", "Rảnh"];
 // Whole class names: Tailwind keeps only what it sees.
 const CELL = { "Quá tải": "bg-danger-soft text-danger", Bận: "bg-warning-soft text-warning", "Vừa sức": "bg-success-soft text-success", Rảnh: "text-ink-muted" };
-const BADGE = { "Quá tải": "danger", Bận: "warning", "Vừa sức": "success", Rảnh: "muted" };
 export const cellClass = (level) => CELL[level] || "text-ink-muted";
-export const levelBadge = (level) => `badge badge-${BADGE[level] || "muted"}`;
+export const levelBadge = (level) => badgeClass(level, "load");
 
 export const CAPACITY_REASONS = ["Nghỉ phép", "Bán thời gian", "Điều động việc khác", "Khác"];
 export const PERIODS = [

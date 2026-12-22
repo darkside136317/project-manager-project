@@ -11,9 +11,9 @@ def _dict(value) -> dict:
 
 
 @frappe.whitelist()
-def list_projects(state=None, search=None, templates=0, start=0, limit=50):
+def list_projects(state=None, search=None, templates=0, start=0, limit=50, sort=None):
     assert_staff()
-    return projects.list_projects(state, search, templates, start, limit)
+    return projects.list_projects(state, search, templates, start, limit, sort)
 
 
 @frappe.whitelist()

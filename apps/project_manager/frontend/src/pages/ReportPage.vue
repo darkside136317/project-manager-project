@@ -1,8 +1,8 @@
 <script setup>
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import DataTable from "../components/DataTable.vue";
 import Drawer from "../components/Drawer.vue";
-import EmptyState from "../components/EmptyState.vue";
 import FilterForm from "../components/FilterForm.vue";
 import Icon from "../components/Icon.vue";
 import PageHeader from "../components/PageHeader.vue";
@@ -33,6 +33,15 @@ const schedule = reactive({ open: false, rows: [], editing: null, values: {}, re
 const page = computed(() => Math.max(1, Number(route.query.page) || 1));
 const applied = computed(() => cleanFilters(filters.value));
 const columns = computed(() => result.value?.columns || definition.value?.columns || []);
+// the report's columns in the app's table: the server's formats, a running number on paged reports
+const tableColumns = computed(() => [
+  ...(result.value?.paged ? [{ key: "__no", label: "STT", type: "number", width: "3rem", fixed: true, sortable: false }] : []),
+  ...columns.value.map((column) => ({ key: column.fieldname, label: column.label, align: column.align === "right" ? "right" : "left",
+    format: (value) => formatCell(column, value) })),
+]);
+const tableRows = computed(() => (result.value?.rows || []).map((row, index) =>
+  (result.value.paged ? { ...row, __no: (result.value.page - 1) * result.value.page_size + index + 1 } : row)));
+const rowKey = (row) => row.name || row.__no || JSON.stringify(row);
 const missing = computed(() => (definition.value?.filters || []).filter((f) => f.reqd && !applied.value[f.fieldname]));
 
 async function load() {
@@ -177,41 +186,22 @@ async function sendNow(row) {
       <p v-for="[label, value] in result.info" :key="label" class="m-0"><span class="text-ink-muted">{{ label }}:</span> <strong>{{ value }}</strong></p>
     </section>
 
-    <section v-if="result || loading" class="card">
-      <div v-if="loading && !result" class="space-y-2 p-5"><div v-for="n in 6" :key="n" class="h-8 animate-pulse rounded bg-surface-muted"></div></div>
-      <EmptyState v-else-if="result && !result.rows.length" icon="search" title="Không có dữ liệu" text="Không có dòng nào khớp với bộ lọc, hoặc trong phạm vi bạn được xem." />
-      <div v-else-if="result" class="table-wrap" :class="{ 'opacity-60': loading }">
-        <table class="data-table" data-report-table>
-          <caption class="sr-only">{{ definition.title }}</caption>
-          <thead>
-            <tr>
-              <th v-if="result.paged" scope="col" class="w-12 text-right">STT</th>
-              <th v-for="column in columns" :key="column.fieldname" scope="col" :class="{ 'text-right': column.align === 'right' }">{{ column.label }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(row, index) in result.rows" :key="row.name || index" data-report-row>
-              <td v-if="result.paged" class="text-right text-ink-subtle tabular-nums">{{ (result.page - 1) * result.page_size + index + 1 }}</td>
-              <td v-for="column in columns" :key="column.fieldname" :class="column.align === 'right' ? 'text-right tabular-nums' : ''">
-                <RouterLink v-if="routeOf(column, row)" :to="routeOf(column, row)">{{ formatCell(column, row[column.fieldname]) }}</RouterLink>
-                <template v-else>{{ formatCell(column, row[column.fieldname]) }}</template>
-              </td>
-            </tr>
-          </tbody>
-          <tfoot v-if="result.summary">
-            <tr class="font-semibold">
-              <td v-if="result.paged"></td>
-              <td v-for="column in columns" :key="column.fieldname" :class="column.align === 'right' ? 'text-right tabular-nums' : ''">{{ formatCell(column, result.summary[column.fieldname]) }}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+    <section v-if="result || loading" class="card overflow-hidden">
+      <DataTable :columns="tableColumns" :rows="tableRows" :row-key="rowKey" :loading="loading" :label="definition.title"
+                 :storage-key="`bao-cao:${slug}`" :totals="result?.summary || null" totals-label="" :sticky-first="!result?.paged"
+                 :row-attrs="() => ({ 'data-report-row': '' })" empty-icon="search" empty-title="Không có dữ liệu"
+                 empty-text="Không có dòng nào khớp với bộ lọc, hoặc trong phạm vi bạn được xem.">
+        <template v-for="column in columns" :key="column.fieldname" #[`cell-${column.fieldname}`]="{ row }">
+          <RouterLink v-if="routeOf(column, row)" :to="routeOf(column, row)">{{ formatCell(column, row[column.fieldname]) }}</RouterLink>
+          <template v-else>{{ formatCell(column, row[column.fieldname]) }}</template>
+        </template>
+      </DataTable>
       <PaginationBar v-if="result?.paged" :page="result.page" :page-size="result.page_size" :total="result.total" @change="goto" />
       <p v-else-if="result" class="m-0 border-t border-line px-4 py-3 text-sm text-ink-muted">{{ formatNumber(result.total) }} dòng</p>
     </section>
   </template>
 
-  <Drawer :open="schedule.open" title="Gửi báo cáo theo lịch" width="520px" @close="schedule.open = false">
+  <Drawer :open="schedule.open" title="Gửi báo cáo theo lịch" size="md" @close="schedule.open = false">
     <div class="space-y-4" data-schedule>
       <p class="m-0 text-sm text-ink-muted">Mỗi người nhận nhận báo cáo theo quyền xem của chính họ, kèm tệp PDF hoặc Excel (qua email khi hệ thống gửi được email) và một thông báo trong ứng dụng.</p>
       <ul v-if="schedule.rows.length" class="m-0 list-none divide-y divide-line p-0 text-sm">

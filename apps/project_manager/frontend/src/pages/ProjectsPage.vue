@@ -1,14 +1,16 @@
 <script setup>
-import { onMounted, reactive, ref, watch } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
+import DataTable from "../components/DataTable.vue";
 import Drawer from "../components/Drawer.vue";
-import EmptyState from "../components/EmptyState.vue";
 import HealthBadge from "../components/HealthBadge.vue";
 import Icon from "../components/Icon.vue";
+import ListToolbar from "../components/ListToolbar.vue";
 import PageHeader from "../components/PageHeader.vue";
 import ProgressBar from "../components/ProgressBar.vue";
 import { api } from "../lib/api.js";
-import { debounce, formatDate } from "../lib/format.js";
+import { formatDate } from "../lib/format.js";
+import { projectPath } from "../lib/nav.js";
 import { toast } from "../lib/toast.js";
 import { variance } from "../lib/work.js";
 
@@ -16,8 +18,26 @@ import { variance } from "../lib/work.js";
 const STATES = ["Chuẩn bị", "Đang thực hiện", "Tạm dừng", "Đóng", "Hủy"];
 const METHODS = ["Theo thời lượng", "Theo trọng số", "Bằng nhau"];
 const EMPTY = { project_name: "", pm_code: "", expected_start_date: "", expected_end_date: "", pm_rollup_method: "", template: "" };
+const FILTERS = [
+  { fieldname: "state", label: "Tình trạng", fieldtype: "Select", options: STATES },
+  { fieldname: "templates", label: "Dự án mẫu", fieldtype: "Check" },
+];
+const COLUMNS = [
+  { key: "project_name", label: "Dự án", minWidth: "15rem" },
+  { key: "pm_code", label: "Mã", hidden: true },
+  { key: "manager_name", label: "Quản lý", type: "user", sortable: false },
+  { key: "pm_state", label: "Tình trạng", type: "status", tone: "project", value: (row) => (row.pm_is_template ? "Mẫu" : row.pm_state) },
+  { key: "pm_health", label: "Sức khỏe" },
+  { key: "percent_complete", label: "Tiến độ", type: "progress" },
+  { key: "tasks", label: "Việc", sortable: false, align: "right" },
+  { key: "expected_start_date", label: "Bắt đầu", type: "date", hidden: true },
+  { key: "expected_end_date", label: "Kết thúc", type: "date" },
+  { key: "pm_forecast_end", label: "Dự báo xong", type: "date", hidden: true },
+];
 const router = useRouter();
-const filters = reactive({ search: "", state: "", templates: false });
+const search = ref("");
+const filters = ref({ state: "", templates: 0 });
+const sort = ref("modified desc");
 const rows = ref([]);
 const more = ref(false);
 const canCreate = ref(false);
@@ -28,19 +48,22 @@ const templates = ref([]);
 const form = reactive({ ...EMPTY });
 const saving = ref(false);
 
+let ticket = 0; // only the newest answer is shown when the filters change quickly
 async function load(append = false) {
+  const mine = ++ticket;
   loading.value = true;
   error.value = "";
   try {
-    const result = await api.projects.list({ search: filters.search, state: filters.state, templates: filters.templates ? 1 : 0,
-      start: append ? rows.value.length : 0 });
+    const result = await api.projects.list({ search: search.value, state: filters.value.state, templates: filters.value.templates ? 1 : 0,
+      sort: sort.value, start: append ? rows.value.length : 0 });
+    if (mine !== ticket) return;
     rows.value = append ? [...rows.value, ...result.rows] : result.rows;
     more.value = result.more;
     canCreate.value = result.can_create;
   } catch (e) {
-    error.value = e.message;
+    if (mine === ticket) error.value = e.message;
   } finally {
-    loading.value = false;
+    if (mine === ticket) loading.value = false;
   }
 }
 
@@ -66,9 +89,16 @@ async function create() {
   }
 }
 
-const reload = debounce(() => load(), 300);
-watch(() => filters.search, reload);
-watch(() => [filters.state, filters.templates], () => load());
+function onSort(key) {
+  sort.value = sort.value === `${key} asc` ? `${key} desc` : `${key} asc`;
+  load();
+}
+const late = (row) => row.expected_end_date && row.pm_forecast_end && row.pm_forecast_end > row.expected_end_date;
+const open = (row) => router.push(projectPath(row.name));
+function onSearch(value) {
+  search.value = value;
+  load();
+}
 onMounted(load);
 </script>
 
@@ -77,46 +107,41 @@ onMounted(load);
     <button v-if="canCreate" class="btn btn-primary" type="button" @click="openCreate"><Icon name="plus" :size="16" /> Tạo dự án</button>
   </PageHeader>
 
-  <div class="mb-4 flex flex-wrap items-center gap-2">
-    <input v-model="filters.search" class="input max-w-xs" type="search" placeholder="Tìm theo tên hoặc mã" aria-label="Tìm dự án" />
-    <select v-model="filters.state" class="input w-auto" aria-label="Tình trạng">
-      <option value="">Mọi tình trạng</option>
-      <option v-for="state in STATES" :key="state" :value="state">{{ state }}</option>
-    </select>
-    <label class="flex items-center gap-2 text-sm"><input v-model="filters.templates" type="checkbox" /> Dự án mẫu</label>
-  </div>
+  <ListToolbar :search="search" v-model="filters" :filters="FILTERS" views="du-an" placeholder="Tìm theo tên hoặc mã"
+               search-label="Tìm dự án" reload :loading="loading" @update:search="onSearch" @apply="load()" @reload="load()" />
 
-  <p v-if="error" class="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
-  <EmptyState v-else-if="!loading && !rows.length" icon="folder-kanban" title="Chưa có dự án nào" text="Dự án bạn tham gia hoặc được cấp quyền xem sẽ hiện ở đây." />
-
-  <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 lg:grid-cols-2">
-    <li v-for="row in rows" :key="row.name">
-      <RouterLink :to="`/du-an/${encodeURIComponent(row.name)}/tong-quan`" class="card block px-4 py-3 text-ink no-underline hover:shadow-pop">
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <p class="m-0 truncate font-semibold">{{ row.project_name }}</p>
-            <p class="m-0 text-xs text-ink-muted">{{ row.pm_code || row.name }} · {{ row.manager_name || "Chưa có quản lý" }}</p>
-          </div>
-          <span class="flex shrink-0 items-center gap-1">
-            <HealthBadge v-if="row.pm_health && !row.pm_is_template" :level="row.pm_health" :reason="row.pm_health_reason" short />
-            <span class="badge badge-muted">{{ row.pm_is_template ? "Mẫu" : row.pm_state }}</span>
+  <section class="card overflow-hidden">
+    <DataTable :columns="COLUMNS" :rows="rows" :loading="loading" :error="error" :sort="sort" label="Danh sách dự án" storage-key="du-an"
+               clickable sticky-first :row-attrs="(row) => ({ 'data-project-row': row.name })" empty-icon="folder-kanban"
+               :empty-title="search || filters.state ? 'Không có dự án khớp bộ lọc' : 'Chưa có dự án nào'"
+               empty-text="Dự án bạn tham gia hoặc được cấp quyền xem sẽ hiện ở đây." @sort="onSort" @open="open">
+      <template #cell-project_name="{ row }">
+        <RouterLink :to="projectPath(row.name)" class="font-semibold text-ink no-underline hover:underline">{{ row.project_name }}</RouterLink>
+        <span class="block text-xs font-normal text-ink-muted">{{ row.pm_code || row.name }}</span>
+      </template>
+      <template #cell-pm_code="{ row }"><span class="whitespace-nowrap text-ink-muted">{{ row.pm_code || row.name }}</span></template>
+      <template #cell-pm_health="{ row }">
+        <HealthBadge v-if="row.pm_health && !row.pm_is_template" :level="row.pm_health" :reason="row.pm_health_reason" short />
+      </template>
+      <template #cell-percent_complete="{ row }">
+        <span class="inline-flex min-w-[11rem] items-center gap-2">
+          <ProgressBar class="w-20" :value="row.percent_complete" :planned="row.planned_progress" />
+          <span class="w-10 text-right font-semibold text-ink">{{ Math.round(row.percent_complete || 0) }}%</span>
+          <span class="text-xs" :class="variance(row.percent_complete, row.planned_progress) < -5 ? 'text-danger' : 'text-success'"
+                :title="`Kế hoạch ${Math.round(row.planned_progress)}%`">
+            {{ variance(row.percent_complete, row.planned_progress) >= 0 ? "+" : "" }}{{ variance(row.percent_complete, row.planned_progress) }}
           </span>
-        </div>
-        <div class="mt-3 flex items-center gap-3">
-          <ProgressBar class="flex-1" :value="row.percent_complete" :planned="row.planned_progress" />
-          <span class="w-12 text-right text-sm font-semibold">{{ Math.round(row.percent_complete || 0) }}%</span>
-        </div>
-        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
-          <span>Kế hoạch {{ Math.round(row.planned_progress) }}%
-            <strong :class="variance(row.percent_complete, row.planned_progress) < -5 ? 'text-danger' : 'text-success'">({{ variance(row.percent_complete, row.planned_progress) >= 0 ? "+" : "" }}{{ variance(row.percent_complete, row.planned_progress) }})</strong></span>
-          <span>{{ row.done }}/{{ row.tasks }} việc xong</span>
-          <span v-if="row.late" class="font-medium text-danger">{{ row.late }} việc quá hạn</span>
-          <span>{{ formatDate(row.expected_start_date) }} → {{ formatDate(row.expected_end_date) }}</span>
-          <span v-if="row.pm_forecast_end" :class="row.expected_end_date && row.pm_forecast_end > row.expected_end_date ? 'font-medium text-danger' : ''">Dự báo xong {{ formatDate(row.pm_forecast_end) }}</span>
-        </div>
-      </RouterLink>
-    </li>
-  </ul>
+        </span>
+      </template>
+      <template #cell-tasks="{ row }">
+        <span class="whitespace-nowrap">{{ row.done }}/{{ row.tasks }}</span>
+        <span v-if="row.late" class="ml-1 whitespace-nowrap text-xs font-medium text-danger">· {{ row.late }} trễ</span>
+      </template>
+      <template #cell-pm_forecast_end="{ row, value }">
+        <span :class="late(row) ? 'font-medium text-danger' : ''">{{ formatDate(value) }}</span>
+      </template>
+    </DataTable>
+  </section>
   <div v-if="more" class="mt-3 text-center"><button class="btn" type="button" :disabled="loading" @click="load(true)">Xem thêm</button></div>
 
   <Drawer :open="creating" title="Tạo dự án" @close="creating = false">

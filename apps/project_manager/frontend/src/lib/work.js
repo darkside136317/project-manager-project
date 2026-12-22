@@ -1,5 +1,7 @@
 // Helpers of the project and task screens: status colours, Kanban columns, dates, files. No Vue, no network.
 
+import { badgeClass } from "./tone.js";
+
 export const STATUS = { OPEN: "Open", WORKING: "Working", REVIEW: "Pending Review", COMPLETED: "Completed", CANCELLED: "Cancelled" };
 export const STATUS_LABELS = {
   Open: "Chưa làm",
@@ -8,12 +10,10 @@ export const STATUS_LABELS = {
   Completed: "Xong",
   Cancelled: "Hủy",
 };
-const STATUS_TONES = { Open: "muted", Working: "info", "Pending Review": "warning", Completed: "success", Cancelled: "muted" };
-const STATE_TONES = { "Chờ nhận": "warning", "Đã nhận": "info", "Từ chối": "danger", "Thu hồi": "muted", "Hoàn thành": "success" };
 
 export const statusLabel = (status) => STATUS_LABELS[status] || status || "";
-export const statusBadge = (status) => `badge badge-${STATUS_TONES[status] || "muted"}`;
-export const stateBadge = (state) => `badge badge-${STATE_TONES[state] || "muted"}`;
+export const statusBadge = (status) => badgeClass(status, "task");
+export const stateBadge = (state) => badgeClass(state, "assignment");
 
 export const RACI = {
   ACCOUNTABLE: "Chịu trách nhiệm chính",

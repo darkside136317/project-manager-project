@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import DataTable from "@pm/components/DataTable.vue";
 import Drawer from "@pm/components/Drawer.vue";
 import Icon from "@pm/components/Icon.vue";
 import { formatDate } from "@pm/lib/format.js";
@@ -20,6 +21,19 @@ const move = reactive({ open: false, machine: "", note: "" });
 const booking = reactive({ open: false, machine: "", task: "", from_date: today(), to_date: today(), note: "" });
 
 const can = computed(() => data.value?.can || {});
+const BOOKING_COLUMNS = [
+  { key: "from_date", label: "Thời gian", type: "date", format: (value, row) => `${formatDate(row.from_date)} – ${formatDate(row.to_date)}` },
+  { key: "machine_name", label: "Máy", minWidth: "12rem" },
+];
+const SHIFT_COLUMNS = computed(() => [
+  { key: "shift_date", label: "Ngày", type: "date" },
+  { key: "machine_name", label: "Máy", minWidth: "10rem" },
+  { key: "shifts", label: "Ca", type: "number", format: (value) => qtyText(value) },
+  { key: "fuel", label: "Nhiên liệu", type: "number", format: (value) => (value ? qtyText(value, "lít") : "") },
+  { key: "task_label", label: "Công tác", format: (value) => value || "Không gắn công tác" },
+  { key: "operator", label: "Người vận hành" },
+  ...(can.value.finance ? [{ key: "amount", label: "Chi phí", type: "money", format: (value) => moneyText(value, { short: true }) }] : []),
+]);
 const queued = computed(() => network.items.filter((item) => item.kind === "machine-shift" && item.payload.project === project.value));
 
 async function load() {
@@ -161,32 +175,35 @@ onMounted(load);
         <button v-if="can.book" class="btn" type="button" @click="Object.assign(booking, { open: true, machine: '', task: '', from_date: today(), to_date: today(), note: '' })"><Icon name="calendar-clock" :size="16" /> Đặt máy</button>
       </div>
       <p v-if="!data.bookings?.length" class="mt-2 text-sm text-ink-muted">Chưa đặt máy nào.</p>
-      <ul class="m-0 mt-2 list-none divide-y divide-line p-0 text-sm">
-        <li v-for="row in data.bookings" :key="row.name" class="flex flex-wrap items-center gap-2 py-2" data-booking>
-          <span class="w-28 text-xs text-ink-muted">{{ formatDate(row.from_date) }} – {{ formatDate(row.to_date) }}</span>
-          <span class="min-w-0 flex-1"><strong>{{ row.machine_name }}</strong><template v-if="row.note"> · {{ row.note }}</template>
-            <span v-if="row.clashes.length" class="block text-xs font-semibold text-danger" data-booking-clash>Trùng lịch: {{ clashText(row.clashes) }}</span></span>
-          <button v-if="can.book" class="btn btn-ghost" type="button" :aria-label="`Hủy đặt ${row.machine_name}`" @click="cancelBooking(row)"><Icon name="x" :size="14" /></button>
-        </li>
-      </ul>
+      <div v-else class="mt-2 overflow-hidden rounded-md border border-line">
+        <DataTable :columns="BOOKING_COLUMNS" :rows="data.bookings" label="Lịch đặt máy" :scroll="false" compact
+                   :row-attrs="() => ({ 'data-booking': '' })" empty-title="Chưa đặt máy nào.">
+          <template #cell-machine_name="{ row }">
+            {{ row.machine_name }}<template v-if="row.note"> · <span class="font-normal">{{ row.note }}</span></template>
+            <span v-if="row.clashes.length" class="block text-xs font-semibold text-danger" data-booking-clash>Trùng lịch: {{ clashText(row.clashes) }}</span>
+          </template>
+          <template v-if="can.book" #actions="{ row }">
+            <button class="btn btn-ghost btn-icon btn-sm" type="button" :aria-label="`Hủy đặt ${row.machine_name}`" @click="cancelBooking(row)"><Icon name="x" :size="14" /></button>
+          </template>
+        </DataTable>
+      </div>
     </section>
 
     <section class="card p-4" aria-labelledby="shifts-title">
       <h2 id="shifts-title" class="m-0 text-sm font-semibold">Ca máy gần đây</h2>
       <p v-if="!data.shifts.length" class="mt-2 text-sm text-ink-muted">Chưa ghi ca máy nào.</p>
-      <ul class="m-0 mt-2 list-none divide-y divide-line p-0 text-sm">
-        <li v-for="row in data.shifts" :key="row.name" class="flex flex-wrap items-center gap-2 py-2" data-shift>
-          <span class="w-16 text-xs text-ink-muted">{{ formatDate(row.shift_date) }}</span>
-          <span class="min-w-0 flex-1"><strong>{{ row.machine_name }}</strong> · {{ qtyText(row.shifts) }} ca<template v-if="row.fuel"> · {{ qtyText(row.fuel, "lít") }}</template>
-            <span class="block text-xs text-ink-muted">{{ row.task_label || "Không gắn công tác" }}<template v-if="row.operator"> · {{ row.operator }}</template></span></span>
-          <span v-if="can.finance" class="text-xs">{{ moneyText(row.amount, { short: true }) }}</span>
-          <button v-if="can.record" class="btn btn-ghost" type="button" :aria-label="`Xóa ca máy ${row.machine_name} ngày ${formatDate(row.shift_date)}`" @click="removeShift(row)"><Icon name="trash-2" :size="14" /></button>
-        </li>
-      </ul>
+      <div v-else class="mt-2 overflow-hidden rounded-md border border-line">
+        <DataTable :columns="SHIFT_COLUMNS" :rows="data.shifts" label="Ca máy gần đây" storage-key="ca-may" :scroll="false" compact
+                   :row-attrs="() => ({ 'data-shift': '' })" empty-title="Chưa ghi ca máy nào.">
+          <template v-if="can.record" #actions="{ row }">
+            <button class="btn btn-ghost btn-icon btn-sm" type="button" :aria-label="`Xóa ca máy ${row.machine_name} ngày ${formatDate(row.shift_date)}`" @click="removeShift(row)"><Icon name="trash-2" :size="14" /></button>
+          </template>
+        </DataTable>
+      </div>
     </section>
   </div>
 
-  <Drawer :open="shift.open" title="Ghi ca máy" width="480px" @close="shift.open = false">
+  <Drawer :open="shift.open" title="Ghi ca máy" size="sm" @close="shift.open = false">
     <form id="shift-form" class="space-y-3" @submit.prevent="saveShift">
       <div><label class="label" for="shift-machine">Máy</label>
         <select id="shift-machine" v-model="shift.machine" class="input">
@@ -212,7 +229,7 @@ onMounted(load);
     </template>
   </Drawer>
 
-  <Drawer :open="move.open" title="Đưa máy vào dự án" width="440px" @close="move.open = false">
+  <Drawer :open="move.open" title="Đưa máy vào dự án" size="sm" @close="move.open = false">
     <form id="move-form" class="space-y-3" @submit.prevent="bring">
       <div><label class="label" for="move-machine">Máy đang rảnh</label>
         <select id="move-machine" v-model="move.machine" class="input">
@@ -228,7 +245,7 @@ onMounted(load);
     </template>
   </Drawer>
 
-  <Drawer :open="booking.open" title="Đặt máy cho dự án" width="440px" @close="booking.open = false">
+  <Drawer :open="booking.open" title="Đặt máy cho dự án" size="sm" @close="booking.open = false">
     <form id="booking-form" class="space-y-3" @submit.prevent="book">
       <div><label class="label" for="booking-machine">Máy</label>
         <select id="booking-machine" v-model="booking.machine" class="input">

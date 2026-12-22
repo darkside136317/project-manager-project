@@ -1,6 +1,7 @@
 // The archive layer's calls to its API, and what its screens show besides drawing: the colour of a state, sizes, the
 // retention, the order of items after a move up or down.
 import { call } from "@pm/lib/api.js";
+import { badgeClass, registerTones } from "@pm/lib/tone.js";
 
 const M = "pm_archive.pm_archive.api.archive";
 
@@ -37,8 +38,9 @@ export const FILED = "Đã nộp lưu";
 export const RESTRICTED = "Hạn chế";
 export const STATES = [DRAFT, WAITING, FILED];
 
-const TONE = { [DRAFT]: "info", [WAITING]: "warning", [FILED]: "success", "Hoàn thành": "success", "Có lỗi": "danger", "Đang chạy": "info" };
-export const stateClass = (state) => `badge badge-${TONE[state] || "muted"}`;
+registerTones("archive", { [DRAFT]: "info", [WAITING]: "warning", [FILED]: "success", "Hoàn thành": "success", "Có lỗi": "danger",
+  "Đang chạy": "info" });
+export const stateClass = (state) => badgeClass(state, "archive");
 
 export function sizeText(bytes) {
   const size = Number(bytes) || 0;

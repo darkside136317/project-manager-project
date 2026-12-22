@@ -159,7 +159,7 @@ onMounted(load);
     </section>
   </div>
 
-  <Drawer :open="risk.open" :title="risk.name ? `Rủi ro ${risk.name}` : 'Ghi rủi ro'" width="520px" @close="risk.open = false">
+  <Drawer :open="risk.open" :title="risk.name ? `Rủi ro ${risk.name}` : 'Ghi rủi ro'" size="md" @close="risk.open = false">
     <form id="risk-form" class="space-y-3" @submit.prevent="saveRisk">
       <div><label class="label" for="risk-title">Rủi ro</label><input id="risk-title" v-model="risk.values.title" class="input" required /></div>
       <div class="grid grid-cols-2 gap-2">
@@ -188,7 +188,7 @@ onMounted(load);
     </template>
   </Drawer>
 
-  <Drawer :open="issue.open" :title="issue.name ? `Vấn đề ${issue.name}` : 'Ghi vấn đề'" width="520px" @close="issue.open = false">
+  <Drawer :open="issue.open" :title="issue.name ? `Vấn đề ${issue.name}` : 'Ghi vấn đề'" size="md" @close="issue.open = false">
     <form id="issue-form" class="space-y-3" @submit.prevent="saveIssue">
       <div><label class="label" for="issue-title">Vấn đề</label><input id="issue-title" v-model="issue.values.title" class="input" required /></div>
       <div class="grid grid-cols-2 gap-2">

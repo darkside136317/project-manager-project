@@ -1,11 +1,12 @@
 <script setup>
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import DataTable from "@pm/components/DataTable.vue";
 import Icon from "@pm/components/Icon.vue";
 import ReasonDialog from "@pm/components/ReasonDialog.vue";
 import { formatDate } from "@pm/lib/format.js";
 import { network, onSent, queueItem } from "@pm/lib/sync.js";
 import { toast } from "@pm/lib/toast.js";
-import { SHEET_TONE, attendanceLines, construction, moneyText, qtyText, site, today } from "./construction.js";
+import { attendanceLines, construction, moneyText, qtyText, sheetBadge, site, today } from "./construction.js";
 
 // Chấm công: a crew on a day — who worked on which work item, how many man-days. The crew lead writes and submits it
 // (queued without a connection); the site commander confirms it or sends it back. Confirmed man-days are the labour cost.
@@ -25,6 +26,18 @@ const finance = computed(() => Boolean(data.value?.can?.finance));
 const queued = computed(() => network.items.find((item) => item.kind === "attendance" && item.payload.project === project.value
   && item.payload.team === team.value && item.payload.day === day.value));
 const total = computed(() => attendanceLines(lines.value).total);
+// while the sheet is written the inputs are the cells; a written sheet reads like any other table
+const COLUMNS = computed(() => [
+  { key: "worker_name", label: "Công nhân", minWidth: "10rem" },
+  { key: "task", label: "Công tác", minWidth: can.value.write ? "16rem" : undefined, format: (value, row) => row.task_label || "Không gắn công tác" },
+  { key: "man_days", label: "Số công", type: "number", width: can.value.write ? "6rem" : undefined, format: (value) => qtyText(value) },
+  { key: "overtime_hours", label: "Giờ tăng ca", type: "number", width: can.value.write ? "6rem" : undefined, format: (value) => value || "" },
+  ...(finance.value && !can.value.write ? [{ key: "amount", label: "Thành tiền", type: "money", format: (value) => (value ? moneyText(value) : "") }] : []),
+]);
+const totals = computed(() => ({
+  man_days: sheet.value?.name && !can.value.write ? sheet.value.total_man_days : total.value,
+  ...(finance.value && sheet.value?.total_amount ? { amount: sheet.value.total_amount } : {}),
+}));
 
 async function load() {
   error.value = "";
@@ -118,32 +131,33 @@ onMounted(async () => {
         </select>
         <label class="sr-only" for="att-day">Ngày</label>
         <input id="att-day" v-model="day" class="input w-auto" type="date" :max="today()" />
-        <span v-if="sheet?.name" class="badge" :class="SHEET_TONE[sheet.status]">{{ sheet.status }}</span>
+        <span v-if="sheet?.name" :class="sheetBadge(sheet.status)">{{ sheet.status }}</span>
         <span v-else-if="sheet" class="text-sm text-ink-muted">Chưa chấm công ngày này</span>
       </div>
       <p v-if="queued" class="m-0 mt-2 rounded-md border border-dashed border-warning bg-warning-soft p-2 text-sm">
         {{ queued.state === "failed" ? `Không gửi được: ${queued.error}` : network.online ? "Đang gửi chấm công…" : "Bảng chấm công đang chờ có mạng để gửi" }}</p>
       <p v-if="sheet?.return_note" class="m-0 mt-2 rounded-md bg-danger-soft p-2 text-sm text-danger">Bị trả lại: {{ sheet.return_note }}</p>
 
-      <ul v-if="sheet" class="m-0 mt-3 list-none divide-y divide-line p-0">
-        <li v-for="(line, index) in lines" :key="line.worker" class="py-2" data-attendance-line>
-          <p class="m-0 text-sm font-medium">{{ line.worker_name }} <span class="text-xs font-normal text-ink-muted">{{ line.trade }}</span></p>
-          <div v-if="can.write" class="mt-1 grid grid-cols-[1fr_80px_80px] gap-2">
-            <select v-model="line.task" class="input" :aria-label="`Công tác của ${line.worker_name}`">
+      <div v-if="sheet" class="mt-3 overflow-hidden rounded-md border border-line">
+        <DataTable :columns="COLUMNS" :rows="lines" row-key="worker" :label="`Bảng chấm công ngày ${formatDate(day)}`" :scroll="false" compact
+                   :totals="totals" totals-label="Tổng" :row-attrs="() => ({ 'data-attendance-line': '' })"
+                   empty-icon="users" empty-title="Tổ đội chưa có công nhân">
+          <template #cell-worker_name="{ row }">{{ row.worker_name }}<span class="block text-xs font-normal text-ink-muted">{{ row.trade }}</span></template>
+          <template v-if="can.write" #cell-task="{ row }">
+            <select v-model="row.task" class="input" :aria-label="`Công tác của ${row.worker_name}`">
               <option :value="null">Không gắn công tác</option>
               <option v-for="work in works" :key="work.name" :value="work.name">{{ work.pm_wbs_code }} {{ work.subject }}</option>
             </select>
-            <input v-model="line.man_days" class="input" inputmode="decimal" :aria-label="`Số công của ${line.worker_name}`" />
-            <input v-model="line.overtime_hours" class="input" inputmode="decimal" placeholder="Giờ TC" :aria-label="`Giờ tăng ca của ${line.worker_name}`" />
-          </div>
-          <p v-else class="m-0 text-sm text-ink-muted">{{ qtyText(line.man_days) }} công · {{ line.task_label || "không gắn công tác" }}
-            <template v-if="line.overtime_hours"> · {{ line.overtime_hours }} giờ tăng ca</template>
-            <template v-if="finance && line.amount"> · {{ moneyText(line.amount) }}</template></p>
-          <span v-if="index === 0" class="sr-only">Số công: 1 là cả ngày, 0,5 là nửa ngày, 0 là nghỉ</span>
-        </li>
-      </ul>
-      <p v-if="sheet" class="m-0 mt-2 text-sm">Tổng: <strong>{{ qtyText(sheet.name && !can.write ? sheet.total_man_days : total) }} công</strong>
-        <template v-if="finance && sheet.total_amount"> · {{ moneyText(sheet.total_amount) }}</template></p>
+          </template>
+          <template v-if="can.write" #cell-man_days="{ row }">
+            <input v-model="row.man_days" class="input text-right" inputmode="decimal" :aria-label="`Số công của ${row.worker_name}`" aria-describedby="att-hint" />
+          </template>
+          <template v-if="can.write" #cell-overtime_hours="{ row }">
+            <input v-model="row.overtime_hours" class="input text-right" inputmode="decimal" placeholder="Giờ TC" :aria-label="`Giờ tăng ca của ${row.worker_name}`" />
+          </template>
+        </DataTable>
+      </div>
+      <p v-if="sheet && can.write && lines.length" id="att-hint" class="m-0 mt-2 text-xs text-ink-muted">Số công: 1 là cả ngày, 0,5 là nửa ngày, 0 là nghỉ.</p>
       <div v-if="sheet" class="mt-3 flex flex-wrap gap-2">
         <button v-if="can.submit" class="btn btn-primary" type="button" :disabled="busy" @click="submit"><Icon name="send" :size="16" /> Nộp chấm công</button>
         <button v-if="can.confirm" class="btn btn-primary" type="button" :disabled="busy" @click="confirmSheet"><Icon name="check" :size="16" /> Xác nhận</button>
@@ -158,7 +172,7 @@ onMounted(async () => {
         <li v-for="row in data.sheets" :key="row.name">
           <button class="w-full text-left hover:underline" type="button" @click="open(row)">
             {{ formatDate(row.attendance_date) }} · {{ row.team_name }}: {{ qtyText(row.total_man_days) }} công
-            <span class="badge ml-1" :class="SHEET_TONE[row.status]">{{ row.status }}</span>
+            <span class="ml-1" :class="sheetBadge(row.status)">{{ row.status }}</span>
           </button>
         </li>
       </ul>

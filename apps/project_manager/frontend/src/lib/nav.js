@@ -1,6 +1,7 @@
 import { computed, ref } from "vue";
 import { api } from "./api.js";
 import { boot } from "./boot.js";
+import { readStored, writeStored } from "./storage.js";
 
 // The app's frame (M13 U3): the projects a person pinned to the sidebar (kept on the server, follows the person), the
 // projects and tasks opened lately (this browser), the sidebar folded to icons, its open groups, and the breadcrumb.
@@ -11,23 +12,8 @@ export const PIN_LIMIT = 5; // services/projects.py PIN_LIMIT
 export const RECENT_LIMIT = 8;
 const KINDS = new Set(["project", "task"]);
 
-function read(key, fallback) {
-  try {
-    const value = localStorage.getItem(key);
-    return value === null ? fallback : JSON.parse(value);
-  } catch {
-    return fallback; // private window, blocked storage, or a value written by hand
-  }
-}
-
-function write(key, value) {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* works without remembering */
-  }
-}
+const read = readStored;
+const write = writeStored;
 
 // --- pinned projects ---------------------------------------------------------------------------------------------------
 export const pinned = ref(Array.isArray(boot.pinned) ? [...boot.pinned] : []);

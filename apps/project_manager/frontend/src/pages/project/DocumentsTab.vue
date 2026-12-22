@@ -8,6 +8,7 @@ import { api } from "../../lib/api.js";
 import { formatDate, formatDateTime } from "../../lib/format.js";
 import { sizeText } from "../../lib/outbox.js";
 import { toast } from "../../lib/toast.js";
+import { badgeClass } from "../../lib/tone.js";
 
 // Tài liệu of a project: drawings, contracts, minutes... each with numbered versions. Whoever may change the
 // project's data uploads; a project role with "Duyệt" approves a version, and the one approved before is replaced.
@@ -28,12 +29,13 @@ const approving = ref(0);
 const INLINE = /^(application\/pdf|image\/(jpeg|png|webp|gif))$/;
 const canPreview = (type) => INLINE.test(type || "");
 
+// the colours come from lib/tone.js ("document"), like every other state
 function stateOf(doc) {
-  if (doc.status === "Đã duyệt") return { text: `Đã duyệt · bản ${doc.current_version}`, tone: "badge-success" };
-  if (doc.approved_version) return { text: `Bản ${doc.current_version} chờ duyệt · đang dùng bản ${doc.approved_version}`, tone: "badge-warning" };
-  return { text: `Nháp · bản ${doc.current_version}`, tone: "badge-muted" };
+  if (doc.status === "Đã duyệt") return { text: `Đã duyệt · bản ${doc.current_version}`, tone: badgeClass("Đã duyệt", "document") };
+  if (doc.approved_version) return { text: `Bản ${doc.current_version} chờ duyệt · đang dùng bản ${doc.approved_version}`, tone: badgeClass("Chờ duyệt", "document") };
+  return { text: `Nháp · bản ${doc.current_version}`, tone: "badge badge-muted" };
 }
-const versionTone = (status) => ({ "Đã duyệt": "badge-success", "Thay thế": "badge-muted", "Nháp": "badge-warning" })[status] || "badge-muted";
+const versionTone = (status) => badgeClass(status, "document");
 
 async function load(append = false) {
   loading.value = true;
@@ -245,7 +247,7 @@ onMounted(async () => {
     </Drawer>
 
     <!-- one document -->
-    <Drawer :open="Boolean(open)" :title="open?.title || ''" width="640px" @close="close">
+    <Drawer :open="Boolean(open)" :title="open?.title || ''" size="lg" @close="close">
       <div v-if="open" class="space-y-4">
         <div class="flex flex-wrap items-center gap-2 text-sm">
           <span class="badge badge-muted">{{ open.category }}</span>

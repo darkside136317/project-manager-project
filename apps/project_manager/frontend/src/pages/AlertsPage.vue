@@ -1,17 +1,24 @@
 <script setup>
-import { computed, onMounted, ref, watch } from "vue";
-import EmptyState from "../components/EmptyState.vue";
+import { onMounted, ref, watch } from "vue";
+import DataTable from "../components/DataTable.vue";
 import Icon from "../components/Icon.vue";
 import PageHeader from "../components/PageHeader.vue";
 import ReasonDialog from "../components/ReasonDialog.vue";
+import StatusBadge from "../components/StatusBadge.vue";
 import { api } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
-import { ALERT_OPEN, alertBadge, levelText, spaPath } from "../lib/health.js";
+import { ALERT_OPEN, levelText, spaPath } from "../lib/health.js";
 import { toast } from "../lib/toast.js";
 
 // Cảnh báo của tôi: what the rules told me about, open ones first (highest escalation on top). "Đã biết" stops the
 // escalation; the alert closes by itself once the condition is gone.
 const TABS = [{ key: "open", label: "Đang mở" }, { key: "closed", label: "Đã hết" }];
+const COLUMNS = [
+  { key: "message", label: "Cảnh báo", minWidth: "20rem" },
+  { key: "project_name", label: "Dự án", value: (row) => row.project_name || row.project || "" },
+  { key: "state", label: "Trạng thái", type: "status", tone: "alert" },
+  { key: "opened_on", label: "Lúc", type: "datetime" },
+];
 const tab = ref("open");
 const rows = ref([]);
 const openCount = ref(0);
@@ -20,16 +27,6 @@ const error = ref("");
 const acknowledging = ref(null);
 const busy = ref(false);
 const dialogError = ref("");
-
-const groups = computed(() => {
-  const out = new Map();
-  for (const row of rows.value) {
-    const key = row.project_name || row.project || "Khác";
-    if (!out.has(key)) out.set(key, []);
-    out.get(key).push(row);
-  }
-  return [...out.entries()];
-});
 
 async function load() {
   loading.value = true;
@@ -73,30 +70,30 @@ onMounted(load);
             role="tab" :aria-selected="tab === item.key" @click="tab = item.key">{{ item.label }}</button>
   </div>
 
-  <p v-if="error" class="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
-  <EmptyState v-else-if="!loading && !rows.length" icon="bell-off" :title="tab === 'open' ? 'Không có cảnh báo đang mở' : 'Chưa có cảnh báo nào đã hết'"
-              text="Cảnh báo đến từ các quy tắc: sắp đến hạn, quá hạn, nguy cơ trễ, chưa nhận việc..." />
-
-  <section v-for="[project, items] in groups" :key="project" class="mb-5" :aria-label="`Cảnh báo của ${project}`">
-    <h2 class="mb-2 text-sm font-semibold text-ink-muted">{{ project }}</h2>
-    <ul class="m-0 list-none space-y-2 p-0">
-      <li v-for="row in items" :key="row.name" class="card px-4 py-3" data-alert>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span :class="alertBadge(row.state)">{{ row.state }}</span>
+  <section class="card overflow-hidden">
+    <DataTable :columns="COLUMNS" :rows="rows" :loading="loading" :error="error" label="Cảnh báo của tôi" storage-key="canh-bao"
+               :row-label="(row) => row.message" :row-attrs="() => ({ 'data-alert': '' })" empty-icon="bell-off"
+               :empty-title="tab === 'open' ? 'Không có cảnh báo đang mở' : 'Chưa có cảnh báo nào đã hết'"
+               empty-text="Cảnh báo đến từ các quy tắc: sắp đến hạn, quá hạn, nguy cơ trễ, chưa nhận việc...">
+      <template #cell-message="{ row }">
+        <span class="flex flex-wrap items-center gap-1.5 text-xs font-normal">
           <span class="badge badge-muted">{{ row.rule_type }}</span>
           <span v-if="levelText(row.level)" class="badge badge-warning"><Icon name="arrow-up" :size="12" /> {{ levelText(row.level) }}</span>
-          <span class="ml-auto text-ink-muted">{{ formatDateTime(row.opened_on) }}</span>
-        </div>
-        <p class="m-0 mt-2 text-sm">{{ row.message }}</p>
-        <p v-if="row.acknowledged_by" class="m-0 mt-1 text-xs text-ink-muted">Đã xác nhận lúc {{ formatDateTime(row.acknowledged_on) }}</p>
-        <div class="mt-2 flex flex-wrap gap-2">
-          <RouterLink :to="spaPath(row.link)" class="btn"><Icon name="external-link" :size="14" /> Mở</RouterLink>
-          <button v-if="row.state === ALERT_OPEN" class="btn" type="button" @click="acknowledging = row">
-            <Icon name="check" :size="14" /> Đã biết, đang xử lý
-          </button>
-        </div>
-      </li>
-    </ul>
+        </span>
+        <span class="mt-1 block font-normal">{{ row.message }}</span>
+      </template>
+      <template #cell-state="{ row }">
+        <StatusBadge :value="row.state" domain="alert" />
+        <span v-if="row.acknowledged_by" class="block text-xs text-ink-muted">lúc {{ formatDateTime(row.acknowledged_on) }}</span>
+      </template>
+      <template #actions="{ row }">
+        <RouterLink :to="spaPath(row.link)" class="btn btn-sm"><Icon name="external-link" :size="14" /> Mở</RouterLink>
+        <button v-if="row.state === ALERT_OPEN" class="btn btn-sm" type="button" aria-label="Đã biết, đang xử lý"
+                title="Đã biết, đang xử lý: cảnh báo thôi leo thang" @click="acknowledging = row">
+          <Icon name="check" :size="14" /> Đã biết
+        </button>
+      </template>
+    </DataTable>
   </section>
 
   <ReasonDialog :open="Boolean(acknowledging)" title="Xác nhận cảnh báo" :message="acknowledging?.message || ''"

@@ -119,7 +119,7 @@ onMounted(load);
     </article>
   </div>
 
-  <Drawer :open="form.open" :title="form.name ? `Phát sinh ${form.name}` : 'Lập phát sinh'" width="560px" @close="form.open = false">
+  <Drawer :open="form.open" :title="form.name ? `Phát sinh ${form.name}` : 'Lập phát sinh'" size="md" @close="form.open = false">
     <form id="change-form" class="space-y-3" @submit.prevent="save(false)">
       <div><label class="label" for="change-title">Nội dung phát sinh</label><input id="change-title" v-model="form.values.title" class="input" required /></div>
       <div><label class="label" for="change-reason">Nguyên nhân</label><select id="change-reason" v-model="form.values.reason" class="input"><option v-for="r in CHANGE_REASONS" :key="r">{{ r }}</option></select></div>

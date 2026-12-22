@@ -1,5 +1,7 @@
 // Budgets and earned value, risks, issues, change requests as the screens show them (services/budget.py, control.py).
 
+import { badgeClass } from "./tone.js";
+
 export const BUDGET_CATEGORIES = ["Vật tư", "Nhân công", "Máy thi công", "Thầu phụ", "Chi phí chung", "Dự phòng", "Phát sinh", "Khác"];
 export const RISK_CATEGORIES = ["Kỹ thuật", "Tiến độ", "Chi phí", "An toàn", "Pháp lý", "Cung ứng", "Thời tiết", "Khác"];
 export const RESPONSES = ["Giảm thiểu", "Tránh", "Chuyển giao", "Chấp nhận"];
@@ -47,14 +49,9 @@ export function usage(budget, actual) {
   return { width: Math.min(100, Math.round((a / b) * 100)), over: a > b, pct: Math.round((a / b) * 100) };
 }
 
-const LEVEL = { Cao: "danger", "Trung bình": "warning", Thấp: "success" };
-export const levelBadge = (level) => `badge badge-${LEVEL[level] || "muted"}`;
-const STATE = { Mở: "info", "Đang xử lý": "warning", "Đã xảy ra": "danger", "Đã đóng": "muted", "Đã giải quyết": "success",
-  Nháp: "muted", "Chờ duyệt": "warning", "Đã duyệt": "success", "Từ chối": "danger", "Đã hủy": "muted",
-  "Thay thế": "muted" };
-export const stateBadge = (state) => `badge badge-${STATE[state] || "muted"}`;
-const PRIORITY = { Khẩn: "danger", Cao: "warning", "Trung bình": "info", Thấp: "muted" };
-export const priorityBadge = (priority) => `badge badge-${PRIORITY[priority] || "muted"}`;
+export const levelBadge = (level) => badgeClass(level, "risk");
+export const stateBadge = (state) => badgeClass(state, "control");
+export const priorityBadge = (priority) => badgeClass(priority, "priority");
 
 /** Score and level of a risk as the server computes them (5 × 5). */
 export function riskScore(probability, impact) {

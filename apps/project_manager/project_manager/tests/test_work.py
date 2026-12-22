@@ -4,7 +4,7 @@ Run: bench --site <site> run-tests --app project_manager --module project_manage
 """
 
 import frappe
-from frappe.utils import add_days, nowdate
+from frappe.utils import add_days, flt, nowdate
 
 from project_manager.project_manager import constants as C
 from project_manager.project_manager import policy
@@ -142,6 +142,24 @@ class TestWork(PMTestCase):
         row = next(r for r in listed["rows"] if r.name == self.project)
         self.assertEqual((row["tasks"], row["late"]), (3, 1))
         self.assertFalse(listed["can_create"])
+
+    def test_project_list_sort(self):
+        """M13 U4: the list sorts by a column it knows, both ways; anything else is the newest first, never SQL."""
+        self.assertEqual(projects.sort_order(None), projects.DEFAULT_ORDER)
+        self.assertEqual(projects.sort_order(" project_name DESC "), "`tabProject`.`project_name` desc, `tabProject`.`name` asc")
+        for bad in ("project_name", "owner asc", "percent_complete sideways", "name; drop table x asc", "project_name desc, owner",
+                    "`tabProject`.`name` asc"):
+            self.assertEqual(projects.sort_order(bad), projects.DEFAULT_ORDER, bad)
+        other = make_project("WK-S")  # at least two projects to put in order
+        try:
+            for direction in ("asc", "desc"):
+                rows = projects.list_projects(sort=f"percent_complete {direction}", limit=200)["rows"]
+                done = [flt(r.percent_complete) for r in rows]
+                self.assertGreater(len(done), 1)
+                self.assertEqual(done, sorted(done, reverse=direction == "desc"))
+            self.assertTrue(projects.list_projects(sort="1; select sleep(5) asc")["rows"])  # falls back, still answers
+        finally:
+            drop_project(other)
 
     def test_members(self):
         with self.assertRaises(frappe.PermissionError):

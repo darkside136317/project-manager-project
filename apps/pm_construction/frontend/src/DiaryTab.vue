@@ -8,7 +8,7 @@ import PhotoGrid from "@pm/components/timeline/PhotoGrid.vue";
 import { formatDate, formatDateTime } from "@pm/lib/format.js";
 import { network, onSent, preparePhotos, queueItem } from "@pm/lib/sync.js";
 import { toast } from "@pm/lib/toast.js";
-import { DIARY_TONE, construction, diaryRows, qtyText, today } from "./construction.js";
+import { construction, diaryBadge, diaryRows, qtyText, today } from "./construction.js";
 
 // Nhật ký thi công: one diary per day. On site: weather, people, what was done, the quantity of each work item, photos;
 // submitted through the outbox, so it also works without a connection. The commander confirms it or sends it back.
@@ -176,7 +176,7 @@ onMounted(() => {
       <div class="flex flex-wrap items-center gap-2">
         <label class="sr-only" for="diary-day">Ngày</label>
         <input id="diary-day" v-model="day" class="input w-auto" type="date" :max="today()" />
-        <span v-if="current?.status" class="badge" :class="DIARY_TONE[current.status]">{{ current.status }}</span>
+        <span v-if="current?.status" :class="diaryBadge(current.status)">{{ current.status }}</span>
         <span v-else-if="current" class="text-sm text-ink-muted">Chưa có nhật ký ngày này</span>
       </div>
 
@@ -294,7 +294,7 @@ onMounted(() => {
           <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-surface-muted"
             :class="String(item.diary_date) === day ? 'bg-surface-muted font-semibold' : ''" @click="day = String(item.diary_date)">
             <span class="w-20 shrink-0">{{ formatDate(item.diary_date) }}</span>
-            <span class="badge" :class="DIARY_TONE[item.status]">{{ item.status }}</span>
+            <span :class="diaryBadge(item.status)">{{ item.status }}</span>
             <span class="ml-auto text-xs text-ink-muted">{{ item.quantities }} CT<span v-if="item.photos"> · {{ item.photos }} ảnh</span></span>
           </button>
         </li>

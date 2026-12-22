@@ -71,7 +71,7 @@ async function run() {
 </script>
 
 <template>
-  <Drawer :open="open" :title="spec.title" width="720px" @close="emit('close')">
+  <Drawer :open="open" :title="spec.title" size="lg" @close="emit('close')">
     <div class="space-y-4 text-sm" :data-import="kind">
       <p v-if="kind === 'msproject'" class="m-0 text-ink-soft">
         Tệp XML lưu từ MS Project (File → Save As → XML). Hệ thống nhập cây công việc, ngày kế hoạch, mốc, phụ thuộc

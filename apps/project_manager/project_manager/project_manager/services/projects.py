@@ -30,6 +30,10 @@ LIST_FIELDS = ["name", "project_name", "pm_code", "pm_state", "percent_complete"
 EDITABLE = ("project_name", "pm_code", "pm_state", "expected_start_date", "expected_end_date", "pm_manager",
             "pm_rollup_method", "pm_is_template", "notes", "pm_holiday_list")
 MAX_PAGE = 200
+# the columns a project list may be sorted by (M13 U4: the table's headers); anything else falls back to the default
+SORTABLE = {"project_name", "pm_code", "pm_state", "percent_complete", "expected_start_date", "expected_end_date",
+            "pm_forecast_end", "pm_health", "modified"}
+DEFAULT_ORDER = "modified desc"
 
 
 def rollup_choices() -> list[str]:
@@ -37,8 +41,16 @@ def rollup_choices() -> list[str]:
     return [*C.ROLLUP_METHODS, *(m for m in extensions.rollup_methods() if m not in C.ROLLUP_METHODS)]
 
 
+def sort_order(sort: str | None) -> str:
+    """'<column> asc|desc' when the column may be sorted by, else the default order (never raw input in SQL)."""
+    column, _, direction = (sort or "").strip().partition(" ")
+    if column not in SORTABLE or direction.strip().lower() not in ("asc", "desc"):
+        return DEFAULT_ORDER
+    return f"`tabProject`.`{column}` {direction.strip().lower()}, `tabProject`.`name` asc"
+
+
 def list_projects(state: str | None = None, search: str | None = None, templates: int = 0, start: int = 0,
-                  limit: int = 50) -> dict:
+                  limit: int = 50, sort: str | None = None) -> dict:
     filters = {"pm_is_template": 1 if cint(templates) else 0}
     if state:
         filters["pm_state"] = state
@@ -48,7 +60,7 @@ def list_projects(state: str | None = None, search: str | None = None, templates
         or_filters = {"project_name": ["like", like], "pm_code": ["like", like], "name": ["like", like]}
     limit = max(1, min(cint(limit) or 50, MAX_PAGE))
     rows = frappe.get_list("Project", filters=filters, or_filters=or_filters, fields=LIST_FIELDS,
-                           order_by="modified desc", start=max(0, cint(start)), page_length=limit + 1)
+                           order_by=sort_order(sort), start=max(0, cint(start)), page_length=limit + 1)
     more = len(rows) > limit
     rows = rows[:limit]
     names = [r.name for r in rows]

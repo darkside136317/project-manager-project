@@ -29,8 +29,8 @@ Các giai đoạn:
 |---|---|---|
 | U1 | Hệ thống thiết kế v2: token, mật độ, font, thành phần, trang mẫu | ✅ Xong |
 | U2 | Thương hiệu theo công ty, manifest, trang đăng nhập, đầu trang in (D22) | ✅ Xong (cùng U1 trong f64842d) |
-| U3 | Khung và điều hướng: breadcrumb, thanh bên thu gọn, dự án ghim, nhóm tab (D24) | ✅ Xong, chờ duyệt |
-| U4 | `DataTable` v2, thanh lọc chung, form và drawer | ⏳ |
+| U3 | Khung và điều hướng: breadcrumb, thanh bên thu gọn, dự án ghim, nhóm tab (D24) | ✅ Xong (d64126e) |
+| U4 | `DataTable` v2, thanh lọc chung, form và drawer | ✅ Xong, chờ duyệt |
 | U5 | Trang làm việc theo vai trò, hộp "Chờ tôi duyệt" (D23) | ⏳ |
 | U6 | Rà từng màn hình, màu biểu đồ | ⏳ |
 | U7 | Tiếp cận (axe), tải lười, tài liệu | ⏳ |
@@ -323,4 +323,121 @@ Bốn trường ẩn `icon_192`, `icon_512`, `icon_maskable`, `icon_apple` giữ
   - `04` thanh bên thu gọn;
   - `05` giao diện tối;
   - `06` điện thoại.
+
+## 9. U4 — Bảng và biểu mẫu thống nhất
+
+### Một bảng cho cả ứng dụng (`components/DataTable.vue` v2, `lib/table.js` mới)
+
+Nâng cấp chính `DataTable`, không viết component thứ hai. `MasterList` vẫn gọi bằng `meta` như cũ (`metaColumns()` đổi meta của DocType thành cột có kiểu).
+
+- **Cột có kiểu:** text, number, money, percent, date, datetime, status, user, progress, check.
+  - Số tự căn phải, dùng `tabular-nums`; số, tiền và ngày không xuống dòng.
+  - Định dạng tiếng Việt. Mỗi cột có thể tự tính giá trị (`value`) hoặc tự định dạng (`format`); slot `cell-<cột>` vẽ ô riêng.
+- **Cuộn:** đầu bảng dính. Ở màn ≥ 1024 px bảng dài cuộn trong khung cao tối đa khoảng 72 % màn hình.
+- **Cột dính:** cột đầu dính khi bật `sticky-first`; cột cuối (menu cột, thao tác) luôn dính bên phải.
+- **Sắp xếp:** bấm tiêu đề cột, có `aria-sort`. Trang Dự án sắp ở server; Danh mục dự án sắp ở máy (`sortRows`: số theo giá trị, chữ theo thứ tự tiếng Việt, ô trống xuống cuối).
+- **Chọn dòng:** ô chọn từng dòng và "Chọn tất cả", kèm thanh thao tác hàng loạt (slot `bulk`).
+- **Ẩn/hiện cột:** menu "Chọn cột hiển thị", nhớ theo người dùng và theo bảng (localStorage `pm-cols:<người dùng>:<bảng>`). Cột đầu và cột `fixed` không ẩn được.
+- **Trạng thái:** khung xương khi đang tải, `EmptyState` khi trống, dòng lỗi `role="alert"`. Bảng nhỏ trong thẻ dùng bản `compact` của `EmptyState`.
+- **Hàng tổng:** ở chân bảng (`totals`); trên điện thoại là một thẻ "Cộng".
+- **Điện thoại:** dưới 640 px bảng thành danh sách thẻ "nhãn: giá trị", bỏ các ô trống. Mỗi lúc chỉ vẽ một trong hai dạng (theo `matchMedia`), nên locator `.first()` của e2e không bắt nhầm bản bị ẩn.
+- **Khác:**
+  - Mật độ theo cài đặt chung (token hàng của U1).
+  - Liên kết trong ô có màu liên kết.
+  - Dòng nhóm của bảng cây có lớp `is-group`.
+  - `rowAttrs` giữ các `data-*` mà e2e dùng.
+
+### Thanh trên danh sách (`components/ListToolbar.vue`, mới)
+
+- **Ô tìm** chờ ngừng gõ 300 ms mới tìm.
+- **Nút "Bộ lọc"** mở popover dùng lại `FilterForm` trên một bản nháp; chỉ áp khi bấm "Áp dụng".
+  - Bộ lọc đang dùng hiện thành chip, bỏ được từng cái; có "Xóa tất cả" khi nhiều hơn một.
+- **"Chế độ xem":** lưu tìm kiếm cùng bộ lọc theo người dùng (localStorage, tối đa 12, trùng tên thì thay bản cũ), bấm để dùng lại.
+- **Khác:** nút "Tải lại", danh sách nút xuất file (`exports`), và slot cho bộ lọc riêng của trang (trang Người dùng giữ ba ô chọn).
+
+### Một nơi cho màu trạng thái (`lib/tone.js`)
+
+- Có một bảng chung, cộng các miền: task, assignment, health, project, alert, form, template, control, risk, priority, load, document.
+- Lớp ngành tự đăng ký miền của mình bằng `registerTones`: diary, boq, sheet (`pm_construction`) và archive (`pm_archive`).
+- Các hàm cũ (`statusBadge`, `healthBadge`, `stateBadge`, `levelBadge`…) giữ nguyên tên nhưng gọi sang `tone.js`.
+- `StatusBadge` nhận thêm `domain`.
+- `DocumentsTab` bỏ bảng màu riêng.
+
+### Màn hình đã chuyển
+
+| Nhóm | Màn hình | Ghi chú |
+|---|---|---|
+| 1 | Dự án | Sắp xếp ở server; bộ lọc Tình trạng và Dự án mẫu nằm trong popover; Mã, Bắt đầu, Dự báo xong ẩn mặc định (bật lại ở menu cột) |
+| 1 | Lưu trữ hồ sơ | Lọc theo Tình trạng, Năm; thẻ "Chờ nộp lưu" đặt luôn bộ lọc |
+| 1 | Việc của tôi | Bảng thay danh sách; giữ thẻ số liệu và khối biểu mẫu chờ duyệt |
+| 1 | Cảnh báo | Bảng thay cách nhóm theo dự án. Nút hiện chữ "Đã biết"; nhãn đầy đủ "Đã biết, đang xử lý" vẫn có cho trình đọc màn hình và e2e |
+| 2 | Người dùng | Bảng và thanh lọc mới |
+| 2 | Nhật ký hệ thống | 7 ô lọc gom vào popover và hiện thành chip; Loại dữ liệu chọn theo tên tiếng Việt, gửi lên server bằng tên DocType |
+| 2 | Báo cáo | Kết quả trong bảng chung: cột STT khi có phân trang, hàng tổng, liên kết theo cột; ẩn cột được nhớ theo từng báo cáo |
+| 2 | Danh mục dự án | Sắp xếp ở máy; cột của lớp ngành đi theo; cột tên dính khi cuộn ngang |
+| 3 | Ngân sách | Ba bảng; bảng ngân sách đang dùng có hàng tổng |
+| 3 | Chi phí | Cây hạng mục với dòng nhóm, hàng tổng, ẩn cột được |
+| 3 | Vật tư | Bảng định mức so với thực tế theo từng công tác (dòng vượt định mức tô đỏ), bảng tồn kho |
+| 3 | Máy | Bảng lịch đặt máy (nút hủy ở cột thao tác), bảng ca máy |
+| 3 | Chấm công | Trên máy tính là bảng nhập công có hàng tổng; trên điện thoại là thẻ, mỗi công nhân một thẻ |
+
+BOQ và Khối lượng công việc là lưới riêng nên giữ nguyên; kiểu của chúng đã đổi theo token ở U1.
+
+### Form và ngăn kéo
+
+- **`FieldInput`:**
+  - Dấu `*` chỉ để nhìn (`aria-hidden`); ô bắt buộc có `aria-required`.
+  - Lỗi, hoặc chữ hướng dẫn khi không có lỗi, nối với ô qua `aria-describedby`; ô lỗi có `aria-invalid`.
+- **`FormRenderer`:**
+  - Lưới `.form-grid` tự chia 2 cột khi mỗi cột được ít nhất 16rem, 1 cột trong ngăn hẹp hay trên điện thoại.
+  - Section có nhiều cột giữ đúng cột của DocType. Trường cần cả bề ngang (bảng con, văn bản dài, ảnh) chiếm trọn một hàng.
+- **`Drawer`:**
+  - Thêm `size`: sm 440 px, md 560 px, lg 720 px; `width` vẫn dùng được khi cần một cỡ riêng. 19 chỗ đã đổi sang `size`.
+  - `RecordDrawer` tự mở cỡ lg khi form có hơn 8 trường hoặc có bảng con, để form chia 2 cột.
+  - Thanh Lưu/Hủy ở đáy đã có từ trước; nay có nền đặc.
+
+### Server
+
+- `list_projects(sort=…)`: `sort_order()` chỉ nhận một cột trong `SORTABLE` kèm `asc` hoặc `desc`. Mọi giá trị khác trở về "mới sửa trước". Chuỗi người dùng gửi không bao giờ vào thẳng SQL.
+
+### Lệch so với kế hoạch
+
+- **Thêm sắp xếp theo cột** (kế hoạch không nêu), vì bảng dự án và danh mục dự án cần.
+- **`exports` của `ListToolbar` chưa màn nào dùng.** Nhật ký hệ thống giữ nút "Tải CSV" ở đầu trang; Báo cáo giữ các nút Excel, CSV, In, PDF vì e2e và hướng dẫn trỏ tới đó.
+- **Ngăn kéo chưa chuyển hết nút sang thanh đáy.** Ngăn có form nhưng còn đặt nút trong thân: BOQ, Tài liệu, gửi báo cáo theo lịch. Để U6 làm khi rà từng màn hình. Các ngăn chỉ để xem (nhật ký, công việc) không cần thanh đáy.
+
+## 10. Kiểm tra U4
+
+- **Python** (site dev):
+  - Lõi 349 + 21, gồm 1 test mới `test_project_list_sort` trong `test_work.py`: sắp theo cột hợp lệ cả hai chiều; giá trị lạ hoặc có SQL trở về thứ tự mặc định mà vẫn trả kết quả.
+  - `pm_construction` 58, `pm_archive` 21.
+- **vitest:** 23 file, 339 test. 24 test mới ở `tests/table.test.js`, gồm:
+  - màu trạng thái theo miền, các hàm cũ, `registerTones`, `StatusBadge`;
+  - định dạng ô, meta cũ của `MasterList`, nhớ cột ẩn, chế độ xem đã lưu;
+  - `DataTable`: ô theo kiểu, sắp xếp và `aria-sort`, chọn dòng và thanh hàng loạt, menu cột, khung xương / trống / lỗi, hàng tổng, mở dòng, thẻ dưới 640 px;
+  - `ListToolbar`: chờ ngừng gõ, bộ lọc nháp và chip, chế độ xem;
+  - `sortRows` / `nextSort`, ba cỡ `Drawer`, aria của `FieldInput`, lưới 2 cột của `FormRenderer`, màu tài liệu.
+
+  Các test cũ mount màn hình đã chuyển vẫn đạt, không phải sửa: Cảnh báo, Danh mục dự án, Ngân sách, Chi phí, Vật tư, Máy, Chấm công.
+- **E2E:** dựng lại ba demo rồi chạy lần lượt 12 kịch bản, tất cả đạt ngay lượt đầu.
+
+  | Kịch bản | Kết quả |
+  |---|---|
+  | `ui_tour` | 81/81 (không màn nào cuộn ngang ở 390 px) |
+  | `shell_flow` | 30/30 |
+  | `brand_flow` | 21/21 |
+  | `forms_flow` | 19/19 |
+  | `schedule_flow` | 28/28 |
+  | `discussion_flow` | 27/27 |
+  | `people_flow` | 40/40 (danh mục dự án, trùng lịch đặt máy) |
+  | `construction_flow` | 20/20 |
+  | `site_flow` | 33/33 (vật tư, ca máy, chấm công, chi phí) |
+  | `control_flow` | 37/37 (ngân sách theo khoản mục, kết quả báo cáo, Excel/PDF) |
+  | `pilot_flow` | 23/23 (danh mục dự án, cảnh báo trên điện thoại) |
+  | `archive_flow` | 31/31 (sổ hồ sơ lưu trữ) |
+
+- **Ảnh:** chụp ở 1366 px và 390 px mọi màn hình đã chuyển. Không có cuộn ngang, không có lỗi console.
+- **Kiểm repo:** `check_repo.py` 0 lỗi; ruff (bộ luật của CI) sạch; SPA build trong `spa-watch` không lỗi.
+  - Không build lại image, vì U4 không đổi Dockerfile, `package.json` hay thư viện Python.
+  - Bốn file mới (`ListToolbar.vue`, `lib/table.js`, `lib/storage.js`, `tests/table.test.js`) đều được git theo dõi, không bị `.gitignore` bỏ qua.
 

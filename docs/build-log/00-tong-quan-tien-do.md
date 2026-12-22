@@ -17,4 +17,4 @@ Kế hoạch: [../KE_HOACH.md](../KE_HOACH.md). Mỗi phase dừng lại để n
 | M10 | Báo cáo, nhập/xuất, ngân sách, rủi ro | ✅ Xong (5483684 + sửa test 878de6a, 58c3ca9, CI xanh) | [11-m10-bao-cao-ngan-sach-rui-ro.md](11-m10-bao-cao-ngan-sach-rui-ro.md) |
 | M11 | Hardening, triển khai | ✅ Xong (65e474b, CI xanh) | [12-m11-hardening-trien-khai.md](12-m11-hardening-trien-khai.md) |
 | M12 | Lưu trữ hồ sơ dự án (thêm sau kế hoạch gốc, D21) | ✅ Xong (678d792, CI xanh) | [13-m12-luu-tru-ho-so.md](13-m12-luu-tru-ho-so.md) |
-| M13 | Giao diện cho doanh nghiệp, tổ chức (D22–D24) | 🚧 U1–U2 xong (f64842d); U3 xong, chờ duyệt | [14-m13-giao-dien.md](14-m13-giao-dien.md) |
+| M13 | Giao diện cho doanh nghiệp, tổ chức (D22–D24) | 🚧 U1–U2 xong (f64842d); U3 xong (d64126e); U4 xong, chờ duyệt | [14-m13-giao-dien.md](14-m13-giao-dien.md) |

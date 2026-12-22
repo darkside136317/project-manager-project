@@ -8,7 +8,7 @@ const emit = defineEmits(["close", "changed"]);
 </script>
 
 <template>
-  <Drawer :open="Boolean(name)" title="Chi tiết công việc" width="640px" @close="emit('close')">
+  <Drawer :open="Boolean(name)" title="Chi tiết công việc" size="lg" @close="emit('close')">
     <TaskDetail v-if="name" :name="name" @changed="emit('changed', $event)" />
   </Drawer>
 </template>

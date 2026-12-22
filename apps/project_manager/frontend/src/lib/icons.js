@@ -12,6 +12,7 @@ import {
   BellOff, EyeOff, CloudUpload, Image, Images, MapPin, WifiOff, Paperclip, FileUp, BadgeCheck, Sheet, NotebookPen,
   CloudSun, Truck, HardHat, Package, Coins, AlarmClock, Wallet, ShieldAlert, CircleAlert, GitPullRequest,
   FileChartColumn, Mail, Pin, PinOff, PanelLeftClose, PanelLeftOpen,
+  Columns3,
 } from "lucide-vue-next";
 
 export const icons = {
@@ -141,6 +142,7 @@ export const icons = {
   "git-pull-request": GitPullRequest,
   "file-chart-column": FileChartColumn,
   mail: Mail,
+  columns: Columns3,
 };
 
 export const iconFor = (name) => icons[name] || FileText;

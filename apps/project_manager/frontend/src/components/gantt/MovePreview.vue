@@ -37,7 +37,7 @@ function confirm() {
 </script>
 
 <template>
-  <Drawer :open="Boolean(plan)" :title="title" width="600px" @close="emit('cancel')">
+  <Drawer :open="Boolean(plan)" :title="title" size="md" @close="emit('cancel')">
     <div v-if="plan" class="space-y-4 text-sm">
       <p v-if="!plan.total" class="m-0 rounded-md bg-surface-muted px-3 py-2">Không có gì thay đổi: {{ plan.clamped ? "việc này không thể sớm hơn khi các việc trước chưa xong." : "ngày mới trùng với kế hoạch hiện tại." }}</p>
       <template v-else>

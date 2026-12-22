@@ -39,7 +39,7 @@ async function submit() {
 </script>
 
 <template>
-  <Drawer :open="open" title="Đổi mật khẩu" width="440px" @close="emit('close')">
+  <Drawer :open="open" title="Đổi mật khẩu" size="sm" @close="emit('close')">
     <form class="space-y-4" @submit.prevent="submit">
       <p v-if="error" class="whitespace-pre-line rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
       <div>
