@@ -623,7 +623,7 @@ Chụp trước và sau ở 1366 px, 390 px, sáng và tối: 22 tab của dự 
   - nút gửi ở thanh đáy trỏ đúng form (Lịch gửi báo cáo, Tải lên tài liệu);
   - S-curve, Gantt, chú giải và đường xu hướng dùng token biểu đồ; bảng màu Gantt đọc lại khi màu thương hiệu đổi.
 
-  Test token thêm 13 test cho màu biểu đồ (3:1 trên thẻ, sáng và tối; kế hoạch khác thực tế và đường găng). Test hủy đặt máy (`site.layer.test.js`) nay trả lời câu hỏi: "không" thì không hủy, "có" thì hủy.
+  Test token thêm 14 test cho màu biểu đồ (3:1 trên thẻ, sáng và tối; kế hoạch khác thực tế và đường găng). Test hủy đặt máy (`site.layer.test.js`) nay trả lời câu hỏi: "không" thì không hủy, "có" thì hủy.
 - **Python:** lõi 360 + 21, `pm_construction` 62, `pm_archive` 22, đều đạt. U6 không đổi server.
 - **ruff, `check_repo.py`:** sạch.
 - **E2E:** dựng lại ba demo rồi chạy 13 kịch bản, tất cả đạt: `ui_tour` 87/87, `shell_flow` 30, `brand_flow` 21, `forms_flow` 19, `schedule_flow` 28, `discussion_flow` 27, `people_flow` 40, `construction_flow` 20, `site_flow` 33, `control_flow` 37, `pilot_flow` 23, `archive_flow` 31, `home_flow` 36.
