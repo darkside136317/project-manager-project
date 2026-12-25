@@ -48,6 +48,21 @@ describe("design tokens", () => {
         expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
       });
 
+      it.each(["chart-actual", "chart-plan", "chart-critical", "chart-forecast", "chart-today", "chart-group"])(
+        "draws %s at 3:1 or more on the surfaces (WCAG 1.4.11)", (series) => {
+          const colour = resolve(tokens, series);
+          expect(parseHex(colour), `${series} = ${colour}`).not.toBeNull();
+          for (const ground of ["surface", "surface-muted"]) { // charts sit on cards
+            expect(contrast(colour, resolve(tokens, ground)), `${series} on ${ground}`).toBeGreaterThanOrEqual(3);
+          }
+        });
+
+      it("keeps the plan apart from the work done and the critical path", () => {
+        const plan = resolve(tokens, "chart-plan");
+        expect(plan).not.toBe(resolve(tokens, "chart-actual"));
+        expect(plan).not.toBe(resolve(tokens, "chart-critical"));
+      });
+
       it("keeps placeholders and borders visible (3:1 and more than the background)", () => {
         expect(contrast(resolve(tokens, "subtle"), resolve(tokens, "surface"))).toBeGreaterThanOrEqual(3);
         expect(contrast(resolve(tokens, "border-strong"), resolve(tokens, "surface"))).toBeGreaterThan(1.2);

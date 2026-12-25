@@ -1,7 +1,11 @@
+<script setup>
+import EmptyState from "../components/EmptyState.vue";
+</script>
+
 <template>
-  <div class="card mx-auto max-w-xl p-8 text-center" role="alert">
-    <h1 class="text-xl font-semibold">Bạn không có quyền xem trang này</h1>
-    <p class="text-ink-muted">Liên hệ quản trị viên nếu bạn cần quyền truy cập.</p>
-    <RouterLink class="btn no-underline" to="/">Về tổng quan</RouterLink>
+  <div role="alert">
+    <EmptyState icon="lock-keyhole" :heading="1" title="Bạn không có quyền xem trang này" text="Liên hệ quản trị viên nếu bạn cần quyền truy cập.">
+      <RouterLink class="btn btn-primary no-underline" to="/">Về trang Tổng quan</RouterLink>
+    </EmptyState>
   </div>
 </template>

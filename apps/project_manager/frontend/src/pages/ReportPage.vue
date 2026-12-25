@@ -3,12 +3,14 @@ import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import DataTable from "../components/DataTable.vue";
 import Drawer from "../components/Drawer.vue";
+import EmptyState from "../components/EmptyState.vue";
 import FilterForm from "../components/FilterForm.vue";
 import Icon from "../components/Icon.vue";
 import PageHeader from "../components/PageHeader.vue";
 import PaginationBar from "../components/PaginationBar.vue";
 import { api } from "../lib/api.js";
 import { boot } from "../lib/boot.js";
+import { confirmAction } from "../lib/confirm.js";
 import { formatDateTime, formatNumber } from "../lib/format.js";
 import { pageTitle } from "../lib/page.js";
 import { FREQUENCIES, WEEKDAYS, cleanFilters, downloadUrl, formatCell, initialFilters, printUrl, routeOf, scheduleText } from "../lib/reports.js";
@@ -134,6 +136,7 @@ async function saveSchedule() {
   }
 }
 async function removeSchedule(row) {
+  if (!(await confirmAction({ title: "Xóa lịch gửi", message: `Xóa lịch gửi “${row.title}”? Người nhận sẽ không nhận báo cáo này nữa.`, confirmText: "Xóa", danger: true }))) return;
   try {
     await api.reports.deleteSubscription(row.name);
     schedule.rows = schedule.rows.filter((r) => r.name !== row.name);
@@ -217,7 +220,7 @@ async function sendNow(row) {
         </li>
       </ul>
       <button v-if="!schedule.editing" class="btn" type="button" @click="newSchedule()"><Icon name="plus" :size="16" /> Thêm lịch gửi</button>
-      <form v-if="schedule.editing" class="space-y-3 rounded-lg border border-line p-3" data-schedule-form @submit.prevent="saveSchedule">
+      <form v-if="schedule.editing" id="schedule-form" class="space-y-3 rounded-lg border border-line p-3" data-schedule-form @submit.prevent="saveSchedule">
         <p v-if="schedule.editing === 'new'" class="m-0 text-xs text-ink-muted">Dùng bộ lọc đang chọn trên trang ({{ Object.keys(applied).length || "không có" }} điều kiện).</p>
         <div><label class="label" for="sub-title">Tiêu đề</label><input id="sub-title" v-model="schedule.values.title" class="input" /></div>
         <div class="grid grid-cols-2 gap-2">
@@ -240,11 +243,11 @@ async function sendNow(row) {
           </ul>
         </div>
         <label class="flex items-center gap-2 text-sm"><input v-model="schedule.values.is_active" type="checkbox" :true-value="1" :false-value="0" /> Đang dùng</label>
-        <div class="flex justify-end gap-2">
-          <button class="btn" type="button" @click="schedule.editing = null">Hủy</button>
-          <button class="btn btn-primary" type="submit" :disabled="schedule.busy || !schedule.recipients.length">Lưu lịch gửi</button>
-        </div>
       </form>
     </div>
+    <template v-if="schedule.editing" #footer>
+      <button class="btn" type="button" @click="schedule.editing = null">Hủy</button>
+      <button class="btn btn-primary" type="submit" form="schedule-form" :disabled="schedule.busy || !schedule.recipients.length">Lưu lịch gửi</button>
+    </template>
   </Drawer>
 </template>

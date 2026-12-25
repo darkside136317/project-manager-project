@@ -4,6 +4,7 @@ import DataTable from "../../components/DataTable.vue";
 import EmptyState from "../../components/EmptyState.vue";
 import Icon from "../../components/Icon.vue";
 import LinkSelect from "../../components/LinkSelect.vue";
+import LoadingState from "../../components/LoadingState.vue";
 import { api } from "../../lib/api.js";
 import { BUDGET_CATEGORIES, budgetLines, indexTone, money, moneyShort, ratio, stateBadge, total, usage, varianceTone } from "../../lib/control.js";
 import { formatDateTime } from "../../lib/format.js";
@@ -134,7 +135,7 @@ onMounted(load);
 
     <section class="card p-4" aria-labelledby="budget-versions">
       <div class="flex flex-wrap items-center gap-2">
-        <h2 id="budget-versions" class="m-0 flex-1 text-sm font-semibold">Các bản ngân sách</h2>
+        <h2 id="budget-versions" class="m-0 min-w-40 flex-1 text-sm font-semibold">Các bản ngân sách</h2>
         <button v-if="can.manage && !data.draft && data.in_use" class="btn" type="button" :disabled="busy" @click="revise"><Icon name="copy" :size="16" /> Điều chỉnh</button>
         <button v-if="can.manage && !data.draft && !data.in_use" class="btn btn-primary" type="button" @click="edit(null)"><Icon name="plus" :size="16" /> Lập ngân sách</button>
       </div>
@@ -193,4 +194,5 @@ onMounted(load);
       </form>
     </section>
   </div>
+  <LoadingState v-else variant="cards" />
 </template>

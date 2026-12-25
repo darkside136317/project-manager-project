@@ -5,6 +5,7 @@ import ActivityRuns from "../components/ActivityRuns.vue";
 import EmptyState from "../components/EmptyState.vue";
 import HealthBadge from "../components/HealthBadge.vue";
 import Icon from "../components/Icon.vue";
+import LoadingState from "../components/LoadingState.vue";
 import PageHeader from "../components/PageHeader.vue";
 import ProgressBar from "../components/ProgressBar.vue";
 import { api } from "../lib/api.js";
@@ -107,7 +108,7 @@ const projectLink = (row) => `/du-an/${encodeURIComponent(row.name)}/tong-quan`;
         <h2 id="home-approvals" class="section-title">Chờ tôi duyệt</h2>
         <RouterLink v-if="data?.approvals.total" to="/cho-duyet" class="text-sm">Xem tất cả ({{ data.approvals.total }})</RouterLink>
       </div>
-      <p v-if="loading && !data" class="mt-3 text-sm text-ink-muted">Đang tải…</p>
+      <LoadingState v-if="loading && !data" class="mt-3" :rows="3" />
       <EmptyState v-else-if="!data?.approvals.top.length" compact icon="circle-check" title="Không có gì chờ bạn duyệt" />
       <ul v-else class="m-0 mt-3 list-none divide-y divide-line p-0">
         <li v-for="item in data.approvals.top" :key="`${item.type}:${item.name || item.route}`" class="flex items-start gap-3 py-2"
@@ -126,7 +127,7 @@ const projectLink = (row) => `/du-an/${encodeURIComponent(row.name)}/tong-quan`;
         <h2 id="home-week" class="section-title">Việc của tôi 7 ngày tới</h2>
         <RouterLink to="/viec-cua-toi" class="text-sm">Việc của tôi</RouterLink>
       </div>
-      <p v-if="loading && !data" class="mt-3 text-sm text-ink-muted">Đang tải…</p>
+      <LoadingState v-if="loading && !data" class="mt-3" :rows="3" />
       <EmptyState v-else-if="!tasks.rows.length" compact icon="clipboard-check" title="Không có việc quá hạn hay đến hạn trong 7 ngày tới" />
       <ul v-else class="m-0 mt-3 list-none divide-y divide-line p-0">
         <li v-for="row in tasks.rows" :key="row.name" class="flex items-start gap-3 py-2" :data-week-task="row.bucket">
@@ -147,7 +148,7 @@ const projectLink = (row) => `/du-an/${encodeURIComponent(row.name)}/tong-quan`;
         <RouterLink :to="leader ? '/danh-muc-du-an' : '/du-an'" class="text-sm">
           {{ data?.projects.count > data?.projects.rows.length ? `Tất cả ${data.projects.count} dự án` : "Danh sách dự án" }}</RouterLink>
       </div>
-      <p v-if="loading && !data" class="mt-3 text-sm text-ink-muted">Đang tải…</p>
+      <LoadingState v-if="loading && !data" class="mt-3" :rows="3" />
       <EmptyState v-else-if="!data?.projects.rows.length" compact icon="folder-kanban" title="Chưa có dự án nào đang chạy" />
       <ul v-else class="m-0 mt-3 list-none divide-y divide-line p-0">
         <li v-for="row in data.projects.rows" :key="row.name" class="py-2.5" data-home-project>
@@ -180,7 +181,7 @@ const projectLink = (row) => `/du-an/${encodeURIComponent(row.name)}/tong-quan`;
 
     <section class="card p-4 lg:col-span-2" aria-labelledby="home-activity" data-home-activity>
       <h2 id="home-activity" class="section-title">Hoạt động gần đây</h2>
-      <p v-if="loading && !data" class="mt-3 text-sm text-ink-muted">Đang tải…</p>
+      <LoadingState v-if="loading && !data" class="mt-3" :rows="3" />
       <EmptyState v-else-if="!data?.activity.length" compact icon="activity" title="Chưa có hoạt động nào" />
       <ActivityRuns v-else class="mt-3" :entries="data.activity" :step="8" show-project @task="openTask" />
     </section>

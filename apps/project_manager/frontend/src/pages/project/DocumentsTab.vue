@@ -204,7 +204,7 @@ onMounted(async () => {
 
     <!-- upload -->
     <Drawer :open="upload.open" title="Tải lên tài liệu" @close="upload.open = false">
-      <form class="space-y-3" @submit.prevent="create">
+      <form id="document-upload" class="space-y-3" @submit.prevent="create">
         <div>
           <label class="label" for="up-file">Tệp (tối đa 100 MB)</label>
           <input id="up-file" class="input" type="file" required @change="onPick($event, upload)" />
@@ -239,11 +239,11 @@ onMounted(async () => {
           <label class="label" for="up-note">Ghi chú bản 1</label>
           <input id="up-note" v-model="upload.note" class="input" maxlength="1000" />
         </div>
-        <div class="flex justify-end gap-2">
-          <button type="button" class="btn" @click="upload.open = false">Hủy</button>
-          <button type="submit" class="btn btn-primary" :disabled="upload.busy"><Icon :name="upload.busy ? 'loader' : 'upload'" :size="16" :spin="upload.busy" /> {{ upload.busy ? "Đang tải lên…" : "Tải lên" }}</button>
-        </div>
       </form>
+      <template #footer>
+        <button type="button" class="btn" @click="upload.open = false">Hủy</button>
+        <button type="submit" form="document-upload" class="btn btn-primary" :disabled="upload.busy"><Icon :name="upload.busy ? 'loader' : 'upload'" :size="16" :spin="upload.busy" /> {{ upload.busy ? "Đang tải lên…" : "Tải lên" }}</button>
+      </template>
     </Drawer>
 
     <!-- one document -->

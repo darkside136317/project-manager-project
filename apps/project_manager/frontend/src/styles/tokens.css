@@ -34,6 +34,16 @@
     --pm-info: #1d4ed8;
     --pm-info-soft: #eaf1fe;
 
+    /* Charts (S-curve, Gantt, sparklines): the work done in the brand colour, the plan in grey, the critical path in
+       red, a forecast slip in amber, today in the accent. Lines and fills reach 3:1 on the cards they sit on (WCAG 1.4.11). */
+    --pm-chart-actual: var(--pm-primary);
+    --pm-chart-plan: #7c8699;
+    --pm-chart-critical: var(--pm-danger);
+    --pm-chart-forecast: var(--pm-warning);
+    --pm-chart-today: var(--pm-accent);
+    --pm-chart-group: var(--pm-ink-soft);
+    --pm-chart-grid: var(--pm-border);
+
     /* Text and surfaces */
     --pm-ink: #1c2433;
     --pm-ink-soft: #364152;
@@ -95,6 +105,7 @@ html[data-theme="dark"] {
     --pm-on-danger: #0b1220;
     --pm-info: #60a5fa;
     --pm-info-soft: #0f2a4a;
+    --pm-chart-plan: #8794aa;
     --pm-ink: #e5e9f0;
     --pm-ink-soft: #c5cdd9;
     --pm-muted: #9aa6b8;

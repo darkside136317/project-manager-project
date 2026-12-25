@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject, onMounted, ref } from "vue";
 import DataTable from "@pm/components/DataTable.vue";
+import LoadingState from "@pm/components/LoadingState.vue";
 import { moneyText, qtyText, site } from "./construction.js";
 
 // Chi phí: per section and work item, the estimate (BOQ), the value of the work done, what it actually cost (materials,
@@ -60,4 +61,5 @@ onMounted(async () => {
       </DataTable>
     </section>
   </div>
+  <LoadingState v-else variant="cards" />
 </template>

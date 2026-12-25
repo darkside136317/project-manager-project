@@ -31,8 +31,8 @@ Các giai đoạn:
 | U2 | Thương hiệu theo công ty, manifest, trang đăng nhập, đầu trang in (D22) | ✅ Xong (cùng U1 trong f64842d) |
 | U3 | Khung và điều hướng: breadcrumb, thanh bên thu gọn, dự án ghim, nhóm tab (D24) | ✅ Xong (d64126e) |
 | U4 | `DataTable` v2, thanh lọc chung, form và drawer | ✅ Xong (5156cc3) |
-| U5 | Trang làm việc theo vai trò, hộp "Chờ tôi duyệt" (D23) | ✅ Xong, chờ duyệt |
-| U6 | Rà từng màn hình, màu biểu đồ | ⏳ |
+| U5 | Trang làm việc theo vai trò, hộp "Chờ tôi duyệt" (D23) | ✅ Xong (a86ac36) |
+| U6 | Rà từng màn hình, màu biểu đồ | ✅ Xong |
 | U7 | Tiếp cận (axe), tải lười, tài liệu | ⏳ |
 
 **Ràng buộc chung cho mọi giai đoạn:**
@@ -562,3 +562,69 @@ BOQ và Khối lượng công việc là lưới riêng nên giữ nguyên; ki�
   - Không đổi Dockerfile, `package.json` hay thư viện Python.
   - 11 file mới đều được git theo dõi.
 - **Có từ trước, không sửa:** `forms_flow` xóa cả thư mục `out/` lúc bắt đầu, nên khi chạy cả loạt, ảnh của `ui_tour`, `shell_flow`, `brand_flow` bị mất. Muốn xem ảnh của ba kịch bản đó thì chạy riêng.
+
+## 13. U6 — Rà từng màn hình
+
+### Đầu trang (`components/PageHeader.vue` v2)
+
+- Một khuôn cho mọi trang: tiêu đề, dòng phụ dưới tiêu đề, slot `meta` cho nhãn trạng thái ngay sau tiêu đề, thao tác bên phải. Tiêu đề dài tự xuống dòng thay vì đẩy nút ra ngoài.
+- Breadcrumb đã nằm ở khung (U3), nên liên kết quay lại (`back`) chỉ dùng khi breadcrumb không chỉ ra trang cha. Hiện chỉ có biểu mẫu đã điền: quay về công việc đã mở nó.
+- 24 màn hình dùng chung đầu trang này. Đã chuyển nốt Biểu mẫu đã điền, Mẫu biểu mẫu (một mẫu), Hàng đợi gửi và Hồ sơ lưu trữ (một hồ sơ); trước đó mỗi trang tự viết đầu trang.
+- Trang 403 và 404 dùng `EmptyState` làm tiêu đề trang (prop mới `heading`), có nút "Về trang Tổng quan".
+
+### Lúc tải, lúc trống
+
+- **`components/LoadingState.vue`** (mới): thanh xám theo hình nội dung sắp hiện, thay cho chữ "Đang tải…". Có ba dạng: `lines` (khối chữ), `cards` (hàng thẻ số liệu và một khối, cho các tab có thẻ tóm tắt), `form` (nhãn và ô nhập). Trình đọc màn hình nghe "Đang tải…" một lần (`role="status"`). 25 màn hình dùng, gồm các tab lõi, các tab `pm_construction`, `pm_archive`, ngăn kéo hồ sơ và chi tiết công việc. Thanh xám dùng màu viền nên thấy được trên nền trắng.
+- **`EmptyState`:** các danh sách con còn viết tay dòng "Chưa có…" (rủi ro, vấn đề, việc trễ, hoạt động, tổ đội, ca máy, lượt đặt máy, kho, biên bản, nhật ký, lịch trên điện thoại) chuyển sang `EmptyState compact`, có biểu tượng và một câu hướng dẫn.
+
+### Hỏi trước khi mất dữ liệu (`lib/confirm.js`, `components/ConfirmHost.vue`, đều mới)
+
+- `confirmAction({title, message, confirmText, danger})` trả Promise true/false. `AppShell` gắn một `ConfirmHost` vẽ câu hỏi bằng `ConfirmDialog`, cùng kiểu với hộp xóa đã có. Màn hình được test riêng (không có host) thì hộp `confirm` của trình duyệt trả lời.
+- Năm thao tác trước đây xóa ngay nay hỏi trước: xóa kỳ nghỉ, bán thời gian (Khối lượng công việc), hủy đặt máy và xóa ca máy (Máy), bỏ mục chưa gửi (Hàng đợi gửi), xóa lịch gửi báo cáo.
+- Ngăn kéo hồ sơ (`RecordDrawer`) bỏ `window.confirm` khi đóng mà còn thay đổi chưa lưu; nay hỏi "Bỏ thay đổi chưa lưu?" bằng hộp của ứng dụng.
+
+### Nút của ngăn kéo ở thanh đáy (việc còn lại từ U4)
+
+Ba ngăn kéo còn để nút trong thân nay đưa xuống thanh đáy dính: Nhập BOQ ("Nhập bản N"), Tải lên tài liệu, Lịch gửi báo cáo. Form tải tài liệu và form lịch gửi có `id`, nút gửi ở đáy trỏ tới form đó bằng `form="…"`, nên Enter trong ô nhập vẫn gửi. Nút "Nhập bản N" của BOQ chỉ hiện khi đã đọc xong tệp, như trước.
+
+### Màu biểu đồ theo token
+
+- `tokens.css` thêm bộ màu biểu đồ: `chart-actual` = màu thương hiệu, `chart-plan` = xám (#7c8699, tối #8794aa), `chart-critical` = danger, `chart-forecast` = warning, `chart-today` = accent, `chart-group` = chữ phụ, `chart-grid` = viền. Test token kiểm mỗi màu đạt 3:1 trên thẻ ở cả hai giao diện (WCAG 1.4.11), và kế hoạch khác thực tế, khác đường găng.
+- **S-curve:** thực tế màu thương hiệu, kế hoạch xám nét đứt; bỏ hai màu viết cứng xanh/cam.
+- **Gantt:** thanh là kế hoạch (xám nhạt), phần đã làm tô màu thương hiệu từ trái, đường găng đỏ, việc xong tô kín; baseline xám, dự báo trễ màu chú ý, vạch hôm nay màu điểm nhấn. Bảng màu đọc lại khi đổi giao diện *hoặc* đổi màu thương hiệu (khóa gồm nội dung `<style id="pm-brand">`), trước đây chỉ khi đổi giao diện. Chú giải đổi theo: Kế hoạch, Đã làm, Đường găng, Baseline, Dự báo trễ, Hôm nay.
+- **Danh mục dự án:** đường xu hướng nhỏ dùng `chart-actual`.
+- **Khối lượng công việc** và ma trận rủi ro đã theo `lib/tone.js` (quá tải đỏ, bận vàng, vừa sức xanh) nên giữ nguyên. Cột của Hiệu suất giữ xanh/đỏ vì đó là đúng hạn/trễ, không phải thực tế/kế hoạch.
+- Trang mẫu giao diện thêm mục "Biểu đồ" (các màu và một S-curve mẫu) để xem màu biểu đồ ở mỗi giao diện và mỗi màu thương hiệu.
+
+### Rà bằng ảnh
+
+Chụp trước và sau ở 1366 px, 390 px, sáng và tối: 22 tab của dự án nhà xưởng (14 tab lõi, 7 tab `pm_construction`, 1 tab `pm_archive`), 20 trang lõi, 2 trang `pm_archive` (danh sách, một hồ sơ), cùng 13 màn hình của `ui_tour`. Gantt, tab Tổng quan và trang mẫu chụp thêm với màu mặc định (xanh dương) và màu của công ty mẫu (xanh ngọc), ở cả hai giao diện. Không màn hình nào cuộn ngang hay có lỗi console. Các chỗ sửa sau khi xem ảnh:
+- Dòng của Sổ rủi ro, Vấn đề và Phát sinh trên điện thoại bị ép còn một chữ mỗi dòng vì nhãn và nút chiếm hết chỗ: phần nội dung nay rộng tối thiểu 12rem, nhãn và nút xuống dòng dưới.
+- Tiêu đề khối "Máy đang ở dự án", "Các bản ngân sách", "Sổ rủi ro"… bị bóp khi nút bên cạnh dài: tiêu đề rộng tối thiểu 10rem.
+- Thanh công cụ của Công việc, Baseline và Thành viên xếp lại theo một quy tắc: nút chính ở cuối bên phải, "Tải lại" bên trái.
+- Mẫu biểu mẫu và Hồ sơ lưu trữ bỏ liên kết quay lại vì breadcrumb đã có.
+
+### Lỗi có từ trước, sửa trong U6
+
+- `ReportPage.vue` dùng `EmptyState` mà không import (Vue cảnh báo "Failed to resolve component"), nên báo cáo không có dòng nào hiện ô trống.
+
+### Lệch so với kế hoạch
+
+- **Toast và thanh lọc** đã thống nhất từ U4 (`ToastHost`, `ListToolbar`), U6 không phải sửa thêm.
+- **Bản in và Excel** không có biểu đồ nên không đổi màu.
+
+## 14. Kiểm tra U6
+
+- **vitest:** 25 file, 376 test. File mới `tests/screens.test.js` (12 test):
+  - `PageHeader` v2: tiêu đề, dòng phụ, nhãn, thao tác; liên kết quay lại chỉ khi có `back`;
+  - `EmptyState` làm tiêu đề trang; `LoadingState` ở ba dạng, có `role="status"`;
+  - `confirmAction`: hỏi bằng hộp của ứng dụng, trả đúng câu trả lời, host gỡ đi thì trả "không", không có host thì dùng `confirm` của trình duyệt;
+  - `RecordDrawer` đóng khi còn thay đổi chưa lưu: hỏi bằng hộp, không gọi `window.confirm`;
+  - nút gửi ở thanh đáy trỏ đúng form (Lịch gửi báo cáo, Tải lên tài liệu);
+  - S-curve, Gantt, chú giải và đường xu hướng dùng token biểu đồ; bảng màu Gantt đọc lại khi màu thương hiệu đổi.
+
+  Test token thêm 13 test cho màu biểu đồ (3:1 trên thẻ, sáng và tối; kế hoạch khác thực tế và đường găng). Test hủy đặt máy (`site.layer.test.js`) nay trả lời câu hỏi: "không" thì không hủy, "có" thì hủy.
+- **Python:** lõi 360 + 21, `pm_construction` 62, `pm_archive` 22, đều đạt. U6 không đổi server.
+- **ruff, `check_repo.py`:** sạch.
+- **E2E:** dựng lại ba demo rồi chạy 13 kịch bản, tất cả đạt: `ui_tour` 87/87, `shell_flow` 30, `brand_flow` 21, `forms_flow` 19, `schedule_flow` 28, `discussion_flow` 27, `people_flow` 40, `construction_flow` 20, `site_flow` 33, `control_flow` 37, `pilot_flow` 23, `archive_flow` 31, `home_flow` 36.
+- **Ảnh:** như mục 13. Màu thương hiệu của site dev được đặt về mặc định để chụp, rồi trả lại màu của công ty mẫu.

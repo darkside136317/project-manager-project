@@ -2,6 +2,7 @@
 import { inject, onMounted, ref, watch } from "vue";
 import EmptyState from "../../components/EmptyState.vue";
 import Icon from "../../components/Icon.vue";
+import LoadingState from "../../components/LoadingState.vue";
 import { api } from "../../lib/api.js";
 import { formatDateTime } from "../../lib/format.js";
 import { toast } from "../../lib/toast.js";
@@ -28,7 +29,7 @@ onMounted(load);
 </script>
 
 <template>
-  <p v-if="loading && !view" class="flex items-center gap-2 text-sm text-ink-muted"><Icon name="loader" spin /> Đang tải...</p>
+  <LoadingState v-if="loading && !view" variant="cards" />
   <template v-if="view">
     <p v-if="!view.sees_all" class="mb-3 text-sm text-ink-muted">Bạn chỉ thấy phần việc của mình hoặc đội của mình.</p>
     <p v-if="view.unassigned" class="mb-3 rounded-md bg-warning-soft px-3 py-2 text-sm">

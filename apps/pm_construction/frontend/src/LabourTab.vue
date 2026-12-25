@@ -1,7 +1,9 @@
 <script setup>
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import DataTable from "@pm/components/DataTable.vue";
+import EmptyState from "@pm/components/EmptyState.vue";
 import Icon from "@pm/components/Icon.vue";
+import LoadingState from "@pm/components/LoadingState.vue";
 import ReasonDialog from "@pm/components/ReasonDialog.vue";
 import { formatDate } from "@pm/lib/format.js";
 import { network, onSent, queueItem } from "@pm/lib/sync.js";
@@ -123,7 +125,7 @@ onMounted(async () => {
   <div v-else-if="data" class="grid gap-4 lg:grid-cols-[1fr_300px]" data-labour>
     <section class="card min-w-0 p-4" aria-labelledby="sheet-title">
       <h2 id="sheet-title" class="sr-only">Bảng chấm công</h2>
-      <p v-if="!data.crews.length" class="m-0 text-sm text-ink-muted">Chưa có tổ đội nào (Danh mục → Đội, tổ, loại "Tổ đội") hoặc tổ đội chưa có công nhân.</p>
+      <EmptyState v-if="!data.crews.length" compact icon="hard-hat" title="Chưa có tổ đội nào có công nhân" text="Thêm tổ đội ở Danh mục → Đội, tổ (loại “Tổ đội”), rồi thêm công nhân vào tổ." />
       <div v-else class="flex flex-wrap items-center gap-2">
         <label class="sr-only" for="att-team">Tổ đội</label>
         <select id="att-team" v-model="team" class="input w-auto">
@@ -167,7 +169,7 @@ onMounted(async () => {
 
     <aside class="card p-4" aria-labelledby="sheets-title">
       <h2 id="sheets-title" class="m-0 text-sm font-semibold">30 ngày gần đây</h2>
-      <p v-if="!data.sheets.length" class="mt-2 text-sm text-ink-muted">Chưa có bảng chấm công.</p>
+      <EmptyState v-if="!data.sheets.length" compact icon="hard-hat" title="Chưa có bảng chấm công" />
       <ul class="m-0 mt-2 list-none space-y-1 p-0 text-sm">
         <li v-for="row in data.sheets" :key="row.name">
           <button class="w-full text-left hover:underline" type="button" @click="open(row)">
@@ -178,6 +180,7 @@ onMounted(async () => {
       </ul>
     </aside>
   </div>
+  <LoadingState v-else variant="cards" />
 
   <ReasonDialog :open="sendingBack" title="Trả lại bảng chấm công" label="Lý do" confirm-text="Trả lại" :busy="busy"
                 @confirm="sendBack" @cancel="sendingBack = false" />

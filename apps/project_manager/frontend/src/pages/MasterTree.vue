@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from "vue";
 import EmptyState from "../components/EmptyState.vue";
 import Icon from "../components/Icon.vue";
 import LinkSelect from "../components/LinkSelect.vue";
+import LoadingState from "../components/LoadingState.vue";
 import PageHeader from "../components/PageHeader.vue";
 import RecordDrawer from "../components/RecordDrawer.vue";
 import TreeNode from "../components/TreeNode.vue";
@@ -97,7 +98,7 @@ function linkFilters(field, record) {
 
   <section class="card p-2">
     <EmptyState v-if="!ready" icon="book-a" title="Chọn một loại để xem các giá trị" text="Tạo loại mới ở mục “Loại từ điển” nếu chưa có." />
-    <div v-else-if="tree.loading[tree.ROOT] && !roots.length" class="flex items-center gap-2 px-4 py-8 text-ink-muted"><Icon name="loader" spin /> Đang tải...</div>
+    <div v-else-if="tree.loading[tree.ROOT] && !roots.length" class="px-4 py-4"><LoadingState :rows="6" /></div>
     <EmptyState v-else-if="!roots.length" icon="inbox" :title="`Chưa có ${meta.label.toLowerCase()}`" />
     <ul v-else class="m-0 list-none p-0" role="tree">
       <TreeNode v-for="node in roots" :key="node.name" :node="node" :tree="tree" :meta="meta" :can-create="canNest" @edit="edit" @add-child="addChild" />

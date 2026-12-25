@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import EmptyState from "@pm/components/EmptyState.vue";
 import Icon from "@pm/components/Icon.vue";
 import ReasonDialog from "@pm/components/ReasonDialog.vue";
 import Lightbox from "@pm/components/timeline/Lightbox.vue";
@@ -288,7 +289,7 @@ onMounted(() => {
 
     <aside aria-label="Các ngày đã ghi">
       <h3 class="m-0 mb-2 text-sm font-semibold">Các ngày đã ghi</h3>
-      <p v-if="list && !list.diaries.length" class="m-0 text-sm text-ink-muted">Chưa có nhật ký nào.</p>
+      <EmptyState v-if="list && !list.diaries.length" compact icon="notebook-pen" title="Chưa có nhật ký nào" />
       <ul class="m-0 list-none space-y-1 p-0">
         <li v-for="item in list?.diaries || []" :key="item.name">
           <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-surface-muted"

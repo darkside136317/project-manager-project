@@ -130,7 +130,7 @@
   .data-card.is-picked { @apply bg-primary-soft; }
   .data-card.is-group { @apply bg-surface-muted; }
   .data-card-total { @apply bg-surface-muted; }
-  .skeleton { @apply block h-3 rounded bg-surface-muted; width: 70%; animation: pm-pulse 1.2s ease-in-out infinite; }
+  .skeleton { @apply block h-3 rounded bg-line; width: 70%; animation: pm-pulse 1.2s ease-in-out infinite; }
   .avatar {
     @apply inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[10px] font-semibold text-primary;
   }

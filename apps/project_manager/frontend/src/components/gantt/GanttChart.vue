@@ -60,19 +60,22 @@ const dayX = (day) => (day - props.span.first) * px.value - left.value;
 const rowY = (index) => HEADER + index * ROW - top.value;
 
 let palette = null;
-let paletteTheme = null;
+let paletteKey = null;
 
-/** The theme's colours, read again only when the theme changes: reading styles on every frame makes scrolling heavy. */
+/** The colours of the theme and the company's brand (the chart tokens of tokens.css), read again only when one of them
+ * changes: reading styles on every frame makes scrolling heavy. */
 function colors() {
-  const theme = document.documentElement.dataset.theme || "";
-  if (palette && paletteTheme === theme) return palette;
-  const style = getComputedStyle(document.documentElement);
+  const root = document.documentElement;
+  const key = `${root.dataset.theme || ""}|${document.getElementById("pm-brand")?.textContent || ""}`;
+  if (palette && paletteKey === key) return palette;
+  const style = getComputedStyle(root);
   const read = (name, fallback) => style.getPropertyValue(name).trim() || fallback;
-  paletteTheme = theme;
+  paletteKey = key;
   palette = {
-    line: read("--pm-border", "#e2e8f0"), surface: read("--pm-surface", "#fff"), muted: read("--pm-surface-muted", "#f8fafc"),
-    ink: read("--pm-ink", "#1e293b"), soft: read("--pm-muted", "#64748b"), primary: read("--pm-primary", "#1d4ed8"),
-    danger: read("--pm-danger", "#dc2626"), warning: read("--pm-warning", "#d97706"), success: read("--pm-success", "#16a34a"),
+    line: read("--pm-chart-grid", "#e3e7ee"), surface: read("--pm-surface", "#fff"), muted: read("--pm-surface-muted", "#f9fafb"),
+    ink: read("--pm-ink", "#1c2433"), soft: read("--pm-muted", "#566174"),
+    actual: read("--pm-chart-actual", "#1d4ed8"), plan: read("--pm-chart-plan", "#7c8699"), critical: read("--pm-chart-critical", "#b91c1c"),
+    forecast: read("--pm-chart-forecast", "#b45309"), today: read("--pm-chart-today", "#d97706"), group: read("--pm-chart-group", "#364152"),
   };
   return palette;
 }
@@ -152,7 +155,7 @@ function drawTask(ctx, c, task, index) {
   const bar = barOf(task);
   if (!bar) return;
   if (hovered === task.name && props.canLink && !drag) {
-    ctx.strokeStyle = c.primary;
+    ctx.strokeStyle = c.actual;
     ctx.fillStyle = c.surface;
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -161,9 +164,9 @@ function drawTask(ctx, c, task, index) {
     ctx.stroke();
     ctx.lineWidth = 1;
   }
-  const tone = task.critical ? c.danger : c.primary;
+  const tone = task.critical ? c.critical : c.actual;
   if (task.baseStartDay !== null && task.baseEndDay !== null && !task.group) {
-    ctx.fillStyle = c.soft;
+    ctx.fillStyle = c.plan;
     ctx.globalAlpha = 0.65;
     ctx.fillRect(dayX(task.baseStartDay), y + 23, Math.max(2, dayX(task.baseEndDay + 1) - dayX(task.baseStartDay)), 3);
     ctx.globalAlpha = 1;
@@ -181,25 +184,26 @@ function drawTask(ctx, c, task, index) {
   }
   const width = bar.right - bar.left;
   if (task.group) {
-    ctx.fillStyle = task.critical ? c.danger : c.ink;
+    ctx.fillStyle = task.critical ? c.critical : c.group;
     ctx.fillRect(bar.left, y + 9, width, 5);
     ctx.fillRect(bar.left, y + 9, 3, 11);
     ctx.fillRect(bar.right - 3, y + 9, 3, 11);
     return;
   }
+  // The bar is the plan (grey), filled from the left with the work done (brand colour, red on the critical path).
   const done = task.status === "Completed";
-  const fill = done ? c.success : tone;
-  ctx.fillStyle = fill;
-  ctx.globalAlpha = done ? 1 : 0.22;
+  ctx.fillStyle = done ? tone : c.plan;
+  ctx.globalAlpha = done ? 1 : 0.28;
   roundBar(ctx, bar.left + 0.5, y + 6, width - 1, 15);
   ctx.fill();
   ctx.globalAlpha = 1;
   if (!done && task.progress > 0) {
+    ctx.fillStyle = tone;
     roundBar(ctx, bar.left + 0.5, y + 6, (width - 1) * Math.min(100, task.progress) / 100, 15);
     ctx.fill();
   }
   if (task.critical && !done) {
-    ctx.strokeStyle = c.danger;
+    ctx.strokeStyle = c.critical;
     ctx.lineWidth = 1.5;
     roundBar(ctx, bar.left + 0.5, y + 6, width - 1, 15);
     ctx.stroke();
@@ -207,7 +211,7 @@ function drawTask(ctx, c, task, index) {
   }
   if (!done && task.forecastDay !== null && task.forecastDay > task.endDay && !drag?.moved) {
     const end = dayX(task.forecastDay + 1);
-    ctx.strokeStyle = c.warning;
+    ctx.strokeStyle = c.forecast;
     ctx.setLineDash([3, 3]);
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -216,11 +220,11 @@ function drawTask(ctx, c, task, index) {
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.lineWidth = 1;
-    ctx.fillStyle = c.warning;
+    ctx.fillStyle = c.forecast;
     ctx.fillRect(end - 2, y + 9, 2, 9);
   }
   if (task.conflict > 0) {
-    ctx.fillStyle = c.warning;
+    ctx.fillStyle = c.forecast;
     ctx.beginPath();
     ctx.moveTo(bar.left - 9, y + 19);
     ctx.lineTo(bar.left - 4, y + 9);
@@ -247,7 +251,7 @@ function drawLinks(ctx, c) {
     const to = endpoint(props.rows[b], toSideIsStart(link.kind), b);
     if (!from || !to) continue;
     const critical = props.rows[a].critical && props.rows[b].critical;
-    const color = critical ? c.danger : c.soft;
+    const color = critical ? c.critical : c.soft;
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -286,7 +290,7 @@ function draw() {
   drawLinks(ctx, c);
   for (let index = firstRow.value; index < lastRow.value; index += 1) drawTask(ctx, c, props.rows[index], index);
   const todayX = Math.round(dayX(dayNumber(props.today)) + px.value / 2) + 0.5;
-  ctx.strokeStyle = c.warning;
+  ctx.strokeStyle = c.today;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(todayX, HEADER);
@@ -294,7 +298,7 @@ function draw() {
   ctx.stroke();
   ctx.lineWidth = 1;
   if (drag?.link) {
-    ctx.strokeStyle = c.primary;
+    ctx.strokeStyle = c.actual;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
     ctx.moveTo(drag.fromX, drag.fromY);

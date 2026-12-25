@@ -2,7 +2,10 @@
 import { computed, inject, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import DataTable from "@pm/components/DataTable.vue";
 import Drawer from "@pm/components/Drawer.vue";
+import EmptyState from "@pm/components/EmptyState.vue";
 import Icon from "@pm/components/Icon.vue";
+import { confirmAction } from "@pm/lib/confirm.js";
+import LoadingState from "@pm/components/LoadingState.vue";
 import { formatDate } from "@pm/lib/format.js";
 import { network, onSent, queueItem } from "@pm/lib/sync.js";
 import { toast } from "@pm/lib/toast.js";
@@ -108,6 +111,7 @@ async function book() {
 }
 
 async function cancelBooking(row) {
+  if (!(await confirmAction({ title: "Hủy đặt máy", message: `Hủy lượt đặt ${row.machine_name} từ ${formatDate(row.from_date)} đến ${formatDate(row.to_date)}?`, confirmText: "Hủy lượt đặt", danger: true }))) return;
   try {
     await site.cancelBooking(row.name);
     toast("Đã hủy lượt đặt máy");
@@ -118,6 +122,7 @@ async function cancelBooking(row) {
 }
 
 async function removeShift(row) {
+  if (!(await confirmAction({ title: "Xóa ca máy", message: `Xóa ca ${row.machine_name} ngày ${formatDate(row.shift_date)}? Chi phí máy của dự án sẽ giảm theo.`, confirmText: "Xóa", danger: true }))) return;
   try {
     await site.deleteShift(row.name);
     toast("Đã xóa ca máy");
@@ -141,14 +146,14 @@ onMounted(load);
   <div v-else-if="data" class="space-y-4" data-machines>
     <section class="card p-4" aria-labelledby="machines-title">
       <div class="flex flex-wrap items-center gap-2">
-        <h2 id="machines-title" class="m-0 flex-1 text-sm font-semibold">Máy đang ở dự án</h2>
+        <h2 id="machines-title" class="m-0 min-w-40 flex-1 text-sm font-semibold">Máy đang ở dự án</h2>
         <button v-if="can.record && data.machines.length" class="btn btn-primary" type="button" @click="openShift()"><Icon name="clock" :size="16" /> Ghi ca máy</button>
         <button v-if="can.move" class="btn" type="button" @click="Object.assign(move, { open: true, machine: '', note: '' })"><Icon name="truck" :size="16" /> Đưa máy vào</button>
       </div>
       <p v-for="item in queued" :key="item.id" class="m-0 mt-2 rounded-md border border-dashed border-warning bg-warning-soft p-2 text-sm">
         {{ item.state === "failed" ? `Không gửi được: ${item.error}` : network.online ? "Đang gửi ca máy…" : "Ca máy đang chờ có mạng để gửi" }}
       </p>
-      <p v-if="!data.machines.length" class="mt-2 text-sm text-ink-muted">Chưa có máy nào ở dự án.</p>
+      <EmptyState v-if="!data.machines.length" compact icon="truck" title="Chưa có máy nào ở dự án" text="Máy của công ty được đưa vào dự án trước khi ghi ca." />
       <ul class="m-0 mt-2 grid list-none gap-2 p-0 sm:grid-cols-2">
         <li v-for="machine in data.machines" :key="machine.name" class="rounded-lg border border-line p-3 text-sm" data-machine>
           <div class="flex items-start justify-between gap-2">
@@ -171,10 +176,10 @@ onMounted(load);
 
     <section v-if="can.book || data.bookings?.length" class="card p-4" aria-labelledby="bookings-title" data-bookings>
       <div class="flex flex-wrap items-center gap-2">
-        <h2 id="bookings-title" class="m-0 flex-1 text-sm font-semibold">Lịch đặt máy</h2>
+        <h2 id="bookings-title" class="m-0 min-w-40 flex-1 text-sm font-semibold">Lịch đặt máy</h2>
         <button v-if="can.book" class="btn" type="button" @click="Object.assign(booking, { open: true, machine: '', task: '', from_date: today(), to_date: today(), note: '' })"><Icon name="calendar-clock" :size="16" /> Đặt máy</button>
       </div>
-      <p v-if="!data.bookings?.length" class="mt-2 text-sm text-ink-muted">Chưa đặt máy nào.</p>
+      <EmptyState v-if="!data.bookings?.length" compact icon="calendar-clock" title="Chưa đặt máy nào" />
       <div v-else class="mt-2 overflow-hidden rounded-md border border-line">
         <DataTable :columns="BOOKING_COLUMNS" :rows="data.bookings" label="Lịch đặt máy" :scroll="false" compact
                    :row-attrs="() => ({ 'data-booking': '' })" empty-title="Chưa đặt máy nào.">
@@ -191,7 +196,7 @@ onMounted(load);
 
     <section class="card p-4" aria-labelledby="shifts-title">
       <h2 id="shifts-title" class="m-0 text-sm font-semibold">Ca máy gần đây</h2>
-      <p v-if="!data.shifts.length" class="mt-2 text-sm text-ink-muted">Chưa ghi ca máy nào.</p>
+      <EmptyState v-if="!data.shifts.length" compact icon="truck" title="Chưa ghi ca máy nào" />
       <div v-else class="mt-2 overflow-hidden rounded-md border border-line">
         <DataTable :columns="SHIFT_COLUMNS" :rows="data.shifts" label="Ca máy gần đây" storage-key="ca-may" :scroll="false" compact
                    :row-attrs="() => ({ 'data-shift': '' })" empty-title="Chưa ghi ca máy nào.">
@@ -202,6 +207,7 @@ onMounted(load);
       </div>
     </section>
   </div>
+  <LoadingState v-else variant="cards" />
 
   <Drawer :open="shift.open" title="Ghi ca máy" size="sm" @close="shift.open = false">
     <form id="shift-form" class="space-y-3" @submit.prevent="saveShift">

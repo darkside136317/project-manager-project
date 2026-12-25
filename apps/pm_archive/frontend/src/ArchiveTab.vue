@@ -1,6 +1,7 @@
 <script setup>
 import { inject, onMounted, ref } from "vue";
 import EmptyState from "@pm/components/EmptyState.vue";
+import LoadingState from "@pm/components/LoadingState.vue";
 import { toast, toastError } from "@pm/lib/toast.js";
 import { archive, periodText, retentionText, stateClass, FILED, RESTRICTED, WAITING } from "./archive.js";
 
@@ -108,4 +109,5 @@ onMounted(load);
       </table>
     </div>
   </div>
+  <LoadingState v-else :rows="5" />
 </template>

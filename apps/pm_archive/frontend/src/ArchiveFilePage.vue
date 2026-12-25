@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import LoadingState from "@pm/components/LoadingState.vue";
 import PageHeader from "@pm/components/PageHeader.vue";
 import { pageTitle } from "@pm/lib/page.js";
 import { downloadUrl } from "@pm/lib/reports.js";
@@ -87,7 +88,7 @@ watch(name, load);
   <p v-if="error" class="rounded-md bg-surface-muted px-3 py-2 text-sm text-ink-muted" role="status" data-file-error>{{ error }}</p>
   <div v-else-if="data" data-archive-file-page>
     <PageHeader :title="`${file.file_number} · ${file.title}`" :subtitle="data.category ? `${data.category.code} ${data.category.title}` : ''">
-      <span :class="stateClass(file.status)" data-file-status>{{ file.status }}</span>
+      <template #meta><span :class="stateClass(file.status)" data-file-status>{{ file.status }}</span></template>
       <a class="btn" :href="downloadUrl('muc-luc-van-ban', catalogue, 'xlsx')">Mục lục (Excel)</a>
       <RouterLink class="btn" :to="{ path: '/bao-cao/muc-luc-van-ban', query: catalogue }">Mục lục văn bản</RouterLink>
       <button v-if="data.can.file" class="btn btn-primary" type="button" :disabled="busy || !file.item_count" data-file-it @click="fileIt">Nộp lưu</button>
@@ -180,4 +181,5 @@ watch(name, load);
       <div class="sm:col-span-2"><button class="btn btn-primary" type="submit" :disabled="busy || !scan.file">Thêm vào hồ sơ</button></div>
     </form>
   </div>
+  <LoadingState v-else variant="cards" :rows="6" />
 </template>

@@ -2,7 +2,9 @@
 import { computed } from "vue";
 import EmptyState from "../components/EmptyState.vue";
 import Icon from "../components/Icon.vue";
+import PageHeader from "../components/PageHeader.vue";
 import { boot } from "../lib/boot.js";
+import { confirmAction } from "../lib/confirm.js";
 import { formatDateTime } from "../lib/format.js";
 import { sizeText } from "../lib/outbox.js";
 import { KINDS, network, removeQueued, retryQueued, sendNow } from "../lib/sync.js";
@@ -22,6 +24,12 @@ function summary(item) {
   return `${plainText(item.payload.content) || "(chỉ có ảnh)"}${photos}`;
 }
 
+async function drop(item) {
+  const what = KINDS[item.kind]?.label || item.kind;
+  if (!(await confirmAction({ title: "Bỏ mục chưa gửi", message: `Bỏ “${what}” khỏi hàng đợi? Nội dung này chưa lên máy chủ và sẽ mất hẳn.`, confirmText: "Bỏ mục này", danger: true }))) return;
+  removeQueued(item.id);
+}
+
 function linkOf(item) {
   if (item.reference?.link) return item.reference.link;  // a layer's item says where it belongs
   if (item.reference?.doctype === "Task") return `/cong-viec/${item.reference.name}`;
@@ -31,15 +39,13 @@ function linkOf(item) {
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl space-y-4">
-    <div class="flex flex-wrap items-center gap-2">
-      <h1 class="m-0 text-xl font-semibold">Hàng đợi gửi</h1>
-      <span v-if="!network.online" class="badge badge-warning"><Icon name="wifi-off" :size="14" /> Mất mạng</span>
-      <button type="button" class="btn ml-auto" :disabled="!network.online || network.sending || !mine.length" @click="sendNow">
-        <Icon :name="network.sending ? 'loader' : 'refresh-cw'" :size="16" :spin="network.sending" /> Gửi ngay
-      </button>
-    </div>
-    <p class="m-0 text-sm text-ink-muted">Trao đổi, ảnh và báo cáo tiến độ viết khi không có mạng nằm ở đây, rồi tự gửi theo thứ tự khi có mạng lại. Trên iPhone, hãy mở lại ứng dụng để gửi.</p>
+  <PageHeader title="Hàng đợi gửi" subtitle="Trao đổi, ảnh và báo cáo tiến độ viết khi không có mạng nằm ở đây, rồi tự gửi theo thứ tự khi có mạng lại. Trên iPhone, hãy mở lại ứng dụng để gửi.">
+    <template #meta><span v-if="!network.online" class="badge badge-warning"><Icon name="wifi-off" :size="14" /> Mất mạng</span></template>
+    <button type="button" class="btn" :disabled="!network.online || network.sending || !mine.length" @click="sendNow">
+      <Icon :name="network.sending ? 'loader' : 'refresh-cw'" :size="16" :spin="network.sending" /> Gửi ngay
+    </button>
+  </PageHeader>
+  <div class="max-w-3xl space-y-4">
 
     <EmptyState v-if="!mine.length && !others.length" icon="circle-check" title="Không có gì đang chờ" text="Mọi thứ đã được gửi lên máy chủ." />
 
@@ -55,7 +61,7 @@ function linkOf(item) {
           <span v-if="item.tries > 1" class="text-ink-muted"> · đã thử {{ item.tries }} lần</span></p>
         <div v-if="item.state !== 'sending'" class="mt-2 flex gap-2">
           <button v-if="item.state === 'failed'" type="button" class="btn px-2 text-xs" @click="retryQueued(item.id)"><Icon name="refresh-cw" :size="14" /> Thử lại</button>
-          <button type="button" class="btn btn-ghost px-2 text-xs text-danger" @click="removeQueued(item.id)"><Icon name="trash-2" :size="14" /> Bỏ mục này</button>
+          <button type="button" class="btn btn-ghost px-2 text-xs text-danger" @click="drop(item)"><Icon name="trash-2" :size="14" /> Bỏ mục này</button>
         </div>
       </li>
     </ol>

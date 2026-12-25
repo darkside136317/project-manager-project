@@ -107,7 +107,7 @@ onMounted(load);
       </template>
       <template #cell-trend="{ row }">
         <svg v-if="(row.trend || []).length > 1" width="64" height="20" viewBox="0 0 64 20" role="img" :aria-label="`Tiến độ 8 tuần: ${(row.trend || []).join(', ')}%`">
-          <polyline :points="sparkline(row.trend, 64, 20)" fill="none" stroke="currentColor" stroke-width="1.5" class="text-primary" />
+          <polyline :points="sparkline(row.trend, 64, 20)" fill="none" stroke="var(--pm-chart-actual)" stroke-width="1.5" />
         </svg>
         <span v-else class="text-xs text-ink-muted">—</span>
       </template>

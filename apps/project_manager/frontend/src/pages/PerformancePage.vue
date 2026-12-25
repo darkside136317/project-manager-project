@@ -4,6 +4,7 @@ import Drawer from "../components/Drawer.vue";
 import EmptyState from "../components/EmptyState.vue";
 import Icon from "../components/Icon.vue";
 import LinkSelect from "../components/LinkSelect.vue";
+import LoadingState from "../components/LoadingState.vue";
 import PageHeader from "../components/PageHeader.vue";
 import { api } from "../lib/api.js";
 import { formatDate } from "../lib/format.js";
@@ -172,7 +173,7 @@ onMounted(async () => {
 
   <Drawer :open="!!person" :title="person?.full_name || ''" @close="person = null">
     <div v-if="person" class="space-y-5" data-person-drawer>
-      <p v-if="personLoading" class="text-sm text-ink-muted">Đang tải…</p>
+      <LoadingState v-if="personLoading" />
       <template v-else>
         <p class="m-0 text-sm">Xong <strong>{{ person.total?.done || 0 }}</strong>, đúng hạn <strong :class="rateTone(person.total?.on_time_rate)">{{ percent(person.total?.on_time_rate) }}</strong>, đang trễ <strong>{{ person.total?.open_late || 0 }}</strong></p>
         <section v-if="person.projects.length">

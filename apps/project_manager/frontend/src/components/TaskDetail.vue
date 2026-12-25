@@ -19,6 +19,7 @@ import {
 import HealthBadge from "./HealthBadge.vue";
 import Icon from "./Icon.vue";
 import LinkSelect from "./LinkSelect.vue";
+import LoadingState from "./LoadingState.vue";
 import ReasonDialog from "./ReasonDialog.vue";
 import TaskForms from "./forms/TaskForms.vue";
 import MovePreview from "./gantt/MovePreview.vue";
@@ -201,7 +202,7 @@ watch(() => props.name, load, { immediate: true });
 
 <template>
   <div>
-    <p v-if="loading && !detail" class="flex items-center gap-2 text-sm text-ink-muted"><Icon name="loader" spin /> Đang tải...</p>
+    <LoadingState v-if="loading && !detail" :rows="6" />
     <p v-else-if="error" class="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
 
     <article v-if="detail" class="space-y-5">

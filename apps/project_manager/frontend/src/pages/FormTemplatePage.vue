@@ -4,6 +4,8 @@ import { useRoute, useRouter } from "vue-router";
 import ConfirmDialog from "../components/ConfirmDialog.vue";
 import DynamicForm from "../components/forms/DynamicForm.vue";
 import Icon from "../components/Icon.vue";
+import LoadingState from "../components/LoadingState.vue";
+import PageHeader from "../components/PageHeader.vue";
 import { api } from "../lib/api.js";
 import { F, TEMPLATE, fieldNeeds, templateStateBadge } from "../lib/forms.js";
 import { pageTitle } from "../lib/page.js";
@@ -108,14 +110,8 @@ watch(name, load, { immediate: true });
 <template>
   <p v-if="error" class="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
   <template v-else-if="doc">
-    <RouterLink to="/bieu-mau-mau" class="inline-flex items-center gap-1 text-xs text-ink-muted hover:underline"><Icon name="chevron-left" :size="14" /> Mẫu biểu mẫu</RouterLink>
-    <header class="mb-4 mt-1 flex flex-wrap items-start gap-2">
-      <div class="min-w-0">
-        <h1 class="m-0 text-xl font-semibold tracking-tight">{{ doc.title }}</h1>
-        <p class="m-0 text-sm text-ink-muted">{{ doc.code }}, phiên bản {{ doc.version }} · {{ doc.submissions }} bản nộp</p>
-      </div>
-      <span :class="templateStateBadge(doc.status)">{{ doc.status }}</span>
-      <div class="ml-auto flex flex-wrap gap-2">
+    <PageHeader :title="doc.title" :subtitle="`${doc.code}, phiên bản ${doc.version} · ${doc.submissions} bản nộp`">
+      <template #meta><span :class="templateStateBadge(doc.status)">{{ doc.status }}</span></template>
         <template v-if="editable">
           <button class="btn btn-ghost" type="button" :disabled="busy" @click="removing = true">Xóa nháp</button>
           <button class="btn" type="button" :disabled="busy" @click="save()"><Icon name="save" :size="16" /> Lưu</button>
@@ -125,8 +121,7 @@ watch(name, load, { immediate: true });
           <button v-if="doc.status === TEMPLATE.ACTIVE" class="btn btn-ghost" type="button" :disabled="busy" @click="retiring = true">Ngừng dùng</button>
           <button class="btn btn-primary" type="button" :disabled="busy" @click="newVersion"><Icon name="copy" :size="16" /> Tạo phiên bản mới</button>
         </template>
-      </div>
-    </header>
+    </PageHeader>
     <p v-if="problems" class="mb-4 whitespace-pre-line rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ problems }}</p>
     <p v-if="!editable" class="mb-4 rounded-md bg-surface-muted px-3 py-2 text-sm text-ink-soft">Phiên bản này không sửa được. Tạo phiên bản mới để thay đổi: các bản đã nộp vẫn giữ nguyên nội dung.</p>
 
@@ -194,4 +189,5 @@ watch(name, load, { immediate: true });
     <ConfirmDialog :open="removing" title="Xóa bản nháp" danger confirm-text="Xóa" :busy="busy" message="Bản nháp này sẽ bị xóa." @confirm="remove" @cancel="removing = false" />
     <ConfirmDialog :open="retiring" title="Ngừng dùng mẫu" confirm-text="Ngừng dùng" :busy="busy" message="Không ai điền được mẫu này nữa cho tới khi có phiên bản mới. Các bản đã nộp vẫn giữ nguyên." @confirm="retire" @cancel="retiring = false" />
   </template>
+  <LoadingState v-else variant="form" :rows="5" />
 </template>

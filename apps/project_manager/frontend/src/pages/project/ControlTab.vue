@@ -4,6 +4,7 @@ import Drawer from "../../components/Drawer.vue";
 import EmptyState from "../../components/EmptyState.vue";
 import Icon from "../../components/Icon.vue";
 import LinkSelect from "../../components/LinkSelect.vue";
+import LoadingState from "../../components/LoadingState.vue";
 import ReasonDialog from "../../components/ReasonDialog.vue";
 import { api } from "../../lib/api.js";
 import { ISSUE_STATES, PRIORITIES, RESPONSES, RISK_CATEGORIES, RISK_STATES, cellTone, levelBadge, matrix, priorityBadge, riskScore,
@@ -112,15 +113,15 @@ onMounted(load);
 
       <section class="card overflow-x-auto p-4" aria-labelledby="risk-list">
         <div class="mb-2 flex flex-wrap items-center gap-2">
-          <h2 id="risk-list" class="m-0 flex-1 text-sm font-semibold">Sổ rủi ro</h2>
+          <h2 id="risk-list" class="m-0 min-w-40 flex-1 text-sm font-semibold">Sổ rủi ro</h2>
           <label class="flex items-center gap-2 text-sm"><input v-model="showClosed" type="checkbox" /> Hiện cả mục đã đóng</label>
           <button v-if="can.risk" class="btn btn-primary" type="button" @click="editRisk()"><Icon name="plus" :size="16" /> Ghi rủi ro</button>
         </div>
-        <p v-if="!risks.length" class="m-0 text-sm text-ink-muted">Chưa có rủi ro nào.</p>
+        <EmptyState v-if="!risks.length" compact icon="shield-alert" title="Chưa có rủi ro nào" text="Ghi điều có thể làm dự án chậm hoặc đội chi phí, để theo dõi người xử lý, cách xử lý và hạn." />
         <ul class="m-0 list-none divide-y divide-line p-0 text-sm">
           <li v-for="row in risks" :key="row.name" class="flex flex-wrap items-start gap-2 py-2" data-risk>
             <span :class="levelBadge(row.level)">{{ row.level }} · {{ row.score }}</span>
-            <div class="min-w-0 flex-1">
+            <div class="min-w-48 flex-1">
               <strong>{{ row.title }}</strong> <span class="text-xs text-ink-muted">{{ row.name }} · {{ row.category }}</span>
               <span class="block text-xs text-ink-muted">{{ row.response }}<template v-if="row.owner_name"> · {{ row.owner_name }}</template>
                 <template v-if="row.due_date"> · hạn <span :class="row.overdue ? 'font-semibold text-danger' : ''">{{ formatDate(row.due_date) }}</span></template>
@@ -139,14 +140,14 @@ onMounted(load);
 
     <section class="card overflow-x-auto p-4" aria-labelledby="issue-list">
       <div class="mb-2 flex flex-wrap items-center gap-2">
-        <h2 id="issue-list" class="m-0 flex-1 text-sm font-semibold">Vấn đề cần xử lý</h2>
+        <h2 id="issue-list" class="m-0 min-w-40 flex-1 text-sm font-semibold">Vấn đề cần xử lý</h2>
         <button v-if="can.risk" class="btn" type="button" @click="editIssue()"><Icon name="plus" :size="16" /> Ghi vấn đề</button>
       </div>
-      <p v-if="!issues.length" class="m-0 text-sm text-ink-muted">Không có vấn đề nào đang mở.</p>
+      <EmptyState v-if="!issues.length" compact icon="circle-check" title="Không có vấn đề nào đang mở" />
       <ul class="m-0 list-none divide-y divide-line p-0 text-sm">
         <li v-for="row in issues" :key="row.name" class="flex flex-wrap items-start gap-2 py-2" data-issue>
           <span :class="priorityBadge(row.priority)">{{ row.priority }}</span>
-          <div class="min-w-0 flex-1">
+          <div class="min-w-48 flex-1">
             <strong>{{ row.title }}</strong> <span class="text-xs text-ink-muted">{{ row.name }}<template v-if="row.risk"> · từ {{ row.risk }}</template></span>
             <span class="block text-xs text-ink-muted"><template v-if="row.owner_name">{{ row.owner_name }}</template>
               <template v-if="row.due_date"> · hạn <span :class="row.overdue ? 'font-semibold text-danger' : ''" :data-overdue="row.overdue ? 1 : undefined">{{ formatDate(row.due_date) }}</span></template></span>
@@ -158,6 +159,7 @@ onMounted(load);
       </ul>
     </section>
   </div>
+  <LoadingState v-else variant="cards" />
 
   <Drawer :open="risk.open" :title="risk.name ? `Rủi ro ${risk.name}` : 'Ghi rủi ro'" size="md" @close="risk.open = false">
     <form id="risk-form" class="space-y-3" @submit.prevent="saveRisk">

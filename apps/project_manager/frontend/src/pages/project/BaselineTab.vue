@@ -3,6 +3,7 @@ import { computed, inject, onMounted, reactive, ref, watch } from "vue";
 import ConfirmDialog from "../../components/ConfirmDialog.vue";
 import EmptyState from "../../components/EmptyState.vue";
 import Icon from "../../components/Icon.vue";
+import LoadingState from "../../components/LoadingState.vue";
 import { api } from "../../lib/api.js";
 import { formatDate, formatDateTime } from "../../lib/format.js";
 import { slipText, slipTone } from "../../lib/gantt.js";
@@ -86,7 +87,6 @@ onMounted(load);
 <template>
   <template v-if="list">
     <div class="mb-3 flex flex-wrap items-center gap-2">
-      <button v-if="list.can_edit && !form.open" class="btn btn-primary" type="button" @click="form.open = true"><Icon name="save" :size="16" /> Chụp baseline</button>
       <select v-if="list.rows.length" v-model="chosen" class="input w-auto" aria-label="Baseline đang xem">
         <option v-for="row in list.rows" :key="row.name" :value="row.name">{{ row.title }}{{ row.is_primary ? " (chính)" : "" }}</option>
       </select>
@@ -95,6 +95,7 @@ onMounted(load);
         <button v-if="!current.is_primary" class="btn btn-ghost" type="button" :disabled="busy" @click="setPrimary(current)">Dùng làm baseline chính</button>
         <button v-if="!current.is_primary" class="btn btn-ghost" type="button" :disabled="busy" @click="removing = current"><Icon name="trash-2" :size="16" /> Xóa</button>
       </template>
+      <button v-if="list.can_edit && !form.open" class="btn btn-primary ml-auto" type="button" @click="form.open = true"><Icon name="save" :size="16" /> Chụp baseline</button>
     </div>
 
     <form v-if="form.open" class="card mb-3 grid gap-3 p-3 sm:grid-cols-2" @submit.prevent="capture">
@@ -138,5 +139,6 @@ onMounted(load);
       <p v-if="compare.total > compare.rows.length" class="m-0 mt-2 text-xs text-ink-muted">Đang hiện {{ compare.rows.length }}/{{ compare.total }} việc, trễ nhiều nhất trước.</p>
     </template>
   </template>
+  <LoadingState v-else :rows="5" />
   <ConfirmDialog :open="Boolean(removing)" title="Xóa baseline" danger confirm-text="Xóa" :message="removing ? `Xóa ${removing.title}? Bản sao kế hoạch này sẽ mất.` : ''" @confirm="remove" @cancel="removing = null" />
 </template>

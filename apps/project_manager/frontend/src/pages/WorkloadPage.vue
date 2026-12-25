@@ -5,8 +5,10 @@ import Drawer from "../components/Drawer.vue";
 import EmptyState from "../components/EmptyState.vue";
 import Icon from "../components/Icon.vue";
 import LinkSelect from "../components/LinkSelect.vue";
+import LoadingState from "../components/LoadingState.vue";
 import PageHeader from "../components/PageHeader.vue";
 import { api } from "../lib/api.js";
+import { confirmAction } from "../lib/confirm.js";
 import { formatDate } from "../lib/format.js";
 import { CAPACITY_REASONS, LEVELS, cellClass, days, levelBadge, mondayOf, percent, shares, shiftWeeks, weekLabel } from "../lib/people.js";
 import { toast } from "../lib/toast.js";
@@ -78,6 +80,7 @@ async function saveCapacity() {
 }
 
 async function removePeriod(period) {
+  if (!(await confirmAction({ title: "Xóa kỳ nghỉ, bán thời gian", message: `Xóa kỳ “${period.reason}” (${formatDate(period.from_date)} – ${formatDate(period.to_date)})? Khối lượng sẽ được tính lại.`, confirmText: "Xóa", danger: true }))) return;
   try {
     await api.people.deleteCapacity(period.name);
     cell.value.periods = cell.value.periods.filter((p) => p.name !== period.name);
@@ -190,7 +193,7 @@ onMounted(async () => {
         Cần <strong>{{ days(cell.summary?.demand) }}</strong> ngày công, có thể làm <strong>{{ days(cell.capacity ?? cell.summary?.capacity) }}</strong>
         <span v-if="cell.summary?.level" class="ml-1" :class="levelBadge(cell.summary.level)">{{ cell.summary.level }} · {{ percent(cell.summary.utilization) }}</span>
       </p>
-      <p v-if="cellLoading" class="text-sm text-ink-muted">Đang tải…</p>
+      <LoadingState v-if="cellLoading" />
       <section v-else>
         <h3 class="mb-2 text-sm font-semibold">Công việc trong tuần</h3>
         <p v-if="!cell.tasks.length && !cell.other" class="text-sm text-ink-muted">Không có việc nào.</p>

@@ -3,6 +3,7 @@ import { computed, inject, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import EmptyState from "@pm/components/EmptyState.vue";
 import Icon from "@pm/components/Icon.vue";
+import LoadingState from "@pm/components/LoadingState.vue";
 import { api } from "@pm/lib/api.js";
 import { formatDate } from "@pm/lib/format.js";
 import { formStateBadge } from "@pm/lib/forms.js";
@@ -93,7 +94,7 @@ onMounted(load);
 
     <section aria-labelledby="records-title">
       <h3 id="records-title" class="m-0 mb-2 text-sm font-semibold">Biên bản</h3>
-      <p v-if="!data.records.length" class="m-0 text-sm text-ink-muted">Chưa có biên bản nào.</p>
+      <EmptyState v-if="!data.records.length" compact icon="clipboard-check" title="Chưa có biên bản nào" text="Bấm Lập biên bản ở một công tác đã làm, hoặc chọn một loại biên bản ở trên." />
       <ul class="m-0 list-none divide-y divide-line rounded-lg border border-line p-0" :class="{ hidden: !data.records.length }">
         <li v-for="record in data.records" :key="record.name">
           <RouterLink :to="`/bieu-mau/${record.name}`" class="flex flex-wrap items-center gap-2 px-3 py-2 text-sm no-underline hover:bg-surface-muted">
@@ -106,4 +107,5 @@ onMounted(load);
       </ul>
     </section>
   </div>
+  <LoadingState v-else variant="cards" />
 </template>

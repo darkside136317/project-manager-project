@@ -8,6 +8,7 @@ import { extrasFor } from "./extras.js";
 import Drawer from "./Drawer.vue";
 import FormRenderer from "./FormRenderer.vue";
 import Icon from "./Icon.vue";
+import LoadingState from "./LoadingState.vue";
 
 // Create / edit / delete one record of a registered DocType in a side drawer.
 const props = defineProps({
@@ -26,6 +27,7 @@ const saving = ref(false);
 const error = ref("");
 const fieldErrors = reactive({});
 const confirmDelete = reactive({ open: false, busy: false, error: "" });
+const discarding = ref(false); // asking whether to close and lose unsaved changes
 
 const editing = computed(() => Boolean(props.name));
 const extra = computed(() => extrasFor[props.meta.doctype] || null);
@@ -71,7 +73,10 @@ async function load({ quiet = false } = {}) {
     loading.value = false;
   }
 }
-watch(() => [props.open, props.name], ([open]) => { if (open) load(); }, { immediate: true });
+watch(() => [props.open, props.name], ([open]) => {
+  discarding.value = false;
+  if (open) load();
+}, { immediate: true });
 
 function validate() {
   resetMessages();
@@ -96,7 +101,15 @@ async function save() {
 }
 
 function requestClose() {
-  if (dirty.value && !window.confirm("Có thay đổi chưa lưu. Đóng và bỏ thay đổi?")) return;
+  if (dirty.value) {
+    discarding.value = true;
+    return;
+  }
+  emit("close");
+}
+
+function discard() {
+  discarding.value = false;
   emit("close");
 }
 
@@ -118,7 +131,7 @@ async function remove() {
 
 <template>
   <Drawer :open="open" :title="title" :size="size" :width="meta.drawer_width || ''" @close="requestClose">
-    <div v-if="loading" class="flex items-center gap-2 py-8 text-ink-muted"><Icon name="loader" spin /> Đang tải...</div>
+    <LoadingState v-if="loading" variant="form" :rows="6" />
     <template v-else>
       <p v-if="error" class="mb-4 whitespace-pre-line rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
       <p v-if="lockedReason" class="mb-4 flex items-center gap-2 rounded-md bg-warning-soft px-3 py-2 text-sm text-warning" role="status">
@@ -156,5 +169,14 @@ async function remove() {
     :busy="confirmDelete.busy"
     @confirm="remove"
     @cancel="confirmDelete.open = false"
+  />
+  <ConfirmDialog
+    :open="discarding"
+    title="Bỏ thay đổi chưa lưu?"
+    message="Có thay đổi chưa lưu. Đóng và bỏ thay đổi?"
+    confirm-text="Bỏ thay đổi"
+    danger
+    @confirm="discard"
+    @cancel="discarding = false"
   />
 </template>

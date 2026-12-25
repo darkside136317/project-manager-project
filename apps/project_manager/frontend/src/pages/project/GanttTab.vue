@@ -4,6 +4,7 @@ import EmptyState from "../../components/EmptyState.vue";
 import GanttChart from "../../components/gantt/GanttChart.vue";
 import MovePreview from "../../components/gantt/MovePreview.vue";
 import Icon from "../../components/Icon.vue";
+import LoadingState from "../../components/LoadingState.vue";
 import { api } from "../../lib/api.js";
 import { formatDate } from "../../lib/format.js";
 import { ZOOMS, collapsedBeyond, criticalOnly, dayRange, linksFrom, slipText, slipTone, tasksFrom, visibleRows } from "../../lib/gantt.js";
@@ -171,23 +172,24 @@ onBeforeUnmount(() => window.removeEventListener("resize", onResize));
     </div>
 
     <ul class="m-0 mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-ink-muted" aria-label="Chú giải">
-      <li class="flex items-center gap-1.5"><span class="legend-bar" style="background: var(--pm-primary)"></span> Tiến độ</li>
-      <li class="flex items-center gap-1.5"><span class="legend-bar" style="background: var(--pm-danger)"></span> Đường găng</li>
-      <li class="flex items-center gap-1.5"><span class="legend-bar" style="background: var(--pm-success)"></span> Xong</li>
-      <li class="flex items-center gap-1.5"><span class="legend-thin" style="background: var(--pm-muted)"></span> Baseline</li>
+      <li class="flex items-center gap-1.5"><span class="legend-bar legend-plan"></span> Kế hoạch</li>
+      <li class="flex items-center gap-1.5"><span class="legend-bar" style="background: var(--pm-chart-actual)"></span> Đã làm</li>
+      <li class="flex items-center gap-1.5"><span class="legend-bar" style="background: var(--pm-chart-critical)"></span> Đường găng</li>
+      <li class="flex items-center gap-1.5"><span class="legend-thin" style="background: var(--pm-chart-plan)"></span> Baseline</li>
       <li class="flex items-center gap-1.5"><span class="legend-dash"></span> Dự báo trễ</li>
       <li class="flex items-center gap-1.5"><span class="legend-today"></span> Hôm nay</li>
     </ul>
 
     <MovePreview :plan="preview.plan" :title="preview.title" :busy="preview.busy" :error="preview.error" @confirm="confirmPreview" @cancel="closePreview" />
   </template>
-  <p v-else class="flex items-center gap-2 text-sm text-ink-muted"><Icon name="loader" spin /> Đang tải...</p>
+  <LoadingState v-else variant="cards" :rows="8" />
 </template>
 
 <style scoped>
 .gantt-frame { height: calc(100vh - 340px); min-height: 420px; }
 .legend-bar { display: inline-block; width: 18px; height: 8px; border-radius: 2px; }
 .legend-thin { display: inline-block; width: 18px; height: 3px; opacity: 0.65; }
-.legend-dash { display: inline-block; width: 18px; border-top: 2px dashed var(--pm-warning); }
-.legend-today { display: inline-block; width: 2px; height: 12px; background: var(--pm-warning); }
+.legend-plan { background: color-mix(in srgb, var(--pm-chart-plan) 28%, transparent); }
+.legend-dash { display: inline-block; width: 18px; border-top: 2px dashed var(--pm-chart-forecast); }
+.legend-today { display: inline-block; width: 2px; height: 12px; background: var(--pm-chart-today); }
 </style>

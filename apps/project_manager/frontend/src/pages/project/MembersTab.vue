@@ -3,6 +3,7 @@ import { inject, onMounted, reactive, ref } from "vue";
 import EmptyState from "../../components/EmptyState.vue";
 import Icon from "../../components/Icon.vue";
 import LinkSelect from "../../components/LinkSelect.vue";
+import LoadingState from "../../components/LoadingState.vue";
 import { api } from "../../lib/api.js";
 import { formatDate } from "../../lib/format.js";
 import { toast } from "../../lib/toast.js";
@@ -57,7 +58,7 @@ onMounted(load);
 
 <template>
   <template v-if="data">
-    <div class="mb-3 flex items-center gap-2">
+    <div class="mb-3 flex items-center justify-end gap-2">
       <button v-if="data.can_manage && !form.open" class="btn btn-primary" type="button" @click="form.open = true"><Icon name="user-plus" :size="16" /> Thêm thành viên</button>
     </div>
     <form v-if="form.open" class="card mb-3 grid gap-3 p-3 sm:grid-cols-2" @submit.prevent="add">
@@ -96,4 +97,5 @@ onMounted(load);
       </li>
     </ul>
   </template>
+  <LoadingState v-else :rows="5" />
 </template>

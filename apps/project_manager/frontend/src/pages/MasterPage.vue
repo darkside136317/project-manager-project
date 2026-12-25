@@ -2,7 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import EmptyState from "../components/EmptyState.vue";
-import Icon from "../components/Icon.vue";
+import LoadingState from "../components/LoadingState.vue";
 import { boot, masterBySlug } from "../lib/boot.js";
 import { describe } from "../lib/doctype.js";
 import { pageTitle } from "../lib/page.js";
@@ -43,7 +43,7 @@ void boot;
 
 <template>
   <NotFound v-if="!master" />
-  <div v-else-if="loading" class="flex items-center gap-2 py-10 text-ink-muted"><Icon name="loader" spin /> Đang tải...</div>
+  <LoadingState v-else-if="loading" :rows="6" />
   <EmptyState v-else-if="error" icon="alert-triangle" title="Không mở được danh mục" :text="error" />
   <!-- :key makes switching between two catalogues build a fresh page instead of reusing state -->
   <SettingsPage v-else-if="meta && meta.is_single" :key="meta.doctype" :meta="meta" />

@@ -109,11 +109,11 @@ const summary = computed(() => `Đường cong S: thực tế ${pct(lastActual.v
 </template>
 
 <style scoped>
-.s-curve { --series-actual: #2a78d6; --series-plan: #eb6834; }
-:global(html[data-theme="dark"]) .s-curve { --series-actual: #3987e5; --series-plan: #d95926; }
+/* The chart tokens (tokens.css): work done in the brand colour, the plan in grey and dashed. */
+.s-curve { --series-actual: var(--pm-chart-actual); --series-plan: var(--pm-chart-plan); }
 .actual { stroke: var(--series-actual); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .plan { stroke: var(--series-plan); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; }
-.s-gridlines line { stroke: var(--pm-border); stroke-width: 1; }
+.s-gridlines line { stroke: var(--pm-chart-grid); stroke-width: 1; }
 .axis text, .label { fill: var(--pm-muted); font-size: 11px; }
 .label { fill: var(--pm-ink); font-weight: 600; }
 .label.muted { fill: var(--pm-ink-soft); }

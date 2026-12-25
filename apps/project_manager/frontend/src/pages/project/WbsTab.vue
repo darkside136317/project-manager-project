@@ -3,6 +3,7 @@ import { inject, onMounted, reactive, ref, watch } from "vue";
 import ConfirmDialog from "../../components/ConfirmDialog.vue";
 import EmptyState from "../../components/EmptyState.vue";
 import Icon from "../../components/Icon.vue";
+import LoadingState from "../../components/LoadingState.vue";
 import ReasonDialog from "../../components/ReasonDialog.vue";
 import { api } from "../../lib/api.js";
 import { toast } from "../../lib/toast.js";
@@ -135,14 +136,14 @@ onMounted(() => tree.load(ROOT));
 </script>
 
 <template>
-  <div class="mb-3 flex flex-wrap items-center gap-2">
-    <template v-if="tree.canPlan">
-      <button class="btn btn-primary" type="button" @click="startAdd(null)"><Icon name="plus" :size="16" /> Thêm hạng mục</button>
-      <button class="btn" type="button" @click="importing = 'excel'"><Icon name="file-spreadsheet" :size="16" /> Nhập từ Excel</button>
-      <button class="btn" type="button" @click="importing = 'msproject'"><Icon name="file-up" :size="16" /> Nhập MS Project</button>
-    </template>
+  <div class="mb-3 flex flex-wrap items-center justify-end gap-2">
+    <button class="btn btn-ghost mr-auto" type="button" :disabled="busy" @click="refresh()"><Icon name="refresh-cw" :size="16" /> Tải lại</button>
     <a class="btn" :href="api.wbs.msprojectExportUrl(project)" data-msproject-export><Icon name="file-down" :size="16" /> Xuất MS Project</a>
-    <button class="btn btn-ghost ml-auto" type="button" :disabled="busy" @click="refresh()"><Icon name="refresh-cw" :size="16" /> Tải lại</button>
+    <template v-if="tree.canPlan">
+      <button class="btn" type="button" @click="importing = 'msproject'"><Icon name="file-up" :size="16" /> Nhập MS Project</button>
+      <button class="btn" type="button" @click="importing = 'excel'"><Icon name="file-spreadsheet" :size="16" /> Nhập từ Excel</button>
+      <button class="btn btn-primary" type="button" @click="startAdd(null)"><Icon name="plus" :size="16" /> Thêm hạng mục</button>
+    </template>
   </div>
 
   <form v-if="adding.open" class="card mb-3 grid gap-3 p-3 sm:grid-cols-[1fr_140px_140px_auto]" @submit.prevent="add">
@@ -170,7 +171,7 @@ onMounted(() => tree.load(ROOT));
     <div class="hidden grid-cols-[1fr_96px_110px_150px_auto] gap-2 border-b border-line px-1 py-2 text-xs font-semibold uppercase tracking-wide text-ink-muted sm:grid">
       <span>Công việc</span><span>Tiến độ</span><span>Trạng thái</span><span>Phụ trách · hạn</span><span class="w-14"></span>
     </div>
-    <p v-if="tree.loading[ROOT] && !tree.children[ROOT]" class="flex items-center gap-2 p-3 text-sm text-ink-muted"><Icon name="loader" spin /> Đang tải...</p>
+    <div v-if="tree.loading[ROOT] && !tree.children[ROOT]" class="p-3"><LoadingState :rows="5" /></div>
     <EmptyState v-else-if="!(tree.children[ROOT] || []).length" icon="list-tree" title="Chưa có công việc nào"
       :text="tree.canPlan ? 'Thêm hạng mục, nhập từ Excel, hoặc tạo dự án từ một dự án mẫu.' : ''" />
     <ul class="m-0 list-none p-0" role="tree" aria-label="Cây công việc">

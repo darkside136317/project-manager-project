@@ -91,7 +91,7 @@ onMounted(load);
 
   <!-- a phone: what starts and what is due -->
   <div v-if="!empty" class="space-y-3 sm:hidden">
-    <p v-if="!days.length && !loading" class="m-0 text-sm text-ink-muted">Không có việc nào bắt đầu hay đến hạn trong tháng này.</p>
+    <EmptyState v-if="!days.length && !loading" compact icon="calendar-clock" title="Không có việc nào bắt đầu hay đến hạn trong tháng này" />
     <section v-for="entry in days" :key="entry.day" :aria-label="formatDate(entry.day)">
       <h3 class="m-0 mb-1 text-sm font-semibold" :class="{ 'text-danger': entry.day === today }">{{ formatDate(entry.day) }}<span v-if="entry.day === today"> · hôm nay</span></h3>
       <ul class="m-0 list-none space-y-1 p-0">

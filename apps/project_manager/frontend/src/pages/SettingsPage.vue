@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import BrandPreview from "../components/BrandPreview.vue";
 import FormRenderer from "../components/FormRenderer.vue";
 import Icon from "../components/Icon.vue";
+import LoadingState from "../components/LoadingState.vue";
 import PageHeader from "../components/PageHeader.vue";
 import { api } from "../lib/api.js";
 import { applyBrand, endPreview, previewBrand } from "../lib/brand.js";
@@ -78,7 +79,7 @@ async function save() {
       <Icon :name="saving ? 'loader' : 'save'" :size="16" :spin="saving" /> Lưu thiết lập
     </button>
   </PageHeader>
-  <div v-if="loading" class="flex items-center gap-2 py-10 text-ink-muted"><Icon name="loader" spin /> Đang tải...</div>
+  <section v-if="loading" class="card max-w-3xl p-5"><LoadingState variant="form" :rows="6" /></section>
   <section v-else class="card max-w-3xl p-5">
     <p v-if="error" class="mb-4 whitespace-pre-line rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
     <BrandPreview v-if="isBrand" :record="record" :can-reset="canWrite" @reset="resetBrand" />

@@ -187,7 +187,7 @@ onMounted(load);
           <label class="label" for="boq-file">Tệp BOQ</label>
           <input id="boq-file" class="input" type="file" accept=".xlsx" @change="onFile" />
         </div>
-        <p v-if="upload.busy && !upload.preview" class="m-0 text-sm text-ink-muted"><Icon name="loader" :size="14" spin /> Đang đọc tệp…</p>
+        <p v-if="upload.busy && !upload.preview" class="m-0 flex items-center gap-2 text-sm text-ink-muted" role="status"><Icon name="loader" :size="14" spin /> Đang đọc tệp…</p>
         <p v-if="upload.error" class="m-0 whitespace-pre-line rounded-md bg-danger-soft p-2 text-sm text-danger" role="alert">{{ upload.error }}</p>
         <template v-if="upload.preview">
           <p class="m-0 text-sm"><strong>{{ upload.preview.sections }}</strong> hạng mục, <strong>{{ upload.preview.works }}</strong> công tác, tổng <strong>{{ moneyText(upload.preview.total) }}</strong></p>
@@ -215,14 +215,14 @@ onMounted(load);
             <label class="label" for="boq-note">Ghi chú</label>
             <input id="boq-note" v-model="upload.note" class="input" maxlength="1000" placeholder="Ví dụ: theo hồ sơ dự toán được duyệt ngày..." />
           </div>
-          <div class="flex justify-end gap-2">
-            <button type="button" class="btn" @click="upload.open = false">Hủy</button>
-            <button type="button" class="btn btn-primary" :disabled="upload.busy" @click="save">
-              <Icon :name="upload.busy ? 'loader' : 'save'" :size="16" :spin="upload.busy" /> Nhập bản {{ upload.preview.next_version }}
-            </button>
-          </div>
         </template>
       </div>
+      <template #footer>
+        <button type="button" class="btn" @click="upload.open = false">Hủy</button>
+        <button v-if="upload.preview" type="button" class="btn btn-primary" :disabled="upload.busy" @click="save">
+          <Icon :name="upload.busy ? 'loader' : 'save'" :size="16" :spin="upload.busy" /> Nhập bản {{ upload.preview.next_version }}
+        </button>
+      </template>
     </Drawer>
 
     <ConfirmDialog :open="asking" title="Duyệt BOQ?" confirm-text="Duyệt"

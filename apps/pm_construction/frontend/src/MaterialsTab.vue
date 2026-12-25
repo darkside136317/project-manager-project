@@ -2,7 +2,9 @@
 import { computed, inject, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import DataTable from "@pm/components/DataTable.vue";
 import Drawer from "@pm/components/Drawer.vue";
+import EmptyState from "@pm/components/EmptyState.vue";
 import Icon from "@pm/components/Icon.vue";
+import LoadingState from "@pm/components/LoadingState.vue";
 import { api } from "@pm/lib/api.js";
 import { formatDate } from "@pm/lib/format.js";
 import { network, onSent, queueItem } from "@pm/lib/sync.js";
@@ -150,7 +152,7 @@ onMounted(load);
   <div v-else-if="data" class="space-y-4" data-materials>
     <section class="card p-4" aria-labelledby="store-title">
       <div class="flex flex-wrap items-center gap-2">
-        <h2 id="store-title" class="m-0 flex-1 text-sm font-semibold">
+        <h2 id="store-title" class="m-0 min-w-40 flex-1 text-sm font-semibold">
           <Icon name="warehouse" :size="16" class="mr-1 inline" />
           {{ data.store ? `Kho công trường: ${data.store}` : "Dự án chưa có kho công trường" }}
         </h2>
@@ -199,7 +201,7 @@ onMounted(load);
 
     <section class="card p-4" aria-labelledby="usage-title">
       <h2 id="usage-title" class="m-0 text-sm font-semibold">Vật tư theo công tác: định mức so với thực tế</h2>
-      <p v-if="!groups.length" class="mt-2 text-sm text-ink-muted">Chưa có kế hoạch vật tư: công tác cần mã hiệu định mức có trong danh mục định mức.</p>
+      <EmptyState v-if="!groups.length" compact icon="package" title="Chưa có kế hoạch vật tư" text="Công tác cần mã hiệu định mức có trong danh mục định mức." />
       <div v-for="group in groups" :key="group.task" class="mt-3" data-work>
         <h3 class="m-0 flex flex-wrap items-center gap-2 text-sm font-medium">{{ group.label }}
           <span v-if="group.over" class="badge badge-danger">Vượt định mức</span>
@@ -235,6 +237,7 @@ onMounted(load);
       </ul>
     </section>
   </div>
+  <LoadingState v-else variant="cards" />
 
   <Drawer :open="form.open" :title="action.label" size="md" @close="form.open = false">
     <form id="stock-form" class="space-y-3" @submit.prevent="save">

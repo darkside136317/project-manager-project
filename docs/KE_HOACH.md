@@ -560,7 +560,8 @@ Làm lại giao diện theo phong cách sáng, trung tính; màu thương hiệu
 - **U3 Khung và điều hướng (D24):** breadcrumb, thanh bên thu gọn, dự án ghim, nhóm tab dự án.
 - **U4 Bảng và biểu mẫu thống nhất:** `DataTable` v2, thanh lọc chung, form và drawer.
 - **U5 Trang làm việc và "Chờ tôi duyệt" (D23):** trang chủ theo vai trò (việc quá hạn, đến hạn, chờ duyệt, cảnh báo, dự án, hoạt động gộp), hộp "Chờ tôi duyệt" gom 11 loại việc chờ quyết định của lõi và hai lớp.
-- **U6 Rà từng màn hình; U7 tiếp cận, hiệu năng, tài liệu.**
+- **U6 Rà từng màn hình:** đầu trang chung, khung xương khi tải, ô trống có hướng dẫn, một hộp hỏi lại trước khi xóa, nút ngăn kéo ở thanh đáy; S-curve, Gantt và đường xu hướng lấy màu từ token (thực tế màu thương hiệu, kế hoạch xám, đường găng đỏ).
+- **U7 tiếp cận, hiệu năng, tài liệu.**
 - Kế hoạch chi tiết: [nhật ký M13](build-log/14-m13-giao-dien.md).
 
 **Để sau** (ngoài lộ trình): cổng CĐT/TVGS, AI (Claude API), Zalo/SMS. (`pm_archive_bridge` không làm nữa: M12 thay nó.)

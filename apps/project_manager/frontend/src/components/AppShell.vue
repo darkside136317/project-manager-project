@@ -9,6 +9,7 @@ import { theme } from "../lib/prefs.js";
 import ChangePasswordDialog from "./ChangePasswordDialog.vue";
 import NotificationPrefsDialog from "./NotificationPrefsDialog.vue";
 import CommandPalette from "./CommandPalette.vue";
+import ConfirmHost from "./ConfirmHost.vue";
 import Icon from "./Icon.vue";
 import NetworkStatus from "./NetworkStatus.vue";
 import NotificationBell from "./NotificationBell.vue";
@@ -101,6 +102,7 @@ watch([title, () => brand.name], ([value, name]) => { document.title = value ? `
     <ChangePasswordDialog :open="passwordOpen" @close="passwordOpen = false" />
     <NotificationPrefsDialog :open="prefsOpen" @close="prefsOpen = false" />
     <ToastHost />
+    <ConfirmHost />
   </div>
 </template>
 

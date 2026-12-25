@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject, ref, watch } from "vue";
 import ActivityRuns from "../../components/ActivityRuns.vue";
+import EmptyState from "../../components/EmptyState.vue";
 import HealthBadge from "../../components/HealthBadge.vue";
 import Icon from "../../components/Icon.vue";
 import ProgressBar from "../../components/ProgressBar.vue";
@@ -236,7 +237,7 @@ watch(name, loadClosing, { immediate: true });
 
     <section class="card p-4" aria-labelledby="ov-delays">
       <h2 id="ov-delays" class="m-0 text-sm font-semibold">Chậm ở đâu</h2>
-      <p v-if="!data.delays.length" class="mt-3 text-sm text-ink-muted">Không có việc nào quá hạn.</p>
+      <EmptyState v-if="!data.delays.length" compact icon="circle-check" title="Không có việc nào quá hạn" />
       <table v-else class="mt-3 w-full text-sm">
         <thead><tr class="text-left text-xs text-ink-muted"><th class="pb-1">Khâu / lý do</th><th class="pb-1 text-right">Việc</th><th class="pb-1 text-right">Ngày trễ</th></tr></thead>
         <tbody>
@@ -277,7 +278,7 @@ watch(name, loadClosing, { immediate: true });
 
     <section class="card p-4 lg:col-span-3" aria-labelledby="ov-recent">
       <h2 id="ov-recent" class="m-0 text-sm font-semibold">Hoạt động gần đây</h2>
-      <p v-if="!data.recent.length" class="mt-3 text-sm text-ink-muted">Chưa có hoạt động nào.</p>
+      <EmptyState v-if="!data.recent.length" compact icon="activity" title="Chưa có hoạt động nào" />
       <ActivityRuns v-else class="mt-3" :entries="data.recent" :step="10" @task="openTask">
         <RouterLink :to="`${base}/trao-doi`" class="text-sm">Xem tất cả trong Trao đổi</RouterLink>
       </ActivityRuns>

@@ -4,6 +4,7 @@ import HealthBadge from "../components/HealthBadge.vue";
 import Icon from "../components/Icon.vue";
 import PageHeader from "../components/PageHeader.vue";
 import ProgressBar from "../components/ProgressBar.vue";
+import SCurve from "../components/SCurve.vue";
 import StatusBadge from "../components/StatusBadge.vue";
 import { density, theme, toggleDensity, toggleTheme } from "../lib/prefs.js";
 
@@ -20,6 +21,13 @@ const rows = [
   { code: "DA-003", name: "Kho vật tư Bình Dương", status: "Hoàn thành", health: "Xanh", progress: 100, planned: 100, budget: 12400000000 },
 ];
 const money = (value) => new Intl.NumberFormat("vi-VN").format(value);
+// 12 weeks of a sample project: the plan as an S, the work done a little behind and stopping at week 9
+const curve = Array.from({ length: 12 }, (_, week) => {
+  const planned = Math.round(100 / (1 + Math.exp(-(week - 5.5) / 1.6)));
+  return { snapshot_date: new Date(Date.UTC(2026, 9, 5 + week * 7)).toISOString().slice(0, 10), planned_progress: planned,
+           progress: week <= 8 ? Math.max(0, planned - Math.round(week * 1.4)) : null };
+});
+const chartSwatches = [["chart-actual", "Đã làm"], ["chart-plan", "Kế hoạch"], ["chart-critical", "Đường găng"], ["chart-forecast", "Dự báo trễ"], ["chart-today", "Hôm nay"]];
 </script>
 
 <template>
@@ -120,6 +128,16 @@ const money = (value) => new Intl.NumberFormat("vi-VN").format(value);
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section class="card card-body" aria-labelledby="sg-charts">
+      <h2 id="sg-charts" class="section-title mb-3">Biểu đồ</h2>
+      <ul class="m-0 mb-3 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-ink-muted" data-chart-swatches>
+        <li v-for="[token, label] in chartSwatches" :key="token" class="flex items-center gap-1.5">
+          <span class="inline-block h-2 w-5 rounded-sm" :style="{ background: `var(--pm-${token})` }"></span> {{ label }}
+        </li>
+      </ul>
+      <SCurve :points="curve" />
     </section>
 
     <section class="card" aria-label="Trạng thái trống">

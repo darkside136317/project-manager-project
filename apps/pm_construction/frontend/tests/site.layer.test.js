@@ -156,8 +156,16 @@ describe("machine bookings (M9)", () => {
     await flushPromises();
     const sent = call.mock.calls.find(([method]) => method.endsWith("machine_book"));
     expect(sent[1]).toMatchObject({ project: "P-1", machine: "CT-01", from_date: "2030-01-20", to_date: "2030-01-22" });
+    // cancelling asks first (no ConfirmHost here, so the browser's confirm answers): no, then yes
+    const ask = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
     await wrapper.find("[data-booking] button").trigger("click");
     await flushPromises();
+    expect(call.mock.calls.some(([method]) => method.endsWith("machine_booking_cancel"))).toBe(false);
+    await wrapper.find("[data-booking] button").trigger("click");
+    await flushPromises();
+    expect(ask).toHaveBeenCalledTimes(2);
+    expect(ask.mock.calls[0][0]).toContain("Hủy lượt đặt");
     expect(call.mock.calls.some(([method, args]) => method.endsWith("machine_booking_cancel") && args.name === 7)).toBe(true);
+    ask.mockRestore();
   });
 });

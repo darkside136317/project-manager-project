@@ -4,6 +4,7 @@ import Drawer from "../../components/Drawer.vue";
 import EmptyState from "../../components/EmptyState.vue";
 import Icon from "../../components/Icon.vue";
 import LinkSelect from "../../components/LinkSelect.vue";
+import LoadingState from "../../components/LoadingState.vue";
 import ReasonDialog from "../../components/ReasonDialog.vue";
 import { api } from "../../lib/api.js";
 import { CHANGE_REASONS, money, stateBadge } from "../../lib/control.js";
@@ -96,7 +97,7 @@ onMounted(load);
     <EmptyState v-if="!changes.length" icon="git-pull-request" title="Chưa có phát sinh" text="Thay đổi phạm vi, chi phí, thời gian được lập ở đây rồi gửi duyệt." />
     <article v-for="row in changes" :key="row.name" class="card p-4" data-change>
       <div class="flex flex-wrap items-start gap-2">
-        <div class="min-w-0 flex-1">
+        <div class="min-w-48 flex-1">
           <h3 class="m-0 text-sm font-semibold">{{ row.title }} <span class="text-xs font-normal text-ink-muted">{{ row.name }} · {{ row.reason }}</span></h3>
           <p v-if="row.description" class="m-0 mt-1 text-sm">{{ row.description }}</p>
         </div>
@@ -118,6 +119,7 @@ onMounted(load);
       </div>
     </article>
   </div>
+  <LoadingState v-else variant="cards" />
 
   <Drawer :open="form.open" :title="form.name ? `Phát sinh ${form.name}` : 'Lập phát sinh'" size="md" @close="form.open = false">
     <form id="change-form" class="space-y-3" @submit.prevent="save(false)">

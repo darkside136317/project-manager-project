@@ -4,6 +4,8 @@ import { useRoute, useRouter } from "vue-router";
 import ConfirmDialog from "../components/ConfirmDialog.vue";
 import DynamicForm from "../components/forms/DynamicForm.vue";
 import Icon from "../components/Icon.vue";
+import LoadingState from "../components/LoadingState.vue";
+import PageHeader from "../components/PageHeader.vue";
 import ReasonDialog from "../components/ReasonDialog.vue";
 import { api } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
@@ -133,19 +135,17 @@ onBeforeUnmount(() => {
 
 <template>
   <p v-if="error" class="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
-  <p v-else-if="!form" class="flex items-center gap-2 text-sm text-ink-muted"><Icon name="loader" spin /> Đang tải...</p>
+  <div v-else-if="!form" class="mx-auto max-w-3xl"><LoadingState variant="form" :rows="5" /></div>
   <article v-else class="mx-auto max-w-3xl pb-20">
-    <RouterLink :to="backLink" class="inline-flex items-center gap-1 text-xs text-ink-muted hover:underline"><Icon name="chevron-left" :size="14" /> {{ form.task_label || form.project_name }}</RouterLink>
-    <header class="mb-4 mt-1">
-      <h1 class="m-0 text-xl font-semibold tracking-tight">{{ form.title }}</h1>
-      <p class="m-0 text-sm text-ink-muted">Số {{ form.name }} · {{ form.template_code }}, phiên bản {{ form.version }} · {{ form.project_name }}</p>
-      <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
-        <span :class="formStateBadge(form.state)">{{ form.state }}</span>
-        <span v-if="form.submitted_by" class="text-ink-muted">Nộp: {{ form.submitted_by_name }}, {{ formatDateTime(form.submitted_on) }}</span>
-        <span v-if="form.reviewed_by && form.state === SUB.APPROVED" class="text-ink-muted">Duyệt: {{ form.reviewed_by_name }}, {{ formatDateTime(form.reviewed_on) }}</span>
-        <a :href="pdfUrl" class="btn btn-ghost ml-auto !min-h-0 !py-1" target="_blank" rel="noopener"><Icon name="printer" :size="16" /> {{ form.state === SUB.APPROVED ? "Tải PDF" : "Xem bản in" }}</a>
-      </div>
-    </header>
+    <PageHeader :title="form.title" :back="backLink" :back-label="form.task_label || form.project_name" class="!mb-3">
+      <template #meta><span :class="formStateBadge(form.state)">{{ form.state }}</span></template>
+      <template #subtitle>Số {{ form.name }} · {{ form.template_code }}, phiên bản {{ form.version }} · {{ form.project_name }}</template>
+      <a :href="pdfUrl" class="btn btn-ghost" target="_blank" rel="noopener"><Icon name="printer" :size="16" /> {{ form.state === SUB.APPROVED ? "Tải PDF" : "Xem bản in" }}</a>
+    </PageHeader>
+    <p v-if="form.submitted_by" class="mb-4 mt-0 flex flex-wrap gap-x-3 text-sm text-ink-muted">
+      <span>Nộp: {{ form.submitted_by_name }}, {{ formatDateTime(form.submitted_on) }}</span>
+      <span v-if="form.reviewed_by && form.state === SUB.APPROVED">Duyệt: {{ form.reviewed_by_name }}, {{ formatDateTime(form.reviewed_on) }}</span>
+    </p>
 
     <p v-if="form.state === SUB.RETURNED" class="mb-4 rounded-lg border border-danger bg-danger-soft px-3 py-2 text-sm"><strong>Bị trả lại</strong> bởi {{ form.reviewed_by_name }}: {{ form.review_note }}</p>
     <p v-if="form.state === SUB.APPROVED && form.review_note" class="mb-4 rounded-lg bg-surface-muted px-3 py-2 text-sm">Ghi chú khi duyệt: {{ form.review_note }}</p>
