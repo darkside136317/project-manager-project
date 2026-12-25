@@ -48,8 +48,9 @@ def _may_write(project: str) -> bool:
     return has_project_capability(project, *WRITE_CAPABILITIES)
 
 
-def _may_confirm(project: str) -> bool:
-    return has_project_capability(project, "task.approve")
+def may_confirm(project: str, user: str | None = None) -> bool:
+    """Who confirms or sends back a submitted diary (also what "Chờ tôi duyệt" lists)."""
+    return has_project_capability(project, "task.approve", user=user)
 
 
 def _lock(name: str):
@@ -170,7 +171,7 @@ def record(project: str, day, values=None, rows=None, client_uuid: str | None = 
 
 def confirm(name: str, note: str = "") -> dict:
     doc = _lock(name)
-    if not _may_confirm(doc.project):
+    if not may_confirm(doc.project):
         raise frappe.PermissionError(_("Chỉ người có quyền duyệt trong dự án mới xác nhận nhật ký"))
     if doc.status != K.DIARY_SUBMITTED:
         frappe.throw(_("Chỉ xác nhận được nhật ký đã nộp"))
@@ -185,7 +186,7 @@ def confirm(name: str, note: str = "") -> dict:
 
 def send_back(name: str, note: str) -> dict:
     doc = _lock(name)
-    if not _may_confirm(doc.project):
+    if not may_confirm(doc.project):
         raise frappe.PermissionError(_("Chỉ người có quyền duyệt trong dự án mới trả lại nhật ký"))
     if doc.status != K.DIARY_SUBMITTED:
         frappe.throw(_("Chỉ trả lại được nhật ký đã nộp, chưa xác nhận"))
@@ -226,7 +227,7 @@ def listing(project: str, start=0, limit=31) -> dict:
         row["photos"] = cint(photos.get(row.name))
         row["author_name"] = authors.get(row.author) or row.author
     return {"diaries": rows, "more": more, "today": name_of(project, nowdate()),
-            "can": {"write": _may_write(project), "confirm": _may_confirm(project)}, "weather": list(K.WEATHER)}
+            "can": {"write": _may_write(project), "confirm": may_confirm(project)}, "weather": list(K.WEATHER)}
 
 
 def _names(users) -> dict:
@@ -275,7 +276,7 @@ def detail(name: str) -> dict:
         "PM Media", filters={"reference_doctype": "PMC Site Diary", "reference_name": name, "is_deleted": 0},
         fields=["name", "width", "height", "thumb_key", "taken_at", "lat", "lng"], order_by="name asc")]
     doc["can"] = {"edit": doc.status == K.DIARY_DRAFT and _may_write(doc.project),
-                  "confirm": doc.status == K.DIARY_SUBMITTED and _may_confirm(doc.project)}
+                  "confirm": doc.status == K.DIARY_SUBMITTED and may_confirm(doc.project)}
     return doc
 
 

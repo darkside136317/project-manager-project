@@ -112,12 +112,18 @@ def _status_for(doc, progress: float) -> str:
     return C.WORKING if progress > 0 else C.OPEN
 
 
+def may_review(doc, user: str | None = None) -> bool:
+    """The task's reviewer, or whoever may approve in its project (also what "Chờ tôi duyệt" lists)."""
+    user = user or frappe.session.user
+    return doc.pm_reviewer == user or has_project_capability(doc.project, "task.approve", user=user)
+
+
 def review(task: str, approve: bool, note: str = "") -> dict:
     """The reviewer (or whoever may approve in the project) accepts finished work, or sends it back with a note."""
     doc = frappe.get_doc("Task", task)
     if doc.status != C.REVIEW:
         frappe.throw(_("Công việc không ở trạng thái chờ duyệt"))
-    if doc.pm_reviewer != frappe.session.user and not has_project_capability(doc.project, "task.approve"):
+    if not may_review(doc):
         frappe.throw(_("Bạn không phải người duyệt công việc này"), frappe.PermissionError)
     if not approve and not (note or "").strip():
         frappe.throw(_("Hãy ghi lý do trả lại"))

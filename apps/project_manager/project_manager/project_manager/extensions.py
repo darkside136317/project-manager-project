@@ -43,6 +43,10 @@ Hooks a layer may declare (pm_construction's hooks.py is the example):
   holding their keys (services/object_storage: allowed collections, and the nightly sweep keeps those keys).
 * `pm_nav_items = ["dotted.path"]` — functions (user) returning sidebar entries [{"group", "label", "route", "icon"}]
   for that user (api/boot.py); "group" names an existing sidebar group or a new one.
+* `pm_approvals = ["dotted.path"]` — functions (user) returning what waits for that user's decision, made with
+  services.approvals.group (or a list of groups, or None): {"type", "label", "icon", "count", "items": [{"title",
+  "project", "project_title", "since", "route", "note"}]}, the newest 20 (M13, the "Chờ tôi duyệt" box). The function
+  decides who may act with the same check as the action's endpoint, so every entry is one the user can decide on.
 """
 
 import frappe
@@ -163,3 +167,8 @@ def nav_items(user: str) -> list[dict]:
     for path in frappe.get_hooks("pm_nav_items") or []:
         out.extend(item for item in (frappe.get_attr(path)(user) or []) if isinstance(item, dict) and item.get("route"))
     return out
+
+
+def approval_providers() -> list[str]:
+    """The layers' providers of waiting decisions (services/approvals.py runs the core's first)."""
+    return list(frappe.get_hooks("pm_approvals") or [])

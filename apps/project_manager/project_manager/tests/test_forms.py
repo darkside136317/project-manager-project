@@ -21,6 +21,7 @@ from project_manager.tests.helpers import (
     TAG,
     PMTestCase,
     add_member,
+    check_listing,
     drop_project,
     drop_user,
     make_project,
@@ -404,6 +405,16 @@ class TestWorkflow(FormsBase):
         assignments.assign(self.task, C.REVIEWER, user=LEAD)
         reviewed = {r.name for r in as_user(LEAD, forms.waiting_for_me)["rows"]}
         self.assertEqual(reviewed, {name})  # the reviewer of one task sees that task's form only
+
+    def test_the_approvals_box_lists_who_may_approve(self):
+        from project_manager.project_manager.services import approvals
+
+        name = self.submitted()
+        approve = lambda: forms.approve(name, "Đạt")  # noqa: E731
+        seen = check_listing(self, approvals.forms_to_approve, name, approve, USERS)
+        self.assertEqual({user for user, listed in seen.items() if listed}, {ADMIN, MANAGER, COMMANDER})
+        assignments.assign(self.task, C.REVIEWER, user=LEAD)
+        self.assertTrue(check_listing(self, approvals.forms_to_approve, name, approve, (LEAD,))[LEAD])
 
     def test_the_task_timeline_shows_the_form(self):
         self.submitted()

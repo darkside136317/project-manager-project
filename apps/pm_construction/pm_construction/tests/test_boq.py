@@ -109,6 +109,16 @@ class TestVersions(ConstructionBase):
         with self.assertRaises(frappe.ValidationError):
             as_user(MANAGER, boq.approve, version.name)  # approved once
 
+    def test_a_draft_waits_in_the_approvals_box(self):
+        from project_manager.tests.helpers import check_listing
+
+        from pm_construction.pm_construction.services import approvals
+        from pm_construction.tests.construction_helpers import COMMANDER, USERS
+
+        version = as_user(MANAGER, boq.import_version, self.project, boq_import.template_file(), "mau.xlsx")
+        seen = check_listing(self, approvals.boqs_to_approve, version.name, lambda: boq.approve(version.name), USERS)
+        self.assertEqual({user for user, listed in seen.items() if listed}, {MANAGER, COMMANDER})  # plan.edit
+
     def test_who_may_import_and_read(self):
         with self.assertRaises(frappe.PermissionError):
             as_user(ENGINEER, boq.import_version, self.project, boq_import.template_file())

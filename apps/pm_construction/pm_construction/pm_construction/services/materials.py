@@ -37,13 +37,26 @@ MAX_ROWS = 100
 
 # --- who, where -------------------------------------------------------------------------------------------------------------
 
+def readable(project: str, user: str | None = None) -> bool:
+    return bool(project) and project_in(get_access(user).read, project)
+
+
+def may(project: str, *codes, user: str | None = None) -> bool:
+    return has_project_capability(project, *codes, user=user)
+
+
+def may_issue(project: str, user: str | None = None) -> bool:
+    """Who hands materials out, so who answers a request (issue, stop_request); also what "Chờ tôi duyệt" lists."""
+    return readable(project, user) and may(project, "stock.manage", user=user)
+
+
 def _readable(project: str) -> None:
-    if not project or not project_in(get_access().read, project):
+    if not readable(project):
         frappe.throw(_("Bạn không xem được dự án này"), frappe.PermissionError)
 
 
 def _may(project: str, *codes) -> None:
-    if not has_project_capability(project, *codes):
+    if not may(project, *codes):
         frappe.throw(_("Vai trò của bạn trong dự án không làm được việc này"), frappe.PermissionError)
 
 

@@ -294,12 +294,20 @@ def submit_change(name) -> dict:
     return {"name": doc.name, "status": WAITING}
 
 
+def may_decide(doc, user: str | None = None) -> bool:
+    """Reads the project, may approve changes there, and did not ask for this one (an administrator may)."""
+    user = user or frappe.session.user
+    return (project_in(get_access(user).read_tasks, doc.project)  # _assert_read
+            and has_project_capability(doc.project, "change.approve", user=user)
+            and (doc.requested_by != user or is_admin(user)))
+
+
 def decide(name, approve: bool, note: str = "") -> dict:
     doc = frappe.get_doc("PM Change Request", name)
     _assert(doc.project, "change.approve", _("Vai trò của bạn trong dự án không duyệt được phát sinh"))
     if doc.status != WAITING:
         frappe.throw(_("Phát sinh này không chờ duyệt"))
-    if doc.requested_by == frappe.session.user and not is_admin():
+    if not may_decide(doc):  # the project and the role passed above: what is left is deciding on one's own request
         frappe.throw(_("Người lập không tự duyệt phát sinh của mình"), frappe.PermissionError)
     note = (note or "").strip()
     if not approve and not note:

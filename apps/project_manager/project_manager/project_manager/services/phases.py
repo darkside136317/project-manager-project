@@ -79,8 +79,8 @@ def state(project: str) -> dict | None:
     }
 
 
-def may_pass(project: str) -> bool:
-    return has_project_capability(project, "plan.edit", "project.edit")
+def may_pass(project: str, user: str | None = None) -> bool:
+    return has_project_capability(project, "plan.edit", "project.edit", user=user)
 
 
 def check(project: str) -> dict | None:

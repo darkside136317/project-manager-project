@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { boot } from "./lib/boot.js";
 import { pageCrumbs, pageTitle } from "./lib/page.js";
 import AlertsPage from "./pages/AlertsPage.vue";
+import ApprovalsPage from "./pages/ApprovalsPage.vue";
 import DashboardHome from "./pages/DashboardHome.vue";
 import ForbiddenPage from "./pages/ForbiddenPage.vue";
 import FormSubmissionPage from "./pages/FormSubmissionPage.vue";
@@ -30,6 +31,7 @@ export const routes = [
   { path: "/", name: "home", component: DashboardHome, meta: { title: "Tổng quan" } },
   { path: "/viec-cua-toi", name: "my-tasks", component: MyTasksPage, meta: { title: "Việc của tôi" } },
   { path: "/canh-bao", name: "alerts", component: AlertsPage, meta: { title: "Cảnh báo" } },
+  { path: "/cho-duyet", name: "approvals", component: ApprovalsPage, meta: { title: "Chờ tôi duyệt" } },
   { path: "/danh-muc-du-an", name: "portfolio", component: PortfolioPage, meta: { title: "Danh mục dự án" } },
   { path: "/khoi-luong-cong-viec", name: "workload", component: WorkloadPage, meta: { title: "Khối lượng công việc" } },
   { path: "/hieu-suat", name: "performance", component: PerformancePage, meta: { title: "Hiệu suất" } },

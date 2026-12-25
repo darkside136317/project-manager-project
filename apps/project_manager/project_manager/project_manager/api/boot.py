@@ -9,7 +9,7 @@ from project_manager import __version__
 from project_manager.project_manager import extensions
 from project_manager.project_manager.constants import ADMIN_SCREENS, SPA_HOME
 from project_manager.project_manager.policy import capabilities_of, get_access, has_capability, is_admin, is_staff
-from project_manager.project_manager.services import branding, projects
+from project_manager.project_manager.services import alerts, approvals, branding, projects
 
 GROUP_OVERVIEW = "Tổng quan"
 GROUP_WORK = "Công việc"
@@ -49,7 +49,7 @@ def _admin_nav() -> list:
 def _open_alerts(user) -> int:
     """Open alerts the user was told of (the sidebar's badge)."""
     try:
-        return frappe.db.count("PM Alert", {"state": "Đang mở", "recipients": ["like", f'%"{user}"%']})
+        return alerts.open_count(user)
     except Exception:  # before the first migrate of M7
         return 0
 
@@ -63,6 +63,8 @@ def build_boot() -> dict:
                {"label": "Báo cáo", "route": f"{SPA_HOME}/bao-cao", "icon": "file-chart-column"}]},
            {"group": GROUP_WORK, "items": [
                {"label": "Việc của tôi", "route": f"{SPA_HOME}/viec-cua-toi", "icon": "clipboard-check"},
+               {"label": "Chờ tôi duyệt", "route": f"{SPA_HOME}/cho-duyet", "icon": "inbox",
+                "badge": approvals.count(user)},
                {"label": "Cảnh báo", "route": f"{SPA_HOME}/canh-bao", "icon": "bell", "badge": _open_alerts(user)},
                {"label": "Khối lượng công việc", "route": f"{SPA_HOME}/khoi-luong-cong-viec", "icon": "calendar-clock"},
                {"label": "Hiệu suất", "route": f"{SPA_HOME}/hieu-suat", "icon": "trending-up"},

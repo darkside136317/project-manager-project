@@ -93,6 +93,24 @@ class TestClosing(ArchiveBase):
             self.assertIn(item.object_key[len(object_storage.PREFIX):], self.store.objects)
 
 
+    def test_waiting_files_are_in_the_archivists_box(self):
+        from project_manager.tests.helpers import check_listing
+
+        from pm_archive.pm_archive.api import archive as archive_api
+        from pm_archive.pm_archive.services import approvals
+        from pm_archive.tests.archive_helpers import USERS
+
+        closing.close(self.project, "Bàn giao xong")
+        file = self.file_of("02.03")  # the project's data: never empty
+        self.assertTrue(frappe.db.get_value("PM Archive File", file, "item_count"))
+        seen = check_listing(self, approvals.files_to_file, file, lambda: archive_api.file_records([file]), USERS)
+        listed = {user for user, yes in seen.items() if yes}
+        self.assertIn(ARCHIVIST, listed)
+        self.assertNotIn(MANAGER, listed)
+        item = as_user(ARCHIVIST, approvals.files_to_file, ARCHIVIST)["items"]
+        self.assertIn(f"/pm/luu-tru/{file}", [i["route"] for i in item])
+
+
 class TestFiling(ArchiveBase):
     def filed(self):
         self.document("Hợp đồng chính", "Hợp đồng")

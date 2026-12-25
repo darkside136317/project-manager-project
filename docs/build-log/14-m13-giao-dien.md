@@ -30,8 +30,8 @@ Các giai đoạn:
 | U1 | Hệ thống thiết kế v2: token, mật độ, font, thành phần, trang mẫu | ✅ Xong |
 | U2 | Thương hiệu theo công ty, manifest, trang đăng nhập, đầu trang in (D22) | ✅ Xong (cùng U1 trong f64842d) |
 | U3 | Khung và điều hướng: breadcrumb, thanh bên thu gọn, dự án ghim, nhóm tab (D24) | ✅ Xong (d64126e) |
-| U4 | `DataTable` v2, thanh lọc chung, form và drawer | ✅ Xong, chờ duyệt |
-| U5 | Trang làm việc theo vai trò, hộp "Chờ tôi duyệt" (D23) | ⏳ |
+| U4 | `DataTable` v2, thanh lọc chung, form và drawer | ✅ Xong (5156cc3) |
+| U5 | Trang làm việc theo vai trò, hộp "Chờ tôi duyệt" (D23) | ✅ Xong, chờ duyệt |
 | U6 | Rà từng màn hình, màu biểu đồ | ⏳ |
 | U7 | Tiếp cận (axe), tải lười, tài liệu | ⏳ |
 
@@ -441,3 +441,124 @@ BOQ và Khối lượng công việc là lưới riêng nên giữ nguyên; ki�
   - Không build lại image, vì U4 không đổi Dockerfile, `package.json` hay thư viện Python.
   - Bốn file mới (`ListToolbar.vue`, `lib/table.js`, `lib/storage.js`, `tests/table.test.js`) đều được git theo dõi, không bị `.gitignore` bỏ qua.
 
+
+## 11. U5 — Trang làm việc và hộp "Chờ tôi duyệt" (D23)
+
+### Hook `pm_approvals` (`services/approvals.py`, mới)
+
+- Một provider nhận `user` và trả một nhóm: `{type, label, icon, count, items}`. Mỗi mục có `title`, `project`, `project_title`, `since`, `route`, có thể thêm `note` (người gửi, số công…). Một provider cũng có thể trả nhiều nhóm, hoặc `None` khi không có gì.
+- `group()` dựng nhóm: giữ 20 mục mới nhất, `count` vẫn là tổng số, tên dự án được điền sẵn. Nhóm rỗng thì bỏ.
+- `waiting(user)` gọi provider của lõi trước (`CORE`, cùng cách lõi giữ sẵn các loại cảnh báo của mình), rồi tới các lớp (hook trong `hooks.py` của lớp, ghi trong `extensions.py`). Một provider lỗi chỉ bị ghi log và bỏ qua, trang vẫn mở.
+- **Quy tắc:** provider quyết định ai thấy mục bằng đúng hàm mà endpoint thao tác gọi. Các kiểm tra trước đây viết thẳng trong endpoint nay tách thành hàm có tham số `user`, cả endpoint và provider cùng dùng:
+
+  | Loại | Provider | Hàm kiểm quyền dùng chung | Endpoint |
+  |---|---|---|---|
+  | Công việc chờ duyệt | `tasks_to_review` | `progress.may_review` (mới) | `progress.review` |
+  | Việc giao chờ nhận | `assignments_to_answer` | `assignments.is_own` (trước là `_own`) | `assignments.respond` |
+  | Biểu mẫu chờ duyệt | `forms_to_approve` | `forms.waiting_for(user)`, `forms.may_approve` | `forms.approve` |
+  | Phát sinh chờ quyết định | `changes_to_decide` | `control.may_decide` (mới) | `control.decide` |
+  | Tài liệu chờ duyệt | `documents_to_approve` | `documents.may_approve(project, user)` | `documents.approve` |
+  | Giai đoạn chờ chuyển | `phases_to_pass` | `phases.may_pass(project, user)` | `phases.pass_phase` |
+  | BOQ chờ duyệt | `boqs_to_approve` | `boq.may_approve` (mới) | `boq.approve` |
+  | Nhật ký chờ xác nhận | `diaries_to_confirm` | `diary.may_confirm` (trước là `_may_confirm`) | `diary.confirm` |
+  | Chấm công chờ xác nhận | `sheets_to_confirm` | `labour.may_confirm` (mới, cả `send_back` dùng) | `labour.confirm` |
+  | Đề xuất vật tư chờ cấp | `requests_to_issue` | `materials.may_issue` (`readable` + `may`) | `materials.issue`, `stop_request` |
+  | Hồ sơ chờ nộp lưu | `files_to_file` (`pm_archive`) | `permissions.manages_everything` | `api.archive.file_records` |
+
+- Danh sách đọc bằng `frappe.get_list(..., user=user)`, tức luật đọc của DocType cho đúng người đó, rồi mới qua hàm kiểm quyền. Mục nào cũng là mục người đó mở được và quyết được.
+
+### API và điều hướng
+
+- `api/home.py`: `home()` và `approvals()`. Logic ở `services/home.py`, dùng lại service của các màn hình khác:
+  - mục chờ duyệt (`approvals.waiting`);
+  - việc của tôi (`work.my_tasks`, mỗi việc một dòng): quá hạn, hôm nay, 7 ngày tới; bỏ việc đã xong, đã hủy;
+  - số cảnh báo đang mở (`alerts.open_count`, mới, thanh bên và trang Cảnh báo cũng dùng);
+  - dự án của tôi: `portfolio.summary()` (mới, gọn hơn danh mục dự án: không tính xu hướng, tỉ lệ đúng hạn, cột của lớp). Đếm theo sức khỏe, lấy 5 dự án xấu nhất theo đúng thứ tự của danh mục (`_worst_first`, `_late_and_alerts` dùng chung với `portfolio()`);
+  - 40 hoạt động mới nhất qua luật đọc của PM Activity (`timeline.decorate`);
+  - nút tạo nhanh theo quyền: Tạo dự án (`project.create`, mở `/pm/du-an?tao=1`), Việc của tôi, Danh mục dự án, Báo cáo, Mẫu biểu mẫu.
+- `boot.py`: mục "Chờ tôi duyệt" (`/pm/cho-duyet`, biểu tượng hộp thư) trong nhóm Công việc, badge là tổng số.
+- `lib/nav.js` thêm kho `badges` / `setBadge` / `badgeOf`. Trang chủ và trang Chờ tôi duyệt ghi số mới vào đây khi tải, nên thanh bên giảm ngay sau khi duyệt mà không phải tải lại trang.
+
+### Giao diện
+
+- **`pages/ApprovalsPage.vue` (mới, `/cho-duyet`):**
+  - tab "Tất cả" và một tab cho mỗi loại, có số đếm; tab đang chọn nằm trên địa chỉ (`?loai=change`);
+  - bảng `DataTable`: nội dung kèm ghi chú, loại, dự án, từ lúc; nút "Mở" tới màn hình đang có nút Duyệt; dưới 640 px thành thẻ;
+  - không lặp nút duyệt (D23), để quyền chỉ nằm ở một nơi;
+  - loại nào nhiều hơn 20 mục thì báo còn bao nhiêu mục cũ hơn.
+- **`pages/DashboardHome.vue` (viết lại), giữ tiêu đề "Tổng quan":**
+  - lời chào và thứ, ngày; các nút tạo nhanh ở đầu trang;
+  - 4 thẻ có liên kết: Việc quá hạn, Đến hạn tuần này, Chờ tôi duyệt, Cảnh báo;
+  - khối "Chờ tôi duyệt": 5 mục, lấy lần lượt mục mới nhất của mỗi loại. Nhờ vậy 13 hồ sơ chờ nộp lưu không che mất phát sinh;
+  - khối "Việc của tôi 7 ngày tới" (nhãn Trễ N ngày / Hôm nay / ngày hạn), "Dự án của tôi" (sức khỏe, thanh tiến độ so kế hoạch, việc trễ, cảnh báo), "Hoạt động gần đây";
+  - người xem mọi dự án thấy tổng Đỏ/Vàng/Xanh; người lưu trữ thấy "Hàng chờ lưu trữ";
+  - điện thoại: một cột, thẻ 2×2. Lưới lối tắt cũ đã bỏ.
+- **Gộp hoạt động** (`lib/activity.js` `groupRuns`, `components/ActivityRuns.vue`, đều mới):
+  - các mục liên tiếp cùng người, cùng loại (trên trang chủ: cùng cả dự án) thành một dòng, ví dụ "Võ Tổ Trưởng · Nộp chấm công Tổ sắt ngày 19/12: 3.0 công … và 12 mục cùng loại". Bấm vào để mở từng mục;
+  - bình luận không gộp, vì mỗi bình luận có nội dung riêng;
+  - tab Tổng quan dự án hiện 10 dòng, có nút "Xem thêm" và liên kết "Xem tất cả trong Trao đổi". Server trả 60 mục (trước là 20) để có đủ mục mà gộp.
+
+### Lệch so với kế hoạch
+
+- **Thêm loại "Giai đoạn chờ chuyển"** (kế hoạch không nêu), vì đó cũng là một nút duyệt của quản lý dự án.
+- **Lưu trữ chỉ có "Chờ nộp lưu"**, vì không có trạng thái "chờ tiếp nhận". Hồ sơ chưa có tài liệu nào thì không liệt kê, vì `locking.request` cũng bỏ qua hồ sơ đó.
+- **`forms.waiting_for_me` đổi một chút:** quản trị viên nay thấy cả biểu mẫu chính mình nộp, khớp với `approve()` (quản trị viên được tự duyệt).
+- **E2E là kịch bản mới `home_flow.mjs`**, không gộp với thương hiệu như dự định `brand_home.mjs`. Thương hiệu đã có `brand_flow` từ U2, nhóm tab đã có `shell_flow` từ U3. `ui_tour` chụp thêm màn hình Chờ tôi duyệt.
+
+## 12. Kiểm tra U5
+
+- **Python** (site dev):
+  - lõi 360 + 21: 9 test mới ở `test_approvals.py`, thêm 1 ở `test_forms.py` (biểu mẫu) và 1 ở `test_alerts.py` (giai đoạn);
+  - `pm_construction` 62: 4 test mới (BOQ, nhật ký, chấm công, đề xuất vật tư);
+  - `pm_archive` 22: 1 test mới (hồ sơ chờ nộp lưu).
+- **Cách test kiểm quy tắc D23:** mỗi loại có một test dùng `helpers.check_listing`. Test dùng 5–7 người với vai trò khác nhau: quản trị viên, quản lý, chỉ huy trưởng, kỹ sư, tổ trưởng, người ngoài dự án, thủ kho hoặc lưu trữ viên. Với từng người, test:
+  - hỏi provider xem mục đó có được liệt kê không;
+  - chạy thật thao tác Duyệt, Xác nhận, Nộp lưu… với tư cách người đó trong một savepoint, rồi hoàn lại;
+  - yêu cầu hai kết quả trùng nhau: liệt kê ⇔ thao tác không bị từ chối.
+
+  `PermissionError`, hoặc `DoesNotExistError` khi endpoint giấu thứ người đó không được đọc, tính là bị từ chối. Ngoài ra còn kiểm:
+  - người gửi phát sinh không thấy phát sinh của mình;
+  - tài liệu đã duyệt và đề xuất đã dừng biến khỏi hộp;
+  - một provider lỗi không làm hỏng hộp;
+  - badge của thanh bên bằng tổng số;
+  - các mốc quá hạn, hôm nay, 7 ngày tới của trang chủ;
+  - người ngoài dự án không thấy hoạt động của dự án.
+- **vitest:** 24 file, 350 test. 11 test mới ở `tests/home.test.js`:
+  - `groupRuns`;
+  - `ActivityRuns`: mở dòng gộp, "Xem thêm";
+  - `badgeOf` / `setBadge`;
+  - `ApprovalsPage`: tab và số đếm, thứ tự mới nhất trước, "Mở", tab trên địa chỉ, trống;
+  - `DashboardHome`: lời chào và thứ, 4 thẻ và liên kết, các khối, phần riêng của lãnh đạo và lưu trữ viên, lỗi và thử lại.
+
+  Test cũ của tab Tổng quan dự án vẫn đạt.
+- **E2E:** dựng lại ba demo rồi chạy lần lượt 13 kịch bản, tất cả đạt.
+
+  | Kịch bản | Kết quả |
+  |---|---|
+  | `ui_tour` | 87/87 (thêm màn hình Chờ tôi duyệt, sáng/tối, máy tính/điện thoại) |
+  | `shell_flow` | 30/30 |
+  | `brand_flow` | 21/21 |
+  | `forms_flow` | 19/19 |
+  | `schedule_flow` | 28/28 |
+  | `discussion_flow` | 27/27 |
+  | `people_flow` | 40/40 |
+  | `construction_flow` | 20/20 |
+  | `site_flow` | 33/33 |
+  | `control_flow` | 37/37 |
+  | `pilot_flow` | 23/23 |
+  | `archive_flow` | 31/31 |
+  | `home_flow` (mới) | 36/36 |
+
+  `home_flow` chạy hết các bước sau:
+  1. Kỹ sư gửi một phát sinh.
+  2. Quản lý thấy phát sinh đó trên trang chủ và trong Chờ tôi duyệt. Số trên thẻ, trên thanh bên và tổng của trang bằng nhau.
+  3. Quản lý bấm "Mở", tới tab Phát sinh và duyệt ở đó. Số giảm một ở cả ba nơi.
+  4. Trên điện thoại, kỹ sư thấy 4 thẻ xếp 2×2, việc trễ của mình, hộp Chờ tôi duyệt trống, không cuộn ngang.
+  5. Quản trị viên thấy tổng Đỏ/Vàng/Xanh và hàng chờ lưu trữ. Nút "Tạo dự án" mở thẳng form tạo.
+  6. Tab Tổng quan của nhà xưởng hiện tối đa 10 dòng, có dòng gộp và mở ra được.
+- **Thời gian tính hộp** (site dev, khi đã chạy ấm): cả 11 provider mất 65 ms với quản trị viên, 95 ms với quản lý, nên badge của thanh bên tính ngay trong `get_boot`. Lần gọi đầu của mỗi worker chậm hơn (khoảng 0,6 s) vì phải nạp meta của Task.
+- **Ảnh:** chụp trang chủ của quản lý, quản trị viên và kỹ sư; Chờ tôi duyệt ở 1366 px và 390 px, sáng và tối; tab Tổng quan dự án có dòng gộp. Không cuộn ngang, không lỗi console.
+- **Kiểm repo:** `check_repo.py` 0 lỗi; ruff (bộ luật của CI) sạch; SPA build không lỗi.
+  - Không đổi Dockerfile, `package.json` hay thư viện Python.
+  - 11 file mới đều được git theo dõi.
+- **Có từ trước, không sửa:** `forms_flow` xóa cả thư mục `out/` lúc bắt đầu, nên khi chạy cả loạt, ảnh của `ui_tour`, `shell_flow`, `brand_flow` bị mất. Muốn xem ảnh của ba kịch bản đó thì chạy riêng.

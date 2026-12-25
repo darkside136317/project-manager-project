@@ -120,7 +120,7 @@ def detail(name: str) -> dict:
         item["progress"] = flt(task.progress) if task else 0
         item["wbs_code"] = task.pm_wbs_code if task else None
     doc["items"] = items
-    doc["can"] = {"approve": doc.status == K.BOQ_DRAFT and has_project_capability(doc.project, "plan.edit")}
+    doc["can"] = {"approve": doc.status == K.BOQ_DRAFT and may_approve(doc.project)}
     return doc
 
 
@@ -137,9 +137,16 @@ def _keys(items) -> dict:
     return keys
 
 
+def may_approve(project: str, user: str | None = None) -> bool:
+    """Who approves a draft BOQ: whoever plans the project (also what "Chờ tôi duyệt" lists)."""
+    return has_project_capability(project, "plan.edit", user=user)
+
+
 def approve(name: str) -> dict:
     doc = frappe.get_doc("PMC BOQ", name)
-    assert_project_capability(doc.project, "plan.edit")
+    if not may_approve(doc.project):
+        frappe.throw(_("Bạn không có quyền thực hiện thao tác này trong dự án {0}").format(doc.project or ""),
+                     frappe.PermissionError)
     if doc.status != K.BOQ_DRAFT:
         frappe.throw(_("Chỉ duyệt được BOQ đang ở trạng thái nháp"))
     frappe.db.sql("select name from `tabProject` where name = %s for update", doc.project)

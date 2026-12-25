@@ -52,6 +52,7 @@ async function projectIds(page) {
 const screens = (ids) => [
   ["mau-giao-dien", "/pm/_mau-giao-dien", "Mẫu giao diện"],
   ["tong-quan", "/pm", "Tổng quan"],
+  ["cho-duyet", "/pm/cho-duyet", "Chờ tôi duyệt"],
   ["danh-muc-du-an", "/pm/danh-muc-du-an", "Danh mục dự án"],
   ["du-an", "/pm/du-an", "Dự án"],
   ["du-an-tong-quan", `/pm/du-an/${encodeURIComponent(ids.factory)}/tong-quan`, FACTORY],

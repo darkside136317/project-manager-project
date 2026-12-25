@@ -2,7 +2,7 @@
 import { computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import { boot } from "../lib/boot.js";
-import { navEntry, openGroups, pinned, projectPath, recentProjects, setGroupOpen, toPath } from "../lib/nav.js";
+import { badgeOf, navEntry, openGroups, pinned, projectPath, recentProjects, setGroupOpen, toPath } from "../lib/nav.js";
 import Icon from "./Icon.vue";
 
 // The sidebar: the person's pinned and recent projects, then the server's groups (boot.nav). Groups stay open until
@@ -11,7 +11,7 @@ defineProps({ folded: { type: Boolean, default: false } });
 defineEmits(["navigate"]);
 const route = useRoute();
 
-const groupBadge = (group) => group.items.reduce((count, item) => count + Number(item.badge || 0), 0);
+const groupBadge = (group) => group.items.reduce((count, item) => count + badgeOf(item), 0);
 const isOpen = (group) => openGroups.value.includes(group.group);
 const projectActive = (name) => route.path === projectPath(name) || route.path.startsWith(`${projectPath(name)}/`);
 const healthDot = { "Đỏ": "bg-danger", "Vàng": "bg-warning", "Xanh": "bg-success" };
@@ -66,15 +66,15 @@ watch(() => route.path, (path) => {
           class="nav-item"
           :class="{ 'is-active': toPath(item.route) === '/' ? isExactActive : isActive, 'lg:justify-center lg:px-0': folded }"
           :title="folded ? item.label : undefined"
-          :aria-label="folded && item.badge ? `${item.label}, ${item.badge} cần xử lý` : undefined"
+          :aria-label="folded && badgeOf(item) ? `${item.label}, ${badgeOf(item)} cần xử lý` : undefined"
           @click="(event) => { navigate(event); $emit('navigate'); }"
         >
           <span class="relative shrink-0">
             <Icon :name="item.icon" :size="18" />
-            <span v-if="folded && item.badge" class="nav-dot hidden lg:block" aria-hidden="true"></span>
+            <span v-if="folded && badgeOf(item)" class="nav-dot hidden lg:block" aria-hidden="true"></span>
           </span>
           <span class="truncate" :class="folded ? 'lg:sr-only' : ''">{{ item.label }}</span>
-          <span v-if="item.badge" class="ml-auto rounded-full bg-primary px-2 text-xs font-semibold text-on-primary" :class="folded ? 'lg:hidden' : ''" :aria-label="`${item.badge} cần xử lý`">{{ item.badge }}</span>
+          <span v-if="badgeOf(item)" class="ml-auto rounded-full bg-primary px-2 text-xs font-semibold text-on-primary" :class="folded ? 'lg:hidden' : ''" :aria-label="`${badgeOf(item)} cần xử lý`">{{ badgeOf(item) }}</span>
         </a>
       </RouterLink>
       </div>

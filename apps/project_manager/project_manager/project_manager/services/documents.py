@@ -133,8 +133,8 @@ def _lock(name: str):
     return frappe._dict(frappe.db.get_value("PM Document", name, LIST_FIELDS, as_dict=True))
 
 
-def may_approve(project: str) -> bool:
-    return has_project_capability(project, "task.approve")
+def may_approve(project: str, user: str | None = None) -> bool:
+    return has_project_capability(project, "task.approve", user=user)
 
 
 def approve(name: str, version_no) -> dict:

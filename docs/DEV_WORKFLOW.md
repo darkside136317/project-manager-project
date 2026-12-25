@@ -129,6 +129,7 @@ Kịch bản giao diện M13 (chạy từ gốc repo; mỗi kịch bản trả l
 cd scripts/e2e/ui && node ui_tour.mjs      # mọi màn hình chính: sáng/tối, máy tính/điện thoại, không cuộn ngang
 cd scripts/e2e/ui && node brand_flow.mjs   # U2: thương hiệu công ty, manifest, trang đăng nhập, đầu trang in
 cd scripts/e2e/ui && node shell_flow.mjs   # U3: breadcrumb, nhóm tab, dự án ghim, gần đây, Ctrl K, thanh bên thu gọn
+cd scripts/e2e/ui && node home_flow.mjs    # U5: trang chủ, Chờ tôi duyệt (để lại một phát sinh đã duyệt ở nhà phố mẫu)
 ```
 
 Đo báo cáo, EVM, MS Project 2.000 việc, hồ sơ dự án trên 50 dự án tạm (trong `docker/`; tự dọn khi xong):

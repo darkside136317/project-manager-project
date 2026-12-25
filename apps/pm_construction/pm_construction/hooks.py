@@ -39,6 +39,8 @@ pm_portfolio_columns = [_K + "services.people.portfolio_columns"]
 pm_actual_costs = [_K + "services.reporting.actual_costs"]
 pm_reports = [_K + "services.reporting.reports"]
 pm_dossier_parts = [_K + "services.reporting.dossier_parts"]
+pm_approvals = [_K + "services.approvals." + name for name in ("boqs_to_approve", "diaries_to_confirm",
+                                                               "sheets_to_confirm", "requests_to_issue")]
 # read by the archive layer when it is installed (it never imports this one, nor this one it)
 pm_archive_categories = [_K + "setup.archive.categories"]
 

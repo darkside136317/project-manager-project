@@ -140,3 +140,44 @@ def add_member(project: str, user: str, role: str = "Kỹ sư", **values) -> str
     doc.insert(ignore_permissions=True)
     policy.clear_cache()
     return doc.name
+
+
+def may_act(user: str, fn, /, *args, **kwargs) -> bool:
+    """Does the action `fn` let `user` do it? Tried as that user inside a savepoint, then undone: PermissionError (or
+    DoesNotExistError, where an endpoint hides what one may not read) is no, success is yes; any other error is the
+    test's problem (the entry was in the wrong state)."""
+    frappe.db.savepoint("pm_try")
+    frappe.set_user(user)
+    policy.clear_cache()
+    try:
+        fn(*args, **kwargs)
+        return True
+    except (frappe.PermissionError, frappe.DoesNotExistError):
+        return False
+    finally:
+        frappe.db.rollback(save_point="pm_try")
+        frappe.set_user("Administrator")
+        policy.clear_cache()
+
+
+def listed_for(user: str, provider, name) -> bool:
+    """Is the entry `name` in what the "Chờ tôi duyệt" provider gives `user`?"""
+    frappe.set_user(user)
+    policy.clear_cache()
+    try:
+        result = provider(user) or {}
+    finally:
+        frappe.set_user("Administrator")
+        policy.clear_cache()
+    groups = result if isinstance(result, list) else [result]
+    return any(str(item.get("name")) == str(name) for group in groups for item in group.get("items") or [])
+
+
+def check_listing(case, provider, name, action, users) -> dict:
+    """M13 U5's rule: for every user, the entry is listed by the provider exactly when the action lets them do it.
+    Returns {user: listed} for the test's own expectations."""
+    seen = {}
+    for user in users:
+        seen[user] = listed_for(user, provider, name)
+        case.assertEqual(seen[user], may_act(user, action), f"{user}: listed={seen[user]} but the action disagrees")
+    return seen

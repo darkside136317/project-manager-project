@@ -179,6 +179,19 @@ class TestLabour(MachineBase):
         as_user(COMMANDER, labour.send_back, saved["name"], "thiếu người")
         self.assertEqual(flt(frappe.db.get_value("Task", self.footing, "pmc_labour_cost")), 0)
 
+    def test_a_submitted_sheet_waits_in_the_approvals_box(self):
+        from project_manager.tests.helpers import check_listing
+
+        from pm_construction.pm_construction.services import approvals
+        from pm_construction.tests.construction_helpers import USERS
+        from pm_construction.tests.site_helpers import KEEPER
+
+        self.give()
+        name = as_user(LEAD, labour.save, self.project, self.crew, nowdate(), self.lines())["name"]
+        as_user(LEAD, labour.submit, name)
+        seen = check_listing(self, approvals.sheets_to_confirm, name, lambda: labour.confirm(name), (*USERS, KEEPER))
+        self.assertEqual({user for user, listed in seen.items() if listed}, {MANAGER, COMMANDER})
+
     def test_one_sheet_per_crew_and_day(self):
         self.give()
         first = as_user(LEAD, labour.save, self.project, self.crew, nowdate(), self.lines())

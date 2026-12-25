@@ -199,10 +199,16 @@ def record(project: str, team: str, day, lines, note: str = "", client_uuid: str
     return submit(saved["name"])
 
 
+def may_confirm(project: str, user: str | None = None) -> bool:
+    """Reads the project and approves there (confirm, send_back; also what "Chờ tôi duyệt" lists)."""
+    return (bool(project) and project_in(get_access(user).read, project)
+            and has_project_capability(project, "task.approve", user=user))
+
+
 def confirm(name, note: str = "") -> dict:
     doc = _lock(name)
     _readable(doc.project)
-    if not has_project_capability(doc.project, "task.approve"):
+    if not may_confirm(doc.project):
         frappe.throw(_("Chỉ người có quyền duyệt trong dự án mới xác nhận chấm công"), frappe.PermissionError)
     if doc.status != K.SHEET_SUBMITTED:
         frappe.throw(_("Chỉ xác nhận được bảng chấm công đã nộp"))
@@ -214,7 +220,7 @@ def confirm(name, note: str = "") -> dict:
 def send_back(name, note: str) -> dict:
     doc = _lock(name)
     _readable(doc.project)
-    if not has_project_capability(doc.project, "task.approve"):
+    if not may_confirm(doc.project):
         frappe.throw(_("Chỉ người có quyền duyệt trong dự án mới trả lại chấm công"), frappe.PermissionError)
     if not (note or "").strip():
         frappe.throw(_("Ghi lý do trả lại"))

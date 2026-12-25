@@ -65,6 +65,18 @@ class TestQuantities(DiaryBase):
         self.write([(DIG, 10)], submit=False)
         self.assertEqual(flt(self.task(DIG, "pmc_done_qty").pmc_done_qty), 0)
 
+    def test_a_submitted_diary_waits_in_the_approvals_box(self):
+        from project_manager.tests.helpers import check_listing
+
+        from pm_construction.pm_construction.services import approvals
+        from pm_construction.tests.construction_helpers import USERS
+
+        name = self.write([(DIG, 5)])["name"]
+        seen = check_listing(self, approvals.diaries_to_confirm, name, lambda: diary.confirm(name), USERS)
+        self.assertEqual({user for user, listed in seen.items() if listed}, {MANAGER, COMMANDER})  # task.approve
+        item = as_user(MANAGER, approvals.diaries_to_confirm, MANAGER)["items"][0]
+        self.assertEqual(item["route"], f"/pm/du-an/{self.project}/nhat-ky?ngay={nowdate()}")
+
     def test_sent_back_stops_counting_confirmed_locks(self):
         submitted = self.write([(DIG, 43.2)])
         self.assertEqual(flt(self.task(DIG, "progress").progress), 50.0)

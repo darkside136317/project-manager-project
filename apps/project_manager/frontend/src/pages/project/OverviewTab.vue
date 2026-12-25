@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, ref, watch } from "vue";
+import ActivityRuns from "../../components/ActivityRuns.vue";
 import HealthBadge from "../../components/HealthBadge.vue";
 import Icon from "../../components/Icon.vue";
 import ProgressBar from "../../components/ProgressBar.vue";
@@ -277,15 +278,9 @@ watch(name, loadClosing, { immediate: true });
     <section class="card p-4 lg:col-span-3" aria-labelledby="ov-recent">
       <h2 id="ov-recent" class="m-0 text-sm font-semibold">Hoạt động gần đây</h2>
       <p v-if="!data.recent.length" class="mt-3 text-sm text-ink-muted">Chưa có hoạt động nào.</p>
-      <ul class="m-0 mt-3 list-none space-y-2 p-0">
-        <li v-for="entry in data.recent" :key="entry.name" class="text-sm">
-          <button v-if="entry.task" class="text-left hover:underline" type="button" @click="openTask(entry.task)">
-            <strong>{{ entry.actor_name }}</strong> · <span class="font-medium">{{ entry.task_label }}</span>: {{ entry.content }}
-          </button>
-          <span v-else><strong>{{ entry.actor_name }}</strong> · {{ entry.content }}</span>
-          <span class="ml-1 text-xs text-ink-muted">{{ entry.activity_type }} · {{ formatDateTime(entry.creation) }}</span>
-        </li>
-      </ul>
+      <ActivityRuns v-else class="mt-3" :entries="data.recent" :step="10" @task="openTask">
+        <RouterLink :to="`${base}/trao-doi`" class="text-sm">Xem tất cả trong Trao đổi</RouterLink>
+      </ActivityRuns>
     </section>
   </div>
 

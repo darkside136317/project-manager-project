@@ -21,6 +21,7 @@ from project_manager.tests.helpers import (
     TAG,
     PMTestCase,
     add_member,
+    check_listing,
     drop_project,
     drop_user,
     make_project,
@@ -475,6 +476,16 @@ class TestPhases(AlertBase):
         frappe.cache.sadd(rollup._key(self.project), first)
         rollup.process(self.project)
         self.assertEqual(frappe.db.get_value("Project", self.project, "pm_current_phase"), second)
+
+    def test_a_waiting_phase_is_in_the_approvals_box(self):
+        from project_manager.project_manager.services import approvals
+
+        first, _second, a, _b = self.build(phases.APPROVAL)
+        self.assertNotIn(first, [r["name"] for r in (approvals.phases_to_pass(MANAGER) or {}).get("items", [])])
+        self.finish(a)
+        phases.check(self.project)
+        seen = check_listing(self, approvals.phases_to_pass, first, lambda: phases.pass_phase(first), USERS)
+        self.assertEqual({user for user, listed in seen.items() if listed}, {MANAGER, CHIEF})
 
     def test_approval_waits_for_the_manager(self):
         first, second, a, _b = self.build(phases.APPROVAL)

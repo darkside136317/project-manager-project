@@ -442,14 +442,17 @@ def list_forms(project: str | None = None, task: str | None = None, state: str |
 
 
 def waiting_for_me(limit: int = 20) -> dict:
-    """Forms the caller could approve now (their own excepted), oldest first."""
-    user = frappe.session.user
+    """Forms the caller could approve now, oldest first (waiting_for)."""
+    return waiting_for(frappe.session.user, limit)
+
+
+def waiting_for(user: str, limit: int = 20) -> dict:
+    """Forms `user` could approve now, oldest first: the checks of approve() for that person (they read the form,
+    `may_approve`, and it is not their own unless they are an administrator)."""
     candidates = frappe.get_list("PM Form Submission", filters=[["PM Form Submission", "state", "=", C.SUB_SUBMITTED]],
-                                 fields=LIST_FIELDS, order_by="submitted_on asc", limit_page_length=300)
-    tasks = {row.task for row in candidates if row.task}
-    reviewing = set(frappe.get_all("Task", filters={"name": ["in", list(tasks)], "pm_reviewer": user}, pluck="name")) if tasks else set()
-    rights = {project: has_project_capability(project, "task.approve", user=user) for project in {row.project for row in candidates}}
-    rows = [row for row in candidates if row.submitted_by != user and (rights[row.project] or row.task in reviewing)]
+                                 fields=LIST_FIELDS, order_by="submitted_on asc", limit_page_length=300, user=user)
+    admin = is_admin(user)
+    rows = [row for row in candidates if (row.submitted_by != user or admin) and may_approve(row, user)]
     total = len(rows)
     rows = rows[:max(1, min(cint(limit) or 20, 100))]
     _names(rows)

@@ -84,6 +84,18 @@ class TestFlow(MaterialBase):
         self.assertTrue(as_user(COMMANDER, materials.issue, self.project, [{"task": self.footing, "item": CEMENT,
                                                                             "qty": 1}])["name"])
 
+    def test_an_open_request_waits_for_the_store(self):
+        from project_manager.tests.helpers import check_listing
+
+        from pm_construction.pm_construction.services import approvals
+        from pm_construction.tests.construction_helpers import USERS
+
+        name = self.ask()["name"]
+        seen = check_listing(self, approvals.requests_to_issue, name, lambda: materials.stop_request(name), (*USERS, KEEPER))
+        self.assertEqual({user for user, listed in seen.items() if listed}, {MANAGER, COMMANDER, KEEPER})  # stock.manage
+        as_user(KEEPER, materials.stop_request, name)
+        self.assertIsNone(as_user(KEEPER, approvals.requests_to_issue, KEEPER))  # stopped: no longer open
+
     def test_the_same_send_twice_is_one(self):
         first = self.ask(client_uuid=f"uuid-{self.footing}")
         again = self.ask(client_uuid=f"uuid-{self.footing}")

@@ -77,7 +77,7 @@ Trạng thái: ✅ đã chốt · ❓ cần người dùng xác nhận khi duy�
 | D20 | Cấu hình mặc định để chạy cùng máy với DM | `COMPOSE_PROJECT_NAME=pmdev`, `DATA_VOLUME_PREFIX=pm`, site `pm.localhost`, port `8890` | — | `document_manager` dùng `docker` / `docmanager` / `8888` | ✅ |
 | D21 | Lưu trữ hồ sơ dự án (thêm sau M11) | App `pm_archive` trong repo này: lập hồ sơ, nộp lưu, kiểm toàn vẹn, mục lục, bản giấy, gói TT 05/2025 | Cầu nối `pm_archive_bridge` sang `document_manager`; cài DM chung site; gộp DM vào repo | Người dùng chọn: một giao diện, một hệ phân quyền theo dự án, repo vẫn tự đủ. Mã của DM được sao chép khi cần (gói AIP) | ✅ |
 | D22 | Nhận diện thương hiệu (M13) | Mỗi công ty tự đặt logo, màu chủ đạo, tên trong PM Settings; ô để trống lấy từ ERPNext Company (tên, logo, MST, điện thoại). Server tính các sắc độ và chèn vào trang | Một bộ màu cố định cho mọi nơi cài | Phần mềm dùng cho nhiều doanh nghiệp, cơ quan; không lặp dữ liệu đã có ở Company | ✅ U2 |
-| D23 | Hộp "Chờ tôi duyệt" (M13) | Hook `pm_approvals`: lõi và mỗi lớp khai báo các loại việc chờ duyệt; mỗi mục phải qua cùng hàm kiểm quyền với nút Duyệt. Trang chỉ dẫn tới màn hình đang có nút Duyệt | Duyệt ngay trong hộp | Logic quyền chỉ ở một nơi | ⏳ U5 |
+| D23 | Hộp "Chờ tôi duyệt" (M13) | Hook `pm_approvals`: lõi và mỗi lớp khai báo các loại việc chờ duyệt; mỗi mục phải qua cùng hàm kiểm quyền với nút Duyệt (hàm có tham số `user`, endpoint và provider cùng gọi; test thử thao tác với từng người để đối chiếu). Trang chỉ dẫn tới màn hình đang có nút Duyệt | Duyệt ngay trong hộp | Logic quyền chỉ ở một nơi | ✅ U5 |
 | D24 | Nhóm tab dự án (M13) | Tab có thêm trường `group` (Kế hoạch, Hiện trường, Kiểm soát, Nhân sự, Hồ sơ…); URL và slug giữ nguyên; tab của lớp không khai nhóm thì theo tab đứng trước | Một hàng tab cuộn ngang (22 tab) | Dễ tìm, không đổi đường dẫn, không vỡ lớp cũ | ✅ U3 |
 
 ---
@@ -559,7 +559,7 @@ Làm lại giao diện theo phong cách sáng, trung tính; màu thương hiệu
 - **U2 Thương hiệu theo công ty (D22):** logo, màu, tên; manifest PWA và trang đăng nhập theo thương hiệu; đầu trang in kiểu doanh nghiệp hoặc thể thức NĐ 30/2020.
 - **U3 Khung và điều hướng (D24):** breadcrumb, thanh bên thu gọn, dự án ghim, nhóm tab dự án.
 - **U4 Bảng và biểu mẫu thống nhất:** `DataTable` v2, thanh lọc chung, form và drawer.
-- **U5 Trang làm việc và "Chờ tôi duyệt" (D23).**
+- **U5 Trang làm việc và "Chờ tôi duyệt" (D23):** trang chủ theo vai trò (việc quá hạn, đến hạn, chờ duyệt, cảnh báo, dự án, hoạt động gộp), hộp "Chờ tôi duyệt" gom 11 loại việc chờ quyết định của lõi và hai lớp.
 - **U6 Rà từng màn hình; U7 tiếp cận, hiệu năng, tài liệu.**
 - Kế hoạch chi tiết: [nhật ký M13](build-log/14-m13-giao-dien.md).
 

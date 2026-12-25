@@ -111,16 +111,16 @@ def _team_people(team: str) -> list[str]:
     return frappe.get_all("PM Team Member", filters={"parent": team, "parenttype": "PM Team"}, pluck="user")
 
 
-def _own(row) -> bool:
-    """Is the assignment the caller's (theirs, or their team's)?"""
-    user = frappe.session.user
+def is_own(row, user: str | None = None) -> bool:
+    """Is the assignment this person's (theirs, or their team's)? Only they may answer it."""
+    user = user or frappe.session.user
     return row.user == user or (bool(row.team) and row.team in teams_of(user))
 
 
 def respond(assignment: int, accept: bool, reason: str = "") -> dict:
     """The assignee accepts or declines (a reason is required to decline)."""
     row = frappe.get_doc("PM Task Assignment", assignment)
-    if not _own(row):
+    if not is_own(row):
         frappe.throw(_("Chỉ người được giao mới nhận hoặc từ chối việc này"), frappe.PermissionError)
     if not row.is_active or row.state != C.PENDING:
         frappe.throw(_("Phân công này không còn chờ trả lời (đang ở trạng thái {0})").format(row.state))
@@ -178,7 +178,7 @@ def of_task(task: str) -> list[dict]:
     for row in rows:
         live = row.is_active and row.state in C.LIVE_STATES
         row["who"] = _label(row.user, row.team)
-        row["can_respond"] = bool(live and row.state == C.PENDING and _own(row))
+        row["can_respond"] = bool(live and row.state == C.PENDING and is_own(row))
         row["can_revoke"] = bool(live and may_assign)
     return rows
 

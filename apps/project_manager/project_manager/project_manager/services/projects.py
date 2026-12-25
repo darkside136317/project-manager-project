@@ -24,6 +24,7 @@ from project_manager.project_manager.services import phases as phase_gates
 MANAGER_ROLE = "Quản lý dự án"
 PIN_LIMIT = 5  # projects a person may pin to the sidebar (M13)
 PREFERENCE = "PM Notification Preference"  # a person's own choices, the pins among them
+RECENT = 60  # activity entries of the overview; the screen folds runs of one person and kind
 LIST_FIELDS = ["name", "project_name", "pm_code", "pm_state", "percent_complete", "expected_start_date",
                "expected_end_date", "pm_manager", "pm_is_template", "pm_rollup_method", "company", "pm_forecast_end", "pm_spi",
                "pm_health", "pm_health_reason", "pm_current_phase"]
@@ -122,7 +123,7 @@ def overview(project: str) -> dict:
     forms_waiting = frappe.db.count("PM Form Submission", {"project": project, "state": C.SUB_SUBMITTED})
     recent = frappe.get_list("PM Activity", filters={"project": project, "is_deleted": 0},
                              fields=["name", "reference_doctype", "reference_name", "task", "activity_type", "actor",
-                                     "content", "creation"], order_by="name desc", limit_page_length=20)
+                                     "content", "creation"], order_by="name desc", limit_page_length=RECENT)
     _names(recent, "actor")
     tasks = {r.task for r in recent if r.task}
     labels = {t.name: f"{t.pm_wbs_code or ''} {t.subject}".strip() for t in frappe.get_all(

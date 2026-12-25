@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, reactive, ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import DataTable from "../components/DataTable.vue";
 import Drawer from "../components/Drawer.vue";
 import HealthBadge from "../components/HealthBadge.vue";
@@ -34,6 +34,7 @@ const COLUMNS = [
   { key: "expected_end_date", label: "Kết thúc", type: "date" },
   { key: "pm_forecast_end", label: "Dự báo xong", type: "date", hidden: true },
 ];
+const route = useRoute();
 const router = useRouter();
 const search = ref("");
 const filters = ref({ state: "", templates: 0 });
@@ -99,7 +100,14 @@ function onSearch(value) {
   search.value = value;
   load();
 }
-onMounted(load);
+// "Tạo dự án" of the home page opens the form here (?tao=1)
+onMounted(async () => {
+  await load();
+  if (route.query.tao && canCreate.value) {
+    router.replace({ query: { ...route.query, tao: undefined } });
+    openCreate();
+  }
+});
 </script>
 
 <template>

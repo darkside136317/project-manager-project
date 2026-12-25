@@ -711,6 +711,12 @@ def _decorate(rows) -> list:
     return rows
 
 
+def open_count(user: str | None = None) -> int:
+    """Open alerts the user was told of (the sidebar's badge, the home page)."""
+    user = user or frappe.session.user
+    return frappe.db.count("PM Alert", {"state": OPEN, "recipients": ["like", f'%"{user}"%']})
+
+
 def mine(state: str = "open", limit=100) -> dict:
     """Alerts the user was told of (open first)."""
     user = frappe.session.user
@@ -719,8 +725,7 @@ def mine(state: str = "open", limit=100) -> dict:
                            fields=FIELDS, order_by="name desc", limit_page_length=max(1, min(cint(limit) or 100, 300)))
     order = {OPEN: 0, ACKED: 1, OVER: 2}
     rows.sort(key=lambda r: (order.get(r.state, 3), -cint(r.level), -cint(r.name)))  # open and highest first
-    return {"alerts": _decorate(rows), "open": frappe.db.count("PM Alert", {"state": OPEN,
-                                                                            "recipients": ["like", f'%"{user}"%']})}
+    return {"alerts": _decorate(rows), "open": open_count(user)}
 
 
 def of_project(project: str, state: str = "open", limit=200) -> list:

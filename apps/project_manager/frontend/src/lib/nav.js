@@ -15,6 +15,16 @@ const KINDS = new Set(["project", "task"]);
 const read = readStored;
 const write = writeStored;
 
+// --- badges ----------------------------------------------------------------------------------------------------------
+// boot.nav counts at start-up; a screen that reads a fresher count (the home page, "Chờ tôi duyệt") puts it here.
+export const APPROVALS_ROUTE = "/pm/cho-duyet";
+export const ALERTS_ROUTE = "/pm/canh-bao";
+export const badges = ref({});
+export function setBadge(route, count) {
+  badges.value = { ...badges.value, [route]: Math.max(0, Number(count) || 0) };
+}
+export const badgeOf = (item) => (item.route in badges.value ? badges.value[item.route] : Number(item.badge || 0));
+
 // --- pinned projects ---------------------------------------------------------------------------------------------------
 export const pinned = ref(Array.isArray(boot.pinned) ? [...boot.pinned] : []);
 export const isPinned = (name) => pinned.value.some((row) => row.name === name);

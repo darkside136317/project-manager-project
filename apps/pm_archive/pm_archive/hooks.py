@@ -29,6 +29,7 @@ pm_object_stores = {"archive": [("PM Archive Item", "object_key"), ("PM Archive 
 pm_masters = [_A + "setup.install.masters"]
 pm_spa_modules = ["archive"]  # frontend/pm-module.js: the project tab, /pm/luu-tru
 pm_nav_items = [_A + "services.register.nav_items"]
+pm_approvals = [_A + "services.approvals.files_to_file"]  # "Chờ tôi duyệt": files waiting for the archivist
 pm_alert_types = {"Hồ sơ chưa nộp lưu": _A + "services.reminders.not_filed",
                   "Hồ sơ lưu trữ lỗi toàn vẹn": _A + "services.integrity.alert_integrity"}
 pm_alert_rules = [_A + "setup.install.alert_rules"]

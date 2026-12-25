@@ -191,6 +191,8 @@ export const api = {
     purge: (before, confirmCount, types) => call(`${BASE}.logs.purge`, { before, confirm_count: confirmCount, activity_types: types }, { post: true }),
   },
   monitor: () => call(`${BASE}.admin.monitor`),
+  home: () => call(`${BASE}.home.home`),
+  approvals: () => call(`${BASE}.home.approvals`),
   alerts: {
     mine: (state = "open", limit = 100) => call(`${BASE}.alerts.mine`, { state, limit }),
     ofProject: (project, state = "open") => call(`${BASE}.alerts.of_project`, { project, state }),
