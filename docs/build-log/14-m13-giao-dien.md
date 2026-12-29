@@ -33,7 +33,7 @@ Các giai đoạn:
 | U4 | `DataTable` v2, thanh lọc chung, form và drawer | ✅ Xong (5156cc3) |
 | U5 | Trang làm việc theo vai trò, hộp "Chờ tôi duyệt" (D23) | ✅ Xong (a86ac36) |
 | U6 | Rà từng màn hình, màu biểu đồ | ✅ Xong (a97767b) |
-| U7 | Tiếp cận (axe), tải lười, tài liệu | ✅ Xong |
+| U7 | Tiếp cận (axe), tải lười, tài liệu | ✅ Xong (44a4d41) |
 
 **Ràng buộc chung cho mọi giai đoạn:**
 - Không đổi URL hay slug tab.
