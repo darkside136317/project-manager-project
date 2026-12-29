@@ -7,6 +7,7 @@ import { pageTitle } from "@pm/lib/page.js";
 import { downloadUrl } from "@pm/lib/reports.js";
 import { toast, toastError } from "@pm/lib/toast.js";
 import { archive, dayText, moved, periodText, placePath, retentionText, sizeText, stateClass, FILED } from "./archive.js";
+import { vScrollRegion } from "@pm/lib/scrollRegion.js";
 
 // /pm/luu-tru/<file> — one archive file: its description, where the paper is, its items in order. Before filing the
 // project's manager orders, describes, leaves out and moves items and adds scans; the archivist files it (Nộp lưu) and,
@@ -128,7 +129,7 @@ watch(name, load);
       </form>
     </div>
 
-    <div class="card overflow-x-auto">
+    <div v-scroll-region class="card overflow-x-auto">
       <table class="w-full min-w-[760px] text-sm">
         <thead><tr class="border-b border-line text-left text-xs text-ink-muted">
           <th class="px-4 py-2">STT</th><th class="px-2">Trích yếu</th><th class="px-2">Số, ký hiệu · ngày · tác giả</th>

@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { blankRow, selectOptions } from "../lib/doctype.js";
 import Icon from "./Icon.vue";
 import LinkSelect from "./LinkSelect.vue";
+import { vScrollRegion } from "../lib/scrollRegion.js";
 
 // A child table (rows of a few simple columns) edited as a grid: add a row, change cells, remove a row.
 // The server describes the columns (`field.table.columns`) and replaces the whole table on save.
@@ -33,7 +34,7 @@ const cellWidth = (column) => widths[column.fieldtype] ?? "min-w-[8rem]";
 <template>
   <div>
     <span class="label">{{ field.label }}<span v-if="field.reqd" class="text-danger"> *</span></span>
-    <div class="table-wrap rounded-md border border-line">
+    <div v-scroll-region class="table-wrap rounded-md border border-line">
       <table class="data-table">
         <thead>
           <tr>

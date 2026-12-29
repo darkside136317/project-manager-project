@@ -7,6 +7,7 @@ import Icon from "@pm/components/Icon.vue";
 import { formatDateTime } from "@pm/lib/format.js";
 import { toast } from "@pm/lib/toast.js";
 import { boqBadge, boqRows, construction, moneyText, percentText, qtyText, share } from "./construction.js";
+import { vScrollRegion } from "@pm/lib/scrollRegion.js";
 
 // BOQ of a project: its imported versions, the one in force with what has been done and accepted on each line, and
 // importing a new version from Excel (shown first, then kept as a draft until approved: approving updates the WBS).
@@ -149,7 +150,7 @@ onMounted(load);
           <Icon :name="approving ? 'loader' : 'badge-check'" :size="16" :spin="approving" /> Duyệt bản này
         </button>
       </div>
-      <div class="overflow-x-auto rounded-lg border border-line">
+      <div v-scroll-region="'Dự toán'" class="overflow-x-auto rounded-lg border border-line">
         <table class="w-full min-w-[760px] text-sm">
           <thead class="bg-surface-muted text-left text-xs text-ink-muted">
             <tr><th class="px-2 py-2">STT</th><th class="px-2">Mã hiệu</th><th class="px-2">Nội dung công việc</th><th class="px-2">ĐV</th>
@@ -194,7 +195,7 @@ onMounted(load);
           <ul v-if="upload.preview.issues.length" class="m-0 max-h-40 list-none space-y-1 overflow-y-auto rounded-md bg-warning-soft p-2 text-xs" aria-label="Cần xem lại">
             <li v-for="issue in upload.preview.issues" :key="issue.message">{{ issue.message }}</li>
           </ul>
-          <div class="max-h-64 overflow-auto rounded-md border border-line">
+          <div v-scroll-region="'Xem trước tệp BOQ'" class="max-h-64 overflow-auto rounded-md border border-line">
             <table class="w-full min-w-[560px] text-xs">
               <tbody>
                 <tr v-for="item in upload.preview.items.slice(0, 40)" :key="item.line_no" class="border-t border-line" :class="item.is_group ? 'font-semibold' : ''">

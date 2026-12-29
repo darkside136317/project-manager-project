@@ -85,7 +85,7 @@ watch([title, () => brand.name], ([value, name]) => { document.title = value ? `
             </li>
           </ol>
         </nav>
-        <button v-if="canSearch" class="btn hidden !min-h-0 w-64 justify-start gap-2 !py-1.5 text-ink-muted md:inline-flex" type="button" aria-label="Tìm hoặc đi tới (Ctrl K)" @click="paletteOpen = true">
+        <button v-if="canSearch" class="btn hidden !min-h-0 w-64 justify-start gap-2 !py-1.5 text-ink-muted md:inline-flex" type="button" aria-keyshortcuts="Control+K" @click="paletteOpen = true">
           <Icon name="search" :size="15" /> <span class="flex-1 text-left">Tìm hoặc đi tới…</span> <kbd class="rounded border border-line px-1.5 text-xs">Ctrl K</kbd>
         </button>
         <button v-if="canSearch" class="btn btn-ghost btn-icon md:hidden" type="button" aria-label="Tìm nhanh" @click="paletteOpen = true"><Icon name="search" /></button>

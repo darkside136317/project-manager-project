@@ -69,9 +69,11 @@ Tài khoản mẫu chưa có mật khẩu. Với mỗi tài khoản:
 **Ai:** `Administrator`, đóng vai giám đốc. **Phân hệ:** 1, 9.
 
 1. **Đăng nhập** ở `http://localhost:8890/pm`.
-   - Trang **Tổng quan**: lời chào, phạm vi dữ liệu người này được xem, các lối tắt.
-   - **Thanh bên** chia nhóm Tổng quan, Công việc, Danh mục, Quản trị. Chỉ ra: mỗi người chỉ thấy mục mình có quyền (sẽ so sánh ở phần sau khi đăng nhập bằng kỹ sư).
-2. **Ô "Đi tới" (Ctrl K):** gõ "xưởng" để nhảy thẳng tới nhà xưởng; gõ "báo cáo" để mở màn Báo cáo.
+   - Trang **Tổng quan**: lời chào và ngày; 4 thẻ Việc quá hạn, Đến hạn tuần này, Chờ tôi duyệt, Cảnh báo; khối Chờ tôi duyệt, Việc của tôi 7 ngày tới, Dự án của tôi, Hoạt động gần đây (các hoạt động liền nhau cùng người, cùng loại được gộp thành một dòng). Giám đốc thấy thêm tổng Đỏ, Vàng, Xanh và hàng chờ lưu trữ.
+   - **Thanh bên** chia nhóm Tổng quan, Công việc, Danh mục, Quản trị. Chỉ ra: mỗi người chỉ thấy mục mình có quyền (sẽ so sánh ở phần sau khi đăng nhập bằng kỹ sư); số bên cạnh "Chờ tôi duyệt" và "Cảnh báo"; nút Thu gọn ở chân thanh bên.
+   - **Nhận diện của công ty:** logo (hoặc chữ viết tắt) và màu của "Công ty Xây dựng Mẫu" trên thanh bên, nút, biểu tượng ứng dụng; menu tài khoản đổi giao diện sáng, tối và hiển thị gọn, thoáng.
+2. **Ô "Tìm hoặc đi tới…" (Ctrl K):** gõ "xưởng" để nhảy thẳng tới nhà xưởng; gõ "báo cáo" để mở màn Báo cáo.
+   - Trên trang nhà xưởng: các tab xếp theo nhóm (Kế hoạch, Hiện trường, Kiểm soát…); bấm biểu tượng **Ghim** để dự án hiện trong mục "Dự án ghim" của thanh bên; đường dẫn trên thanh trên đưa về Dự án.
 3. **Danh mục dự án** (Tổng quan → Danh mục dự án):
    - mỗi dự án một dòng; dự án cần chú ý nhất đứng đầu;
    - các cột sức khỏe (Xanh, Vàng, Đỏ, kèm lý do), tiến độ so với kế hoạch, SPI, dự báo ngày xong, giai đoạn, cảnh báo đang mở, việc quá hạn;
@@ -127,7 +129,8 @@ Tài khoản mẫu chưa có mật khẩu. Với mỗi tài khoản:
    - thử đóng việc: bị chặn vì cần biểu mẫu "Kiểm tra trước khi đổ bê tông" đã duyệt;
    - bấm **Điền**: điền danh mục kiểm tra, chụp ảnh (ảnh tự thu nhỏ), **ký tay** trên màn hình, bấm **Nộp**. Bỏ trống mục bắt buộc thì không nộp được. Bản nháp tự lưu.
 4. **Lê Chỉ Huy, duyệt biểu mẫu:**
-   - mở biểu mẫu vừa nộp, bấm **Duyệt** (hoặc Trả lại kèm lý do); làm tương tự với biểu mẫu đang chờ ở việc 2.3;
+   - mở **Chờ tôi duyệt** (thanh bên, hoặc thẻ trên trang Tổng quan): biểu mẫu vừa nộp nằm ở loại Biểu mẫu; bấm **Mở**;
+   - bấm **Duyệt** (hoặc Trả lại kèm lý do); làm tương tự với biểu mẫu đang chờ ở việc 2.3. Quay lại Chờ tôi duyệt: số đếm đã giảm;
    - **Tải PDF**: bản đã duyệt được giữ dạng PDF, tải lại vẫn cùng nội dung; **Xuất Excel**;
    - quay lại kỹ sư: việc 2.5 giờ đóng được.
 5. **Trao đổi** (để cửa sổ chỉ huy trưởng và kỹ sư cạnh nhau):
@@ -283,7 +286,10 @@ Tài khoản mẫu chưa có mật khẩu. Với mỗi tài khoản:
    - lớp lưu trữ: **danh mục hồ sơ** dạng cây (thời hạn bảo quản, bắt buộc, quy tắc tự xếp tài liệu), **kho lưu trữ** (Kho A › Giá 1 › Hộp 1–3);
    - **Mẫu biểu mẫu:** **Tạo mẫu**, **Thêm trường** (văn bản, số, ngày, chọn, hộp kiểm, bảng, ảnh, chữ ký), xem trước, **Đưa vào dùng**; mẫu đã dùng thì không sửa được, phải **Tạo phiên bản mới**; gói biên bản nghiệm thu của lớp thi công;
    - dự án mẫu "Mẫu: Nhà phố 3 tầng".
-4. **Nhóm nhân viên; Nghỉ phép, năng lực; Thiết lập hệ thống:** ngưỡng sức khỏe (trễ quá bao nhiêu ngày thì Đỏ, mấy ngày không cập nhật là đình trệ, tốt lên phải giữ mấy ngày).
+4. **Nhóm nhân viên; Nghỉ phép, năng lực; Thiết lập hệ thống:**
+   - **Nhận diện thương hiệu:** đổi màu chủ đạo, xem khung xem trước đổi theo; chọn một màu rất nhạt để thấy hệ thống tự làm đậm và cảnh báo; bấm **Về mặc định** rồi **không lưu** (rời trang thì màu cũ quay lại);
+   - **Đầu trang in:** chuyển giữa kiểu Doanh nghiệp và Cơ quan nhà nước (NĐ 30/2020), in thử một báo cáo để so sánh;
+   - ngưỡng sức khỏe (trễ quá bao nhiêu ngày thì Đỏ, mấy ngày không cập nhật là đình trệ, tốt lên phải giữ mấy ngày).
 5. **Nhật ký hệ thống:** lọc theo người, loại thao tác, thời gian; thấy các thao tác đã làm trong buổi demo (tải tài liệu lưu trữ, xuất dữ liệu, nộp lưu, cấp liên kết đặt mật khẩu); **xuất** nhật ký; **xem trước** số dòng sẽ xóa của bản cũ (không xóa thật).
 6. **Giám sát hệ thống:** các mục Dịch vụ, Dữ liệu, Công việc nền (hàng đợi, tiến trình xử lý), Lưu trữ (dung lượng tệp), Người dùng và nhật ký; bấm **Làm mới**.
 7. **Kể, không bấm** (vận hành):
@@ -328,7 +334,7 @@ Các lệnh này không xóa dự án `DEMO-KH01`, dự án nhập thử BOQ và
 
 | # | Phân hệ ([DANH_SACH_CHUC_NANG.md](DANH_SACH_CHUC_NANG.md)) | Bước demo |
 |---|---|---|
-| 1 | Giao diện làm việc | 1.1, 1.2, 1.4, 3.2, 3.5, 3.7 |
+| 1 | Giao diện làm việc | 1.1, 1.2, 1.4, 3.2, 3.4, 3.5, 3.7, 8.4 |
 | 2 | Quản lý dự án và WBS | 2.1, 2.2, 2.3, 2.7, 2.8, 7.2 |
 | 3 | Giao việc và cập nhật tiến độ | 2.3, 2.6, 3.1, 3.2, 3.3 |
 | 4 | Lập lịch, Gantt và baseline | 2.4, 2.5, 2.6, 2.7 |

@@ -81,6 +81,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Bundle size budget (docs/HIEU_NANG.md)
+        run: python ../../../scripts/ci/check_bundle.py
 
   core-alone:
     name: Core without the construction layer

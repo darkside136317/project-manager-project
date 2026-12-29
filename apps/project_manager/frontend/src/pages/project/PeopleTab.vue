@@ -6,6 +6,7 @@ import LoadingState from "../../components/LoadingState.vue";
 import { api } from "../../lib/api.js";
 import { formatDateTime } from "../../lib/format.js";
 import { toast } from "../../lib/toast.js";
+import { vScrollRegion } from "../../lib/scrollRegion.js";
 
 // Ai làm gì: per person or crew, what they hold, what is late, what they have not accepted yet, when they last
 // reported; and where the delays come from. Answers "who is on it" without asking around.
@@ -36,7 +37,7 @@ onMounted(load);
       <Icon name="alert-triangle" :size="14" class="inline" /> {{ view.unassigned }} việc chưa có người chịu trách nhiệm chính.
     </p>
     <EmptyState v-if="!view.rows.length" icon="user-check" title="Chưa giao việc cho ai" text="Mở một công việc rồi chọn Giao việc." />
-    <div v-else class="card table-wrap">
+    <div v-else v-scroll-region class="card table-wrap">
       <table class="w-full min-w-[640px] text-left text-sm">
         <thead class="text-xs uppercase tracking-wide text-ink-muted">
           <tr class="border-b border-line">

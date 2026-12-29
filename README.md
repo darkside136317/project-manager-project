@@ -9,14 +9,25 @@ Frappe/ERPNext v16 bằng Docker. Kế hoạch đầy đủ: [docs/KE_HOACH.md](
 | `pm_construction` | Lớp nghiệp vụ thi công: hạng mục, khối lượng, nhật ký thi công, vật tư, máy, nghiệm thu. Phụ thuộc lõi; lõi không bao giờ import lớp này |
 | `pm_archive` | Lưu trữ hồ sơ dự án: danh mục hồ sơ, lập hồ sơ, nộp lưu (khóa, SHA-256), kiểm toàn vẹn, mục lục, bản giấy, gói nộp lưu TT 05/2025. Cũng là một lớp: phụ thuộc lõi, không import lớp thi công |
 
-Trạng thái: **M0–M12 xong**. Đã có:
+Trạng thái: **M0–M13 xong**. Đã có:
 - dự án, WBS, giao việc, tiến độ cộng dồn; Gantt, đường găng, baseline;
 - biểu mẫu; trao đổi, tài liệu, chạy khi mất mạng;
 - lớp thi công: BOQ, nhật ký, nghiệm thu, vật tư, máy, chấm công, chi phí;
 - cảnh báo, chuyển giai đoạn; khối lượng công việc, hiệu suất;
 - báo cáo, ngân sách và EVM, rủi ro, phát sinh, MS Project, hồ sơ dự án;
 - triển khai prod, sao lưu và khôi phục;
-- lưu trữ hồ sơ dự án (M12).
+- lưu trữ hồ sơ dự án (M12);
+- giao diện cho doanh nghiệp, tổ chức (M13): logo, màu và tên của từng công ty, trang làm việc theo vai trò, hộp "Chờ tôi duyệt", tab dự án theo nhóm, giao diện sáng và tối, đạt WCAG 2.1 AA.
+
+| Trang chủ của quản lý dự án | Rủi ro của một dự án, giao diện tối |
+|---|---|
+| ![Trang Tổng quan: việc quá hạn, chờ duyệt, cảnh báo, dự án của tôi](docs/images/trang-chu.webp) | ![Tab Rủi ro, vấn đề ở giao diện tối, tab dự án theo nhóm](docs/images/rui-ro-giao-dien-toi.webp) |
+| **Tổng quan dự án** | **Gantt: đã làm theo màu công ty, kế hoạch xám, đường găng đỏ** |
+| ![Tổng quan nhà xưởng: sức khỏe, giai đoạn, cảnh báo, tiến độ](docs/images/du-an-tong-quan.webp) | ![Gantt của nhà phố với đường găng và dự báo trễ](docs/images/gantt.webp) |
+
+Trên điện thoại (390 px, cài như ứng dụng, chạy khi mất mạng):
+
+<img src="docs/images/dien-thoai-trang-chu.webp" alt="Trang chủ trên điện thoại" width="260"> <img src="docs/images/dien-thoai-may.webp" alt="Tab Máy trên điện thoại" width="260">
 
 Tiến độ từng phase: [docs/build-log/00-tong-quan-tien-do.md](docs/build-log/00-tong-quan-tien-do.md).
 

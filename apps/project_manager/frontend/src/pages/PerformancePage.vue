@@ -10,6 +10,7 @@ import { api } from "../lib/api.js";
 import { formatDate } from "../lib/format.js";
 import { PERIODS, percent, weekLabel } from "../lib/people.js";
 import { statusLabel } from "../lib/work.js";
+import { vScrollRegion } from "../lib/scrollRegion.js";
 
 // Hiệu suất: finished on time, late, open and late, progress reports, per person, per project, and the productivity of
 // the crews (from the industry layer). Each sees their own; a team leader their team; perf.view_project everyone in
@@ -105,7 +106,7 @@ onMounted(async () => {
               text="Việc được giao (chịu trách nhiệm, thực hiện) xong hoặc trễ trong khoảng này sẽ hiện ở đây." />
 
   <template v-else>
-    <section class="card mb-4 overflow-x-auto" aria-labelledby="pf-people">
+    <section v-scroll-region class="card mb-4 overflow-x-auto" aria-labelledby="pf-people">
       <h2 id="pf-people" class="m-0 px-4 pt-3 text-base font-semibold">Theo người</h2>
       <table class="w-full min-w-[720px] text-sm">
         <thead>
@@ -129,7 +130,7 @@ onMounted(async () => {
       </table>
     </section>
 
-    <section v-if="data.projects.length" class="card mb-4 overflow-x-auto" aria-labelledby="pf-projects">
+    <section v-if="data.projects.length" v-scroll-region class="card mb-4 overflow-x-auto" aria-labelledby="pf-projects">
       <h2 id="pf-projects" class="m-0 px-4 pt-3 text-base font-semibold">Theo dự án</h2>
       <table class="w-full min-w-[560px] text-sm">
         <thead>
@@ -150,7 +151,7 @@ onMounted(async () => {
       </table>
     </section>
 
-    <section v-if="data.crews.length" class="card mb-4 overflow-x-auto" aria-labelledby="pf-crews">
+    <section v-if="data.crews.length" v-scroll-region class="card mb-4 overflow-x-auto" aria-labelledby="pf-crews">
       <h2 id="pf-crews" class="m-0 px-4 pt-3 text-base font-semibold">Năng suất tổ đội</h2>
       <p class="m-0 px-4 text-xs text-ink-muted">Khối lượng nhật ký đã nộp chia cho số công đã xác nhận trên cùng công tác.</p>
       <table class="w-full min-w-[560px] text-sm">

@@ -4,6 +4,7 @@ import EmptyState from "@pm/components/EmptyState.vue";
 import LoadingState from "@pm/components/LoadingState.vue";
 import { toast, toastError } from "@pm/lib/toast.js";
 import { archive, periodText, retentionText, stateClass, FILED, RESTRICTED, WAITING } from "./archive.js";
+import { vScrollRegion } from "@pm/lib/scrollRegion.js";
 
 // Hồ sơ lưu trữ of a project: its files by category, what is still missing, "Cập nhật hồ sơ" for the manager, "Nộp lưu"
 // for the company's archivist. A file opens on its own page (/pm/luu-tru/<file>).
@@ -87,7 +88,7 @@ onMounted(load);
 
     <EmptyState v-if="!data.files.length" icon="archive" title="Chưa có hồ sơ"
                 text="Bấm Cập nhật hồ sơ: tài liệu đã duyệt, biểu mẫu đã duyệt và ảnh hiện trường được xếp vào hồ sơ theo danh mục." />
-    <div v-else class="card overflow-x-auto">
+    <div v-else v-scroll-region class="card overflow-x-auto">
       <table class="w-full min-w-[720px] text-sm">
         <thead><tr class="border-b border-line text-left text-xs text-ink-muted">
           <th class="px-4 py-2">Số hồ sơ</th><th class="px-2">Tiêu đề</th><th class="px-2">Thời gian</th>

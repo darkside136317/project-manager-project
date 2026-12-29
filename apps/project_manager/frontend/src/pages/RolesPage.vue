@@ -9,6 +9,7 @@ import PageHeader from "../components/PageHeader.vue";
 import { api } from "../lib/api.js";
 import { MATRIX_COLUMNS, changedMatrix, checkedCapabilities, describeChanges, editableMatrix, toggleCell, toggleValue } from "../lib/admin.js";
 import { toast } from "../lib/toast.js";
+import { vScrollRegion } from "../lib/scrollRegion.js";
 
 // Permission groups (nhóm quyền): what each group may do with each kind of data, which functions it may use, who holds it.
 // Only administrators reach this screen; the server checks every change again.
@@ -220,7 +221,7 @@ function leave() {
         <p class="m-0 text-sm text-ink-muted">Đánh dấu một quyền bất kỳ thì tự có quyền Xem; bỏ Xem thì mất mọi quyền trên loại dữ liệu đó. "Chỉ của mình": quyền chỉ áp dụng cho bản ghi do chính người đó tạo. "Trường nhạy cảm": được sửa các trường được bảo vệ (ví dụ chi phí).</p>
         <div v-for="section in group.matrix" :key="section.section">
           <h3 class="m-0 mb-2 text-sm font-semibold">{{ section.section }}</h3>
-          <div class="table-wrap rounded-md border border-line">
+          <div v-scroll-region class="table-wrap rounded-md border border-line">
             <table class="data-table">
               <caption class="sr-only">Quyền của {{ group.label }} — {{ section.section }}</caption>
               <thead>

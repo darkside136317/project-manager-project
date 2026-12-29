@@ -5,6 +5,7 @@ import EmptyState from "./EmptyState.vue";
 import Icon from "./Icon.vue";
 import ProgressBar from "./ProgressBar.vue";
 import StatusBadge from "./StatusBadge.vue";
+import { vScrollRegion } from "../lib/scrollRegion.js";
 
 // The app's one table (M13 U4). Columns are typed (lib/table.js); a DocType's list meta still works (MasterList).
 // Header stays in view while the rows scroll; rows may be picked for an action on several at once; a person may hide
@@ -169,7 +170,7 @@ const stickyClass = (index) => (props.stickyFirst && index === 0 ? "is-sticky" :
     </ul>
 
     <!-- desktop: the table -->
-    <div v-else class="table-wrap" :class="{ 'table-scroll': scroll }">
+    <div v-else v-scroll-region class="table-wrap" :class="{ 'table-scroll': scroll }">
       <table class="data-table" :aria-label="label || undefined" :aria-busy="loading">
         <thead>
           <tr>

@@ -243,7 +243,7 @@ watch(() => props.name, load, { immediate: true });
           <h3 id="progress-title" class="m-0 text-sm font-semibold">Tiến độ</h3>
           <span class="text-sm font-semibold">{{ Math.round(task.progress || 0) }}%</span>
         </div>
-        <div class="mt-2 h-2 overflow-hidden rounded-full bg-surface-muted" role="progressbar" :aria-valuenow="Math.round(task.progress || 0)" aria-valuemin="0" aria-valuemax="100">
+        <div class="mt-2 h-2 overflow-hidden rounded-full bg-surface-muted" role="progressbar" aria-label="Tiến độ" :aria-valuenow="Math.round(task.progress || 0)" aria-valuemin="0" aria-valuemax="100">
           <div class="h-full rounded-full bg-primary" :style="{ width: `${Math.min(100, task.progress || 0)}%` }"></div>
         </div>
         <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">

@@ -117,14 +117,15 @@ Mở `https://duan.congty.vn/pm`, đăng nhập `Administrator` bằng `ADMIN_PA
 
 ## 5. Sau khi triển khai
 
-1. **Người dùng, nhóm quyền:** màn Quản trị → Người dùng, Phân quyền. Mỗi người một tài khoản và đặt mật khẩu qua liên kết; không dùng chung tài khoản Administrator.
-2. **Email:** trong Desk (`/desk`) tạo một Email Account gửi đi mặc định (SMTP của công ty). Khi có, cảnh báo và báo cáo gửi theo lịch đi cả qua email; khi chưa có, chỉ có thông báo trong ứng dụng.
-3. **Sao lưu hằng ngày:** thêm vào crontab của máy chủ (chi tiết và cách giữ bản ngoài máy: [SAO_LUU_KHOI_PHUC.md](SAO_LUU_KHOI_PHUC.md)):
+1. **Nhận diện của công ty:** màn Quản trị → Thiết lập hệ thống, mục Nhận diện thương hiệu (tên, logo, màu, biểu tượng ứng dụng, dùng cho trang đăng nhập) và Đầu trang in (kiểu doanh nghiệp hoặc NĐ 30/2020). Ô để trống lấy từ Company của ERPNext (tên, logo, mã số thuế, địa chỉ chính). Khi bật "Dùng logo và tên này ở trang đăng nhập", hệ thống ghi logo và tên vào Website Settings của Frappe.
+2. **Người dùng, nhóm quyền:** màn Quản trị → Người dùng, Phân quyền. Mỗi người một tài khoản và đặt mật khẩu qua liên kết; không dùng chung tài khoản Administrator.
+3. **Email:** trong Desk (`/desk`) tạo một Email Account gửi đi mặc định (SMTP của công ty). Khi có, cảnh báo và báo cáo gửi theo lịch đi cả qua email; khi chưa có, chỉ có thông báo trong ứng dụng.
+4. **Sao lưu hằng ngày:** thêm vào crontab của máy chủ (chi tiết và cách giữ bản ngoài máy: [SAO_LUU_KHOI_PHUC.md](SAO_LUU_KHOI_PHUC.md)):
    ```
    30 1 * * * cd /srv/project-manager-project && scripts/backup.sh --prod >> /var/log/pm-backup.log 2>&1
    ```
-4. **Giám sát:** màn Quản trị → Giám sát hệ thống: tình trạng cơ sở dữ liệu, Redis, Meilisearch, MinIO, hàng đợi.
-5. **Bảo mật đăng nhập** (Desk → System Settings). Mặc định đã có:
+5. **Giám sát:** màn Quản trị → Giám sát hệ thống: tình trạng cơ sở dữ liệu, Redis, Meilisearch, MinIO, hàng đợi.
+6. **Bảo mật đăng nhập** (Desk → System Settings). Mặc định đã có:
    - chính sách mật khẩu (độ mạnh tối thiểu 2);
    - khóa 60 giây sau 10 lần đăng nhập sai;
    - phiên đăng nhập 7 ngày.

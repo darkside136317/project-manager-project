@@ -7,11 +7,19 @@ Kịch bản trình diễn trên dữ liệu mẫu: [HUONG_DAN_THI_DIEM.md](HUON
 ## 1. Bắt đầu
 
 - **Đăng nhập** bằng email và mật khẩu. Người dùng mới nhận liên kết đặt mật khẩu từ quản trị.
-- **Thanh bên** chia ba nhóm:
+- **Trang Tổng quan** (trang chủ) cho biết việc cần làm ngay:
+  - 4 thẻ: Việc quá hạn, Đến hạn tuần này, Chờ tôi duyệt, Cảnh báo; bấm thẻ để mở danh sách;
+  - khối Chờ tôi duyệt (5 mục mới nhất), Việc của tôi 7 ngày tới, Dự án của tôi (sức khỏe, tiến độ so với kế hoạch), Hoạt động gần đây;
+  - giám đốc thấy thêm tổng số dự án Đỏ, Vàng, Xanh; văn thư lưu trữ thấy hàng chờ nộp lưu.
+- **Thanh bên** chia nhóm:
   - Tổng quan: trang chủ, danh mục dự án, báo cáo;
-  - Công việc: việc của tôi, cảnh báo, khối lượng công việc, hiệu suất, dự án;
-  - Danh mục và Quản trị: hiện khi có quyền.
-- **Ô "Đi tới"** (Ctrl K) tìm nhanh màn hình và dự án.
+  - Công việc: việc của tôi, **Chờ tôi duyệt**, cảnh báo, khối lượng công việc, hiệu suất, dự án; số bên cạnh là số mục đang chờ;
+  - Danh mục và Quản trị: hiện khi có quyền;
+  - **Dự án ghim** (tối đa 5, bấm biểu tượng ghim trên đầu trang dự án) và **Gần đây**;
+  - trên máy tính, nút **Thu gọn** ở chân thanh bên chỉ để lại các biểu tượng.
+- **Thanh trên:** đường dẫn (ví dụ Dự án › Nhà xưởng Tân Uyên › Vật tư; bấm để quay lại cấp trên) và ô **"Tìm hoặc đi tới…"** (Ctrl K) tìm nhanh màn hình, dự án, dự án ghim và gần đây.
+- **Menu tài khoản:** giao diện sáng hoặc tối, hiển thị gọn hoặc thoáng, tùy chọn thông báo, đổi mật khẩu.
+- **Trang dự án:** các tab xếp theo nhóm Tổng quan, Kế hoạch, Hiện trường, Kiểm soát, Nhân sự, Hồ sơ, Trao đổi. Bấm một nhóm để mở tab xem gần nhất trong nhóm đó. Trên điện thoại, chọn mục ở ô chọn đầu trang.
 - **Chuông thông báo:** việc được giao, @nhắc tên, cảnh báo, phát sinh chờ duyệt, hồ sơ đã sẵn sàng…
 - **Điện thoại:** mở `/pm` bằng Chrome (Android) hoặc Safari (iPhone) rồi chọn "Thêm vào màn hình chính". Khi mất mạng vẫn ghi được:
   - báo tiến độ, trao đổi, ảnh;
@@ -42,6 +50,10 @@ Ngoài vai trò trong dự án còn có quyền toàn công ty:
 - Việc mới giao cần **Nhận** hoặc **Từ chối** (kèm lý do).
 - Bấm một việc để mở chi tiết: báo tiến độ (kéo thanh %, ghi chú, số công), xem trao đổi, ảnh, biểu mẫu.
 - Việc đã trễ phải chọn **lý do chậm** và **khâu gây chậm** khi báo.
+
+**Chờ tôi duyệt:** mọi thứ đang chờ chính mình quyết định, ở mọi dự án, chia theo loại: công việc chờ duyệt, việc giao chờ nhận, biểu mẫu, phát sinh, phiên bản tài liệu, giai đoạn chờ chuyển; lớp thi công thêm BOQ, nhật ký, chấm công, đề xuất vật tư; lớp lưu trữ thêm hồ sơ chờ nộp lưu.
+- Bấm **Mở** để tới đúng màn hình có nút Duyệt (hay Nhận, Xác nhận, Nộp lưu) và quyết định ở đó.
+- Chỉ những mục mình thật sự quyết định được mới hiện.
 
 **Cảnh báo:** sắp đến hạn, quá hạn, nguy cơ trễ, chậm trên đường găng, chưa nhận việc, không cập nhật, quá tải, vấn đề quá hạn…
 - "Đã biết" dừng leo thang. Cảnh báo tự hết khi điều kiện không còn.
@@ -179,6 +191,13 @@ Danh mục hồ sơ (thời hạn bảo quản, tài liệu nào tự xếp vào
 - **Phân quyền:** nhóm quyền toàn công ty; **vai trò trong dự án** (mỗi vai trò là một bộ quyền, sửa được).
 - **Quy tắc cảnh báo:** bật, tắt, đổi số ngày, người nhận, các bậc leo thang.
 - **Nghỉ phép, năng lực; Nhóm nhân viên; Thiết lập hệ thống.**
+- **Nhận diện thương hiệu** (Thiết lập hệ thống):
+  - tên hiển thị, tên ngắn (dưới biểu tượng trên điện thoại), màu chủ đạo, màu nhấn;
+  - logo, logo cho giao diện tối, biểu tượng ứng dụng (ảnh vuông từ 512 px);
+  - có dùng logo và tên này ở trang đăng nhập hay không;
+  - ô để trống lấy từ thông tin công ty trong ERPNext;
+  - khung xem trước hiện thanh bên, nút và nhãn theo màu đang chọn. Màu quá nhạt được tự làm đậm cho chữ đọc rõ, kèm cảnh báo.
+- **Đầu trang in** (Thiết lập hệ thống): kiểu **Doanh nghiệp** (logo, tên, địa chỉ, điện thoại, mã số thuế) hoặc **Cơ quan nhà nước (NĐ 30/2020)** (cơ quan chủ quản, tên cơ quan, Quốc hiệu, Tiêu ngữ, địa danh và ngày tháng). Dùng cho bản in báo cáo, biểu mẫu và mục lục hồ sơ.
 - **Nhật ký hệ thống:** ai làm gì, khi nào; xuất được, xóa bản cũ có xác nhận.
 - **Giám sát hệ thống:** tình trạng các dịch vụ.
 - **Danh mục** (công việc mẫu, lý do chậm, khâu gây chậm, định mức vật tư, máy, công nhân…) ở nhóm Danh mục của thanh bên.

@@ -30,9 +30,11 @@ async function logout() {
 
 <template>
   <div ref="root" class="relative">
-    <button class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-muted" type="button" :aria-label="`Tài khoản: ${boot.user.full_name}`" :aria-expanded="open" aria-haspopup="menu" @click="open = !open">
-      <span class="grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-semibold text-on-primary">{{ initials(boot.user.full_name) }}</span>
-      <span class="hidden max-w-[160px] truncate text-sm font-medium sm:block">{{ boot.user.full_name }}</span>
+    <!-- named by its words, "Tài khoản: <name>", the name visible from the tablet width (WCAG 2.5.3 label in name) -->
+    <button class="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-muted" type="button" :aria-expanded="open" aria-haspopup="menu" @click="open = !open">
+      <span class="grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-semibold text-on-primary" aria-hidden="true">{{ initials(boot.user.full_name) }}</span>
+      <span class="sr-only">Tài khoản: </span>
+      <span class="sr-only text-sm font-medium sm:not-sr-only sm:block sm:max-w-[160px] sm:truncate">{{ boot.user.full_name }}</span>
       <Icon name="chevron-down" :size="14" class="text-ink-muted" />
     </button>
     <div v-if="open" class="card absolute right-0 z-40 mt-2 w-64 py-1 shadow-pop" role="menu">

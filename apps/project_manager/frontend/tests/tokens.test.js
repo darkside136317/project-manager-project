@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve as joinPath } from "node:path";
 import { describe, expect, it } from "vitest";
+import { palette } from "../src/lib/brand.js";
 import { contrast, parseHex } from "../src/lib/color.js";
 import { applyDensity, defaultDensity, density, initPrefs, theme, toggleDensity } from "../src/lib/prefs.js";
 
@@ -84,6 +85,36 @@ describe("design tokens", () => {
       expect(parseInt(compact[name], 10)).toBeLessThan(parseInt(light[name], 10));
     }
   });
+});
+
+// The same checks with a company's colour over the defaults (M13 U7): the server and lib/brand.js put palette() into
+// --pm-primary, -hover, -soft and -on-primary; everything that follows the brand (active sidebar item, focus ring,
+// chart "work done") must stay readable whatever colour a company picks.
+const BRANDS = ["#1d4ed8", "#0f766e", "#facc15", "#dc2626", "#7c3aed", "#f5f5f5", "#111111", "#22c55e", "#0ea5e9", "#ff69b4"];
+
+describe("design tokens under a company colour", () => {
+  for (const colour of BRANDS) {
+    const { light: l, dark: d } = palette(colour);
+    const branded = {
+      light: { ...themes.light, primary: l.primary, "primary-hover": l.hover, "primary-soft": l.soft, "on-primary": l.on, focus: l.primary },
+      dark: { ...themes.dark, primary: d.primary, "primary-hover": d.hover, "primary-soft": d.soft, "on-primary": d.on, focus: d.primary },
+    };
+    for (const [name, tokens] of Object.entries(branded)) {
+      it(`${colour}, ${name} theme: text pairs 4.5:1, focus ring and chart 3:1`, () => {
+        const pairs = [...TEXT_ON.flatMap(([texts, grounds]) => texts.flatMap((t) => grounds.map((g) => [t, g]))), ...PAIRS];
+        for (const [text, ground] of pairs) {
+          expect(contrast(resolve(tokens, text), resolve(tokens, ground)), `${text} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+        }
+        for (const ground of ["surface", "background"]) {
+          expect(contrast(resolve(tokens, "focus"), resolve(tokens, ground)), `focus on ${ground}`).toBeGreaterThanOrEqual(3);
+        }
+        for (const ground of ["surface", "surface-muted"]) {
+          expect(contrast(resolve(tokens, "chart-actual"), resolve(tokens, ground)), `chart-actual on ${ground}`).toBeGreaterThanOrEqual(3);
+        }
+        expect(resolve(tokens, "chart-actual")).not.toBe(resolve(tokens, "chart-critical"));
+      });
+    }
+  }
 });
 
 describe("contrast", () => {

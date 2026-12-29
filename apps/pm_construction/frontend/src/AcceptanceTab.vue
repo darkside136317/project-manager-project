@@ -9,6 +9,7 @@ import { formatDate } from "@pm/lib/format.js";
 import { formStateBadge } from "@pm/lib/forms.js";
 import { toast } from "@pm/lib/toast.js";
 import { construction, moneyText, percentText, qtyText, share } from "./construction.js";
+import { vScrollRegion } from "@pm/lib/scrollRegion.js";
 
 // Nghiệm thu: each work item's planned, done and accepted quantities, what is done but not yet accepted, and the
 // acceptance records (forms of the core). A record is started here and filled, signed and approved on the form's page.
@@ -66,7 +67,7 @@ onMounted(load);
         <label class="ml-auto flex items-center gap-1.5 text-sm"><input v-model="onlyWaiting" type="checkbox" /> Chỉ việc đã làm, chưa nghiệm thu</label>
       </div>
       <EmptyState v-if="!data.works.length" icon="sheet" title="Chưa có công tác có khối lượng" text="Nhập và duyệt BOQ ở tab BOQ trước." />
-      <div v-else class="overflow-x-auto rounded-lg border border-line">
+      <div v-else v-scroll-region class="overflow-x-auto rounded-lg border border-line">
         <table class="w-full min-w-[720px] text-sm">
           <thead class="bg-surface-muted text-left text-xs text-ink-muted">
             <tr><th class="px-2 py-2">Công tác</th><th class="px-2 text-right">Thiết kế</th><th class="px-2 text-right">Đã làm</th><th class="px-2 text-right">Đã nghiệm thu</th><th class="px-2 text-right">Chờ nghiệm thu</th><th class="px-2"></th></tr>

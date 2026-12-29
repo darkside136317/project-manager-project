@@ -79,7 +79,7 @@ onMounted(load);
       <span v-for="name in WEEKDAYS" :key="name" class="py-1.5">{{ name }}</span>
     </div>
     <div v-for="week in weeks" :key="week[0]" class="grid grid-cols-7 border-b border-line last:border-b-0">
-      <div v-for="iso in week" :key="iso" class="min-h-24 border-r border-line p-1 last:border-r-0" :class="{ 'bg-surface-muted': off.has(iso), 'opacity-50': !iso.startsWith(prefix) }">
+      <div v-for="iso in week" :key="iso" class="min-h-24 border-r border-line p-1 last:border-r-0" :class="{ 'bg-surface-muted': off.has(iso), 'bg-background': !iso.startsWith(prefix) && !off.has(iso) }" :data-outside="!iso.startsWith(prefix) || null">
         <p class="m-0 text-right text-xs" :class="iso === today ? 'font-bold text-danger' : 'text-ink-muted'">{{ Number(iso.slice(8)) }}</p>
         <button v-for="task in onDay(iso).slice(0, PER_DAY)" :key="task.name" class="mb-0.5 block w-full truncate rounded px-1 py-0.5 text-left text-xs" :class="chipTone(task)" type="button" :title="`${task.pm_wbs_code} ${task.subject}`" @click="openTask(task.name)">
           <Icon v-if="task.milestone" name="flag" :size="10" class="inline" /> {{ task.subject }}

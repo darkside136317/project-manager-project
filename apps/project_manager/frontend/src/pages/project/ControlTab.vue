@@ -11,6 +11,7 @@ import { ISSUE_STATES, PRIORITIES, RESPONSES, RISK_CATEGORIES, RISK_STATES, cell
   stateBadge } from "../../lib/control.js";
 import { formatDate } from "../../lib/format.js";
 import { toast } from "../../lib/toast.js";
+import { vScrollRegion } from "../../lib/scrollRegion.js";
 
 // Rủi ro, vấn đề: the 5 × 5 matrix of the open risks, the risk register (who handles each, how, by when), and the
 // issues to solve. A risk that happened becomes an issue. Seen by those who see the whole project.
@@ -111,7 +112,7 @@ onMounted(load);
         <p class="m-0 mt-1 text-xs text-ink-muted">Dọc: ảnh hưởng · Ngang: khả năng xảy ra</p>
       </section>
 
-      <section class="card overflow-x-auto p-4" aria-labelledby="risk-list">
+      <section v-scroll-region class="card overflow-x-auto p-4" aria-labelledby="risk-list">
         <div class="mb-2 flex flex-wrap items-center gap-2">
           <h2 id="risk-list" class="m-0 min-w-40 flex-1 text-sm font-semibold">Sổ rủi ro</h2>
           <label class="flex items-center gap-2 text-sm"><input v-model="showClosed" type="checkbox" /> Hiện cả mục đã đóng</label>
@@ -138,7 +139,7 @@ onMounted(load);
       </section>
     </div>
 
-    <section class="card overflow-x-auto p-4" aria-labelledby="issue-list">
+    <section v-scroll-region class="card overflow-x-auto p-4" aria-labelledby="issue-list">
       <div class="mb-2 flex flex-wrap items-center gap-2">
         <h2 id="issue-list" class="m-0 min-w-40 flex-1 text-sm font-semibold">Vấn đề cần xử lý</h2>
         <button v-if="can.risk" class="btn" type="button" @click="editIssue()"><Icon name="plus" :size="16" /> Ghi vấn đề</button>

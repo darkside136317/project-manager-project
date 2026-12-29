@@ -11,6 +11,7 @@ import { cleanLogFilters, latestPurgeDate, logDownloadUrl, prettyJson, purgeConf
 import { formatDate, formatDateTime, formatNumber } from "../lib/format.js";
 import { toast } from "../lib/toast.js";
 import { doctypeLabels } from "../lib/labels.js";
+import { vScrollRegion } from "../lib/scrollRegion.js";
 
 // The system log: search and filter, read an entry, download the result, and the guarded clean-up of old entries.
 const options = ref({ activity_types: [], users: [], doctypes: [] });
@@ -146,7 +147,7 @@ const toggleType = (type) => {
       <div><dt class="text-ink-muted">Người dùng</dt><dd class="m-0 font-medium">{{ entry.user }} <span class="text-ink-muted">{{ entry.ip_address }}</span></dd></div>
       <div><dt class="text-ink-muted">Đối tượng</dt><dd class="m-0 font-medium">{{ entry.reference_doctype }} {{ entry.reference_name }}</dd></div>
       <div><dt class="text-ink-muted">Nội dung</dt><dd class="m-0 whitespace-pre-wrap">{{ entry.description }}</dd></div>
-      <div v-if="entry.data_json"><dt class="text-ink-muted">Dữ liệu kèm theo</dt><dd class="m-0"><pre class="m-0 max-h-80 overflow-auto rounded-md bg-surface-muted p-3 text-xs">{{ prettyJson(entry.data_json) }}</pre></dd></div>
+      <div v-if="entry.data_json"><dt class="text-ink-muted">Dữ liệu kèm theo</dt><dd class="m-0"><pre v-scroll-region="'Dữ liệu kèm theo'" class="m-0 max-h-80 overflow-auto rounded-md bg-surface-muted p-3 text-xs">{{ prettyJson(entry.data_json) }}</pre></dd></div>
     </dl>
   </Drawer>
 

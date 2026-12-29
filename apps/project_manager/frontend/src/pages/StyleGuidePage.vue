@@ -7,6 +7,7 @@ import ProgressBar from "../components/ProgressBar.vue";
 import SCurve from "../components/SCurve.vue";
 import StatusBadge from "../components/StatusBadge.vue";
 import { density, theme, toggleDensity, toggleTheme } from "../lib/prefs.js";
+import { vScrollRegion } from "../lib/scrollRegion.js";
 
 // /pm/_mau-giao-dien: every building block of the design system on one page, for administrators only (not in the
 // sidebar). Used to check a theme, a density or a company's colour at a glance and to take comparison screenshots.
@@ -113,7 +114,7 @@ const chartSwatches = [["chart-actual", "Đã làm"], ["chart-plan", "Kế hoạ
 
     <section class="card" aria-labelledby="sg-table">
       <h2 id="sg-table" class="section-title card-body pb-0">Bảng</h2>
-      <div class="table-wrap mt-3">
+      <div v-scroll-region class="table-wrap mt-3">
         <table class="data-table">
           <thead><tr><th>Mã</th><th>Dự án</th><th>Trạng thái</th><th>Sức khỏe</th><th>Tiến độ</th><th class="num">Ngân sách</th></tr></thead>
           <tbody>

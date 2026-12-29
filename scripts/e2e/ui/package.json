@@ -8,6 +8,7 @@
     "forms": "node forms_flow.mjs"
   },
   "dependencies": {
+    "axe-core": "4.14.1",
     "playwright-core": "1.63.0"
   }
 }

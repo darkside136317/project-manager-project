@@ -286,3 +286,27 @@ Nộp lưu và kiểm toàn vẹn chủ yếu tốn thời gian ở việc lấy
 | Mục lục văn bản của hồ sơ 5.000 tài liệu, trang 1 | 14 ms |
 
 Phép tìm quét trích yếu của mọi tài liệu bằng `LIKE`. Ở 1,5 triệu tài liệu vẫn dưới 1 giây; nhiều hơn nữa thì nên đưa vào Meilisearch như trao đổi và tài liệu.
+
+## M13 — Kích thước giao diện (2026-12-29)
+
+Giao diện `/pm` là một SPA Vue. Kích thước lần tải đầu quyết định thời gian mở trên điện thoại ở mạng yếu; lần sau tệp đã nằm trong bộ nhớ của service worker.
+
+**Tải lười (U7):** các trang ít người mở hằng ngày được tách thành tệp riêng, chỉ tải khi mở lần đầu: quản trị (người dùng, phân quyền, nhật ký, giám sát), báo cáo, mẫu biểu mẫu, hiệu suất, khối lượng công việc, danh mục dự án, trang mẫu giao diện. Các màn hình dùng ở công trường (trang chủ, việc của tôi, chờ duyệt, dự án và mọi tab, công việc, biểu mẫu, hàng đợi gửi) vẫn nằm trong tệp chính để mở được khi mất mạng. Mở một trang tải lười lúc mất mạng mà chưa từng mở thì ứng dụng báo "Màn hình này cần mạng để mở lần đầu". Nếu tệp cũ đã bị thay bởi bản build mới, ứng dụng tự tải lại trang đó một lần.
+
+| Tệp | Trước U7 | Sau U7 |
+|---|---|---|
+| JS chính | 809 KB (241 KB gzip) | 702 KB (212 KB gzip) |
+| CSS chính | 44 KB (10 KB gzip) | 44 KB (10 KB gzip) |
+| Font Inter (latin + tiếng Việt) | 57 KB | 57 KB |
+| 12 trang tải lười | 1 trang (8 KB) | 3–17 KB mỗi trang, tổng 115 KB |
+
+**Ngân sách** (`scripts/ci/check_bundle.py`, chạy trong CI sau `npm run build`; vượt thì CI đỏ):
+
+| Tệp | Ngân sách |
+|---|---|
+| JS chính | 780 KB, 235 KB gzip |
+| CSS chính | 60 KB, 14 KB gzip |
+| Font | 80 KB |
+| Mỗi trang tải lười, mỗi tệp dùng chung giữa chúng | 60 KB, 20 KB gzip |
+
+Khi vượt: chuyển một trang ít dùng sang tải lười (`page` trong `src/router.js`), hoặc nâng ngân sách ở đây và trong script kèm lý do.

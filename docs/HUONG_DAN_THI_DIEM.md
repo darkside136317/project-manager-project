@@ -229,37 +229,41 @@ Kịch bản `scripts/e2e/ui/archive_flow.mjs` chạy các bước 1–3. Dựng
 
 ## 3. Đưa một công trình thật vào
 
-1. **Người dùng và nhóm quyền** (Quản trị → Người dùng): tạo tài khoản; gán nhóm "Nhân viên"; giám đốc dùng nhóm có quyền xem mọi dự án.
-2. **Dự án** (Dự án → Tạo dự án): tên, mã, ngày bắt đầu, ngày kết thúc hợp đồng; chọn quản lý dự án.
-3. **Thành viên** (tab Thành viên): quản lý dự án, chỉ huy trưởng, kỹ sư, tổ trưởng. Vai trò quyết định ai thấy gì và ai nhận cảnh báo theo vai trò.
-4. **BOQ** (tab BOQ):
+1. **Nhận diện của công ty** (Quản trị → Thiết lập hệ thống, mục Nhận diện thương hiệu và Đầu trang in):
+   - tải logo, chọn màu chủ đạo, đặt tên hiển thị; để trống thì lấy từ thông tin công ty trong ERPNext;
+   - chọn kiểu đầu trang in: Doanh nghiệp, hoặc Cơ quan nhà nước (NĐ 30/2020) với cơ quan chủ quản và địa danh;
+   - mở lại trang đăng nhập và một bản in báo cáo để kiểm tra.
+2. **Người dùng và nhóm quyền** (Quản trị → Người dùng): tạo tài khoản; gán nhóm "Nhân viên"; giám đốc dùng nhóm có quyền xem mọi dự án.
+3. **Dự án** (Dự án → Tạo dự án): tên, mã, ngày bắt đầu, ngày kết thúc hợp đồng; chọn quản lý dự án.
+4. **Thành viên** (tab Thành viên): quản lý dự án, chỉ huy trưởng, kỹ sư, tổ trưởng. Vai trò quyết định ai thấy gì và ai nhận cảnh báo theo vai trò.
+5. **BOQ** (tab BOQ):
    - nhập tệp Excel dự toán, xem trước, rồi duyệt;
    - hệ thống sinh cây hạng mục và công tác, và đổi cách tính tiến độ thành "Theo giá trị dự toán".
-5. **Lịch** (tab Gantt hoặc Công việc):
+6. **Lịch** (tab Gantt hoặc Công việc):
    - đặt ngày cho công tác, vì BOQ không có ngày;
    - nối các công tác bằng phụ thuộc để có đường găng và dự báo đúng;
    - chụp baseline khi kế hoạch được chốt.
-6. **Giao việc** (tab Công việc, hoặc chi tiết một công việc):
+7. **Giao việc** (tab Công việc, hoặc chi tiết một công việc):
    - mỗi công tác có đúng một người chịu trách nhiệm chính, thêm người thực hiện nếu cần;
    - người nhận phải bấm "Nhận việc"; quá 2 ngày chưa nhận thì có cảnh báo.
-7. **Chế độ chuyển giai đoạn** (Tổng quan → ô "Giai đoạn", ô chọn "Chuyển giai đoạn" dưới mỗi hạng mục cấp 1; cần quyền lập kế hoạch):
+8. **Chế độ chuyển giai đoạn** (Tổng quan → ô "Giai đoạn", ô chọn "Chuyển giai đoạn" dưới mỗi hạng mục cấp 1; cần quyền lập kế hoạch):
    - mặc định là Thủ công: quản lý dự án bấm chuyển khi sẵn sàng;
    - Tự động: chuyển ngay khi việc xong và mọi công tác đã nghiệm thu đủ; đổi sang Tự động lúc giai đoạn đã đủ điều kiện thì nó chuyển luôn;
    - Cần duyệt: đủ điều kiện thì quản lý dự án được báo và bấm "Duyệt chuyển giai đoạn".
-8. **Vật tư:**
+9. **Vật tư:**
    - thêm thủ kho vào dự án với vai trò "Thủ kho" (được gán vai trò Stock User của ERPNext); bấm "Lập kho công trường" ở tab Vật tư;
    - vật tư (Item) tạo trong Desk của ERPNext, nhóm "Vật tư xây dựng";
    - định mức ở Danh mục → Định mức vật tư: mỗi mã hiệu của BOQ một định mức, gồm vật tư, hao phí cho một đơn vị và % hao hụt;
    - bấm "Tính lại kế hoạch" ở tab Vật tư sau khi nhập hoặc sửa định mức (duyệt BOQ cũng tự tính);
    - hàng về: thủ kho "Nhập kho" kèm đơn giá, hoặc phòng mua hàng lập PO, PR trong Desk về kho công trường.
-9. **Máy và tổ đội:**
+10. **Máy và tổ đội:**
    - máy ở Danh mục → Máy thi công: máy sở hữu chọn tài sản ERPNext tương ứng, máy thuê chọn đơn vị cho thuê; đơn giá ca, định mức nhiên liệu;
    - tổ đội ở Danh mục → Đội, tổ (loại "Tổ đội", tổ trưởng); công nhân ở Danh mục → Công nhân (tổ, nghề, đơn giá công).
-10. **Hằng ngày:**
+11. **Hằng ngày:**
    - kỹ sư ghi nhật ký kèm khối lượng (được cả khi mất mạng); chỉ huy trưởng xác nhận;
    - kỹ sư đề xuất vật tư, ghi ca máy; tổ trưởng chấm công; thủ kho cấp phát; chỉ huy trưởng xác nhận chấm công;
    - khi công tác xong, lập biên bản nghiệm thu công việc, rồi duyệt.
-11. **Lưu trữ hồ sơ:**
+12. **Lưu trữ hồ sơ:**
    - tạo tài khoản cho văn thư lưu trữ của công ty, gán nhóm quyền "Lưu trữ"; người này không cần là thành viên dự án;
    - xác nhận Danh mục → Danh mục hồ sơ: các danh mục, danh mục nào bắt buộc, thời hạn bảo quản. Thời hạn mặc định là đề xuất (hồ sơ hoàn thành công trình để 10 năm), doanh nghiệp cần đối chiếu quy định hiện hành;
    - ghi Danh mục → Kho lưu trữ: kho, phòng, giá, hộp đang dùng để bản giấy;

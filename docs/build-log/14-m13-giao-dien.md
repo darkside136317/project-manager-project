@@ -32,8 +32,8 @@ Các giai đoạn:
 | U3 | Khung và điều hướng: breadcrumb, thanh bên thu gọn, dự án ghim, nhóm tab (D24) | ✅ Xong (d64126e) |
 | U4 | `DataTable` v2, thanh lọc chung, form và drawer | ✅ Xong (5156cc3) |
 | U5 | Trang làm việc theo vai trò, hộp "Chờ tôi duyệt" (D23) | ✅ Xong (a86ac36) |
-| U6 | Rà từng màn hình, màu biểu đồ | ✅ Xong |
-| U7 | Tiếp cận (axe), tải lười, tài liệu | ⏳ |
+| U6 | Rà từng màn hình, màu biểu đồ | ✅ Xong (a97767b) |
+| U7 | Tiếp cận (axe), tải lười, tài liệu | ✅ Xong |
 
 **Ràng buộc chung cho mọi giai đoạn:**
 - Không đổi URL hay slug tab.
@@ -628,3 +628,73 @@ Chụp trước và sau ở 1366 px, 390 px, sáng và tối: 22 tab của dự 
 - **ruff, `check_repo.py`:** sạch.
 - **E2E:** dựng lại ba demo rồi chạy 13 kịch bản, tất cả đạt: `ui_tour` 87/87, `shell_flow` 30, `brand_flow` 21, `forms_flow` 19, `schedule_flow` 28, `discussion_flow` 27, `people_flow` 40, `construction_flow` 20, `site_flow` 33, `control_flow` 37, `pilot_flow` 23, `archive_flow` 31, `home_flow` 36.
 - **Ảnh:** như mục 13. Màu thương hiệu của site dev được đặt về mặc định để chụp, rồi trả lại màu của công ty mẫu.
+
+## 15. U7 — Tiếp cận, hiệu năng, tài liệu
+
+### Kiểm tra tiếp cận bằng axe (`scripts/e2e/ui/audit.mjs`, mới)
+
+- Chạy axe-core 4.14.1 (thêm vào `scripts/e2e/ui/package.json`, giấy phép MPL-2.0, chỉ dùng để kiểm thử) với các quy tắc WCAG 2.1 mức A và AA trên 46 màn hình:
+  - 10 trang chung: trang chủ, việc của tôi, chờ duyệt, cảnh báo, danh mục dự án, khối lượng, hiệu suất, báo cáo và một báo cáo, dự án;
+  - 22 tab của dự án nhà xưởng;
+  - chi tiết công việc, mẫu biểu mẫu, hàng đợi gửi, một danh mục, 5 trang quản trị, lưu trữ và một hồ sơ, trang mẫu giao diện, trang 404.
+- Mỗi màn hình chạy ở 5 tổ hợp: sáng và tối trên máy tính 1366 px; sáng và tối trên điện thoại 390 px; máy tính phóng to 200 % (683 px, chỉ kiểm bố cục).
+- **Không đạt khi:**
+  - axe báo lỗi mức nghiêm trọng (serious) hoặc nguy hiểm (critical);
+  - màn hình cuộn ngang ở điện thoại hoặc khi phóng to 200 %;
+  - bấm Tab mà không thấy viền ở ô đang chọn (8 điểm dừng đầu của mỗi màn hình);
+  - trang có lỗi console.
+
+  Lỗi mức vừa và nhẹ được liệt kê, không làm kịch bản đỏ.
+- Báo cáo ở `out/audit/report.json`, ảnh ở `out/audit/<tổ hợp>/`. Chạy một phần bằng `SCREENS=gantt,rui-ro` hoặc `COMBOS=dark-phone`.
+
+### Các lỗi axe tìm ra và cách sửa
+
+| Quy tắc axe | Ở đâu | Sửa |
+|---|---|---|
+| `label-content-name-mismatch` (tên đọc khác chữ hiện) | Ô tìm trên thanh trên, nút tài khoản (mọi màn hình); ô của Khối lượng công việc | Ô tìm bỏ `aria-label`, dùng chữ hiện và `aria-keyshortcuts="Control+K"`. Nút tài khoản bỏ `aria-label`, tên lấy từ chữ "Tài khoản:" ẩn và tên người; chữ viết tắt trong ảnh đại diện ẩn với trình đọc. Ô khối lượng đọc "Tên, tuần …: mức, 33% 5/6 ngày công" từ chữ ẩn và chữ hiện |
+| `color-contrast` | Dòng "5/6" mờ trong ô khối lượng (3,47:1); ngày ngoài tháng ở tab Lịch (2,17:1) | Bỏ `opacity` làm mờ chữ; ngày ngoài tháng phân biệt bằng nền xám thay cho làm mờ cả ô |
+| `button-name` (nút không có tên) | Nút tìm trong tab Trao đổi; nút Chụp ảnh, Chọn ảnh, Vị trí của khung viết trên điện thoại | Thêm tên; chữ của nút ẩn bằng `sr-only` trên điện thoại thay cho `hidden` |
+| `aria-progressbar-name` | Thanh tiến độ ở chi tiết công việc | Thêm `aria-label="Tiến độ"` |
+| `scrollable-region-focusable` (vùng cuộn không tới được bằng phím) | Các cột Kanban; bảng rộng trên điện thoại (Ai làm gì, Phân quyền, Hiệu suất, trang mẫu) | Directive mới `v-scroll-region` (`lib/scrollRegion.js`): hộp nào đang cuộn thật thì nhận Tab và có tên ("Bảng, cuộn để xem thêm" hoặc tên riêng); vừa khung thì bỏ, nên không thêm điểm dừng thừa trên màn rộng. Gắn cho 19 hộp: `DataTable`, bảng nhập, Baseline, Ai làm gì, Phân quyền, Khối lượng, Hiệu suất, Rủi ro và Vấn đề, Kanban, BOQ, Nghiệm thu, Lưu trữ, nhật ký hệ thống |
+
+Viền khi chọn bằng phím Tab đã đạt ngay lần chạy đầu ở mọi màn hình (token `--pm-focus` từ U1).
+
+### Độ tương phản dưới màu của công ty (`tests/tokens.test.js`)
+
+Thêm 20 test: với 10 màu mẫu (xanh mặc định, xanh ngọc của công ty mẫu, vàng, đỏ, tím, gần trắng, gần đen, xanh lá, xanh trời, hồng), ở cả hai giao diện, đặt `palette()` lên token rồi kiểm lại mọi cặp chữ/nền (4,5:1), viền chọn (3:1 trên nền thẻ và nền trang) và màu "đã làm" của biểu đồ (3:1 trên thẻ). Đạt hết, vì `palette()` tự làm đậm hoặc làm sáng màu công ty.
+
+Giới hạn: công ty chọn màu đỏ thì "đã làm" trên Gantt gần màu đường găng. Thanh găng vẫn có viền đỏ riêng, và có bộ lọc "Chỉ đường găng".
+
+### Tải lười và ngân sách kích thước
+
+- `router.js`: 11 trang ít dùng tải khi mở lần đầu (quản trị, báo cáo, mẫu biểu mẫu, hiệu suất, khối lượng, danh mục dự án), thêm vào trang mẫu giao diện đã tải lười từ U1. Màn hình dùng ở công trường giữ trong tệp chính để mở được khi mất mạng, vì service worker chỉ giữ tệp đã từng tải.
+- `chunkFailed()`: tải một trang lười thất bại thì, khi mất mạng, báo "Màn hình này cần mạng để mở lần đầu"; khi có mạng (bản build mới đã thay tệp cũ), tải lại trang đó một lần.
+- JS chính từ 809 KB (241 KB gzip) xuống 702 KB (212 KB gzip).
+- `scripts/ci/check_bundle.py` (mới) kiểm ngân sách, chạy trong CI ngay sau `npm run build`: JS chính 780 KB / 235 KB gzip, CSS 60 KB, font 80 KB, mỗi trang lười 60 KB. Số đo và ngân sách ghi ở `docs/HIEU_NANG.md`.
+
+### Tài liệu
+
+- **README:** trạng thái M0–M13, ảnh mới ở `docs/images/` (WebP, 30–64 KB mỗi ảnh): trang chủ của quản lý dự án, tab Rủi ro ở giao diện tối, Tổng quan dự án, Gantt, hai ảnh điện thoại.
+- **HUONG_DAN_SU_DUNG:** trang chủ mới, thanh bên (Chờ tôi duyệt, dự án ghim, thu gọn), thanh trên, menu tài khoản, nhóm tab dự án; mục Chờ tôi duyệt ở "Hằng ngày"; Nhận diện thương hiệu và Đầu trang in ở "Quản trị".
+- **HUONG_DAN_THI_DIEM:** bước 1 mới khi đưa công trình thật vào: đặt nhận diện và kiểu đầu trang in.
+- **KICH_BAN_DEMO:** phần mở đầu tả trang chủ mới, thương hiệu, nhóm tab, ghim; chỉ huy trưởng duyệt biểu mẫu từ Chờ tôi duyệt; quản trị thử đổi màu, đầu trang in.
+- **DANH_SACH_CHUC_NANG:** phân hệ 1 thêm trang chủ theo vai trò, Chờ tôi duyệt, nhóm tab, sáng/tối, thương hiệu, WCAG 2.1 AA; phân hệ 18 thêm nhận diện và đầu trang in.
+- **DEPLOYMENT:** bước 1 sau khi triển khai: nhận diện của công ty.
+- **DEV_WORKFLOW:** `audit.mjs`. **HIEU_NANG:** mục M13.
+
+### Lệch so với kế hoạch
+
+- **Dùng `axe-core` trực tiếp** (nạp `axe.min.js` vào trang) thay cho `@axe-core/playwright`: bộ kịch bản chỉ có `playwright-core`, gói bọc kia không cần thêm.
+- **Phóng to 200 %** được kiểm bằng khung 683 px (1366 px chia 2), chỉ kiểm bố cục và cuộn ngang; axe đã chạy ở 1366 px và 390 px.
+- **Kiểm chế độ offline:** không chạy lại thử riêng; màn hình công trường vẫn trong tệp chính, các kịch bản có bước mất mạng (`discussion_flow`, `construction_flow`, `site_flow`) đều đạt.
+
+## 16. Kiểm tra U7
+
+- **Audit axe** (`audit.mjs`, dữ liệu demo vừa dựng lại, sau 13 kịch bản): 371 kiểm tra đạt, 0 không đạt. `report.json` rỗng: không còn phát hiện nào của axe, kể cả mức vừa và nhẹ, trên 46 màn hình × 4 tổ hợp. Không màn hình nào cuộn ngang ở 390 px và ở 200 %. Viền Tab thấy được ở mọi màn hình máy tính. Lần chạy đầu (chỉ sáng, máy tính) có 45 màn hình không đạt, lần hai 100 kiểm tra không đạt trên 5 tổ hợp. Lần ba còn trang Khối lượng cuộn ngang trên điện thoại: chữ ẩn mới thêm (`sr-only`, định vị tuyệt đối) thoát khỏi hộp cuộn không có `position: relative`; đã sửa.
+- **vitest:** 26 file, 403 test.
+  - File mới `tests/access.test.js` (7 test): trang tải lười và trang giữ trong tệp chính; `chunkFailed` khi mất mạng, khi có bản build mới (tải lại một lần, không lặp), với lỗi khác; `v-scroll-region` bật khi hộp cuộn, tắt khi vừa, giữ tên sẵn có, nhận tên riêng.
+  - `tests/tokens.test.js` thêm 20 test với 10 màu công ty mẫu.
+- **Python:** lõi 360 + 21, `pm_construction` 62, `pm_archive` 22, đều đạt. U7 không đổi server.
+- **ruff, `check_repo.py`, `check_bundle.py`:** sạch; JS chính 702 KB / 212 KB gzip trong ngân sách 780 / 235 KB.
+- **E2E:** dựng lại ba demo rồi chạy 13 kịch bản, tất cả đạt: `ui_tour` 87/87, `shell_flow` 30, `brand_flow` 21, `forms_flow` 19, `schedule_flow` 28, `discussion_flow` 27, `people_flow` 40, `construction_flow` 20, `site_flow` 33, `control_flow` 37, `pilot_flow` 23, `archive_flow` 31, `home_flow` 36. Nút tài khoản vẫn được tìm thấy theo tên "Tài khoản: …" (`shell_flow`, `pilot_flow`).
+- **Ảnh README** chụp với tài khoản quản lý dự án mẫu, để không lẫn các dự án "E2E …" do kịch bản để lại.

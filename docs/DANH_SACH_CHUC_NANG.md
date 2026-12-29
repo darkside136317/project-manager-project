@@ -1,6 +1,6 @@
 # Danh sách tính năng phần mềm quản lý dự án
 
-Project Manager trên Frappe/ERPNext v16, bản hoàn thành giai đoạn M0–M12, tháng 11/2026.
+Project Manager trên Frappe/ERPNext v16, bản hoàn thành giai đoạn M0–M13, tháng 12/2026.
 
 Phần mềm gồm ba ứng dụng: lõi quản lý dự án dùng chung cho mọi ngành; lớp thi công xây dựng; lớp lưu trữ hồ sơ dự án. Phân hệ ghi “(lớp thi công)” hoặc “(lớp lưu trữ)” chỉ có khi cài lớp đó. Người dùng làm việc trên trình duyệt tại địa chỉ /pm, trên máy tính và điện thoại.
 
@@ -9,8 +9,14 @@ Phần mềm gồm ba ứng dụng: lõi quản lý dự án dùng chung cho m�
 Cung cấp giao diện làm việc trên trình duyệt cho người dùng nội bộ, dùng được trên máy tính và điện thoại.
 
 - Đăng nhập bằng email và mật khẩu; đổi mật khẩu; người dùng mới đặt mật khẩu qua liên kết do quản trị gửi;
-- Thanh bên chia nhóm Tổng quan, Công việc, Danh mục, Quản trị; mỗi người chỉ thấy mục mình có quyền;
-- Trang chủ; ô “Đi tới” (Ctrl K) tìm nhanh màn hình và dự án;
+- Trang chủ theo vai trò: việc quá hạn, đến hạn tuần này, chờ duyệt, cảnh báo; việc của tôi 7 ngày tới; dự án của tôi kèm sức khỏe; hoạt động gần đây gộp theo người và loại; giám đốc thấy tổng Đỏ, Vàng, Xanh, văn thư lưu trữ thấy hàng chờ nộp lưu;
+- Hộp “Chờ tôi duyệt” gom mọi việc chờ người dùng quyết định ở mọi dự án (công việc, việc giao chờ nhận, biểu mẫu, phát sinh, tài liệu, giai đoạn; BOQ, nhật ký, chấm công, đề xuất vật tư của lớp thi công; hồ sơ chờ nộp lưu của lớp lưu trữ); chỉ liệt kê mục người đó duyệt được, dẫn tới đúng màn hình có nút duyệt;
+- Thanh bên chia nhóm Tổng quan, Công việc, Danh mục, Quản trị, có số đếm việc chờ; dự án ghim và dự án gần đây; thu gọn thành dải biểu tượng; mỗi người chỉ thấy mục mình có quyền;
+- Đường dẫn (breadcrumb) trên thanh trên; ô “Tìm hoặc đi tới” (Ctrl K) tìm nhanh màn hình, dự án, dự án ghim và gần đây;
+- Tab dự án xếp theo nhóm (Kế hoạch, Hiện trường, Kiểm soát, Nhân sự, Hồ sơ…); trên điện thoại chọn mục bằng một ô chọn;
+- Giao diện sáng hoặc tối, hiển thị gọn hoặc thoáng, theo lựa chọn của từng người; bảng thống nhất có đầu bảng dính, ẩn hiện cột, lưu bộ lọc thành chế độ xem, tự chuyển thành thẻ trên điện thoại;
+- Mang nhận diện của từng công ty: tên, logo, màu chủ đạo trên giao diện, biểu tượng ứng dụng điện thoại và trang đăng nhập;
+- Đạt chuẩn tiếp cận WCAG 2.1 mức AA: chữ đủ tương phản ở cả hai giao diện và với mọi màu công ty chọn, dùng được bằng bàn phím, đọc được bằng trình đọc màn hình, phóng to 200 % không mất nội dung;
 - Chuông thông báo: việc được giao, @nhắc tên, cảnh báo, phát sinh chờ duyệt, hồ sơ đã sẵn sàng;
 - Màn hình đang mở tự cập nhật khi người khác trao đổi hoặc cập nhật (thời gian thực);
 - Cài lên màn hình chính điện thoại như một ứng dụng; giao diện không cuộn ngang trên màn hình 390 px;
@@ -216,6 +222,8 @@ Cung cấp công cụ quản trị, cấu hình và giám sát vận hành hệ 
 - Phạm vi dự án của từng người dùng: chỉ dự án tham gia, dự án được chọn, hoặc tất cả;
 - Bảng tổng hợp quyền theo nhóm và vai trò;
 - Nhóm nhân viên; nghỉ phép và năng lực; quy tắc cảnh báo; thiết lập hệ thống;
+- Nhận diện thương hiệu: tên hiển thị, tên ngắn, logo (sáng, tối), biểu tượng ứng dụng, màu chủ đạo và màu nhấn có xem trước và tự kiểm độ tương phản; dùng cho trang đăng nhập khi chọn;
+- Đầu trang in theo kiểu doanh nghiệp (logo, tên, địa chỉ, mã số thuế) hoặc thể thức văn bản cơ quan nhà nước theo Nghị định 30/2020; áp cho bản in báo cáo, biểu mẫu, mục lục hồ sơ;
 - Nhật ký hệ thống: ai làm gì, khi nào; tìm kiếm, xuất, xem trước rồi xóa bản cũ có xác nhận;
 - Giám sát hệ thống: tình trạng các dịch vụ, hàng đợi, tiến trình xử lý nền, dung lượng tệp.
 

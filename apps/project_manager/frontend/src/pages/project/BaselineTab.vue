@@ -9,6 +9,7 @@ import { formatDate, formatDateTime } from "../../lib/format.js";
 import { slipText, slipTone } from "../../lib/gantt.js";
 import { toast } from "../../lib/toast.js";
 import { statusBadge, statusLabel } from "../../lib/work.js";
+import { vScrollRegion } from "../../lib/scrollRegion.js";
 
 // Baseline: copies of the plan to measure against. The table shows, task by task, how far the plan and the forecast have
 // moved from the chosen copy, worst first.
@@ -118,7 +119,7 @@ onMounted(load);
         <div class="card px-3 py-2"><dt class="text-xs text-ink-muted">Dự báo xong</dt><dd class="m-0 font-semibold">{{ formatDate(summary.forecast_end) || "—" }}</dd></div>
         <div class="card px-3 py-2"><dt class="text-xs text-ink-muted">So với baseline</dt><dd class="m-0">{{ compare.later }} việc lùi · {{ compare.earlier }} việc sớm · {{ compare.added }} việc mới</dd></div>
       </dl>
-      <div class="card table-wrap">
+      <div v-scroll-region class="card table-wrap">
         <table class="w-full min-w-[640px] text-left text-sm">
           <thead class="text-xs text-ink-muted">
             <tr class="border-b border-line"><th class="px-3 py-2 font-medium">Công việc</th><th class="px-3 py-2 font-medium">Baseline</th><th class="px-3 py-2 font-medium">Kế hoạch</th><th class="px-3 py-2 font-medium">Chênh kế hoạch</th><th class="px-3 py-2 font-medium">Dự báo</th><th class="px-3 py-2 font-medium">Trạng thái</th></tr>

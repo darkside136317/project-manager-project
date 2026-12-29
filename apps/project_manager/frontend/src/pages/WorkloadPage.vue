@@ -12,6 +12,7 @@ import { confirmAction } from "../lib/confirm.js";
 import { formatDate } from "../lib/format.js";
 import { CAPACITY_REASONS, LEVELS, cellClass, days, levelBadge, mondayOf, percent, shares, shiftWeeks, weekLabel } from "../lib/people.js";
 import { toast } from "../lib/toast.js";
+import { vScrollRegion } from "../lib/scrollRegion.js";
 
 // Khối lượng công việc: each person, week by week, the work of every running project against what they can give
 // (working days less leave, part time). Over 120 %: overloaded; overloaded by several projects: a conflict. The load
@@ -163,7 +164,7 @@ onMounted(async () => {
   <EmptyState v-else-if="!loading && !rows.length" icon="calendar-clock" title="Không có ai trong phạm vi xem"
               :text="onlyBusy ? 'Không ai bận hay quá tải trong các tuần này.' : 'Bạn xem được khối lượng của chính mình, tổ đội mình phụ trách, hoặc mọi người trong dự án bạn có quyền xem hiệu suất.'" />
 
-  <div v-else class="card overflow-x-auto">
+  <div v-else v-scroll-region class="card relative overflow-x-auto">
     <table class="w-full text-sm" :style="{ minWidth: `${200 + data.weeks.length * 96}px` }">
       <thead>
         <tr class="border-b border-line text-left text-xs text-ink-muted">
@@ -175,11 +176,12 @@ onMounted(async () => {
         <tr v-for="row in rows" :key="row.user" class="border-b border-line last:border-0" data-workload-row>
           <th scope="row" class="sticky left-0 z-10 bg-surface px-4 py-2 text-left font-medium">{{ row.full_name }}</th>
           <td v-for="week in row.weeks" :key="week.week" class="p-1">
-            <button type="button" class="w-full rounded-md px-2 py-1.5 text-center" :class="cellClass(week.level)"
-                    :aria-label="`${row.full_name}, tuần ${weekLabel(week.week)}: ${week.level}, cần ${days(week.demand)} trên ${days(week.capacity)} ngày công`"
+            <!-- the name read aloud is the visible figures with their meaning around them (WCAG 2.5.3) -->
+            <button type="button" class="relative w-full rounded-md px-2 py-1.5 text-center" :class="cellClass(week.level)"
                     data-workload-cell @click="openCell(row, week)">
+              <span class="sr-only">{{ row.full_name }}, tuần {{ weekLabel(week.week) }}: {{ week.level }},</span>
               <span class="block font-semibold">{{ week.capacity || week.demand ? percent(week.utilization) : "—" }}</span>
-              <span class="block text-[11px] opacity-80">{{ days(week.demand) }}/{{ days(week.capacity) }}</span>
+              <span class="block text-[11px]">{{ days(week.demand) }}/{{ days(week.capacity) }}<span class="sr-only"> ngày công</span></span>
             </button>
           </td>
         </tr>

@@ -6,6 +6,7 @@ import { boot } from "../../lib/boot.js";
 import { debounce } from "../../lib/format.js";
 import { toast } from "../../lib/toast.js";
 import { deadlineText, deadlineTone, groupCards } from "../../lib/work.js";
+import { vScrollRegion } from "../../lib/scrollRegion.js";
 
 // Kanban: the leaf tasks in their status columns. A card moves by drag and drop (desktop) or by its menu (phone);
 // finishing late work asks for the delay reason in the task panel, where the server's rule is explained.
@@ -76,7 +77,7 @@ onMounted(load);
   </div>
   <p v-if="more" class="mb-2 text-sm text-warning">Chỉ hiện 500 việc đầu tiên: hãy lọc bớt.</p>
 
-  <div class="flex snap-x gap-3 overflow-x-auto pb-3">
+  <div v-scroll-region="'Các cột Kanban'" class="flex snap-x gap-3 overflow-x-auto pb-3">
     <section v-for="column in columns" :key="column.status" class="flex w-72 shrink-0 snap-start flex-col rounded-xl bg-surface-muted p-2"
       :class="{ 'ring-2 ring-primary': over === column.status }" :aria-label="column.label"
       @dragover.prevent="over = column.status" @dragleave="over = ''" @drop.prevent="drop(column.status)">

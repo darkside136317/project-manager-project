@@ -77,7 +77,7 @@ watch(view, (value) => { if (value === "photos" && !photos.value.length) loadPho
       <form class="ml-auto flex min-w-0 flex-1 gap-2 sm:max-w-sm" role="search" @submit.prevent="search">
         <label class="sr-only" for="discussion-search">Tìm trong trao đổi và tài liệu</label>
         <input id="discussion-search" v-model="query" class="input" type="search" placeholder="Tìm trong trao đổi, tài liệu…" @search="search" />
-        <button class="btn" type="submit" :disabled="searching"><Icon :name="searching ? 'loader' : 'search'" :size="16" :spin="searching" /></button>
+        <button class="btn" type="submit" :disabled="searching" aria-label="Tìm"><Icon :name="searching ? 'loader' : 'search'" :size="16" :spin="searching" /></button>
       </form>
     </div>
 

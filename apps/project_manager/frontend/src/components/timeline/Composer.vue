@@ -174,13 +174,13 @@ onBeforeUnmount(() => photos.value.forEach((photo) => photo.preview && URL.revok
       <input ref="camera" class="hidden" type="file" accept="image/*" capture="environment" @change="onFiles" />
       <input ref="gallery" class="hidden" type="file" accept="image/*" multiple @change="onFiles" />
       <button type="button" class="btn btn-ghost px-2" :disabled="preparing || photos.length >= MAX_PHOTOS" @click="camera.click()">
-        <Icon name="camera" :size="16" /> <span class="hidden sm:inline">Chụp ảnh</span>
+        <Icon name="camera" :size="16" /> <span class="sr-only sm:not-sr-only">Chụp ảnh</span>
       </button>
       <button type="button" class="btn btn-ghost px-2" :disabled="preparing || photos.length >= MAX_PHOTOS" @click="gallery.click()">
-        <Icon name="image" :size="16" /> <span class="hidden sm:inline">Chọn ảnh</span>
+        <Icon name="image" :size="16" /> <span class="sr-only sm:not-sr-only">Chọn ảnh</span>
       </button>
       <button type="button" class="btn btn-ghost px-2" :aria-pressed="withPlace" :class="withPlace ? 'text-primary' : ''" title="Gắn vị trí của điện thoại vào ảnh không có sẵn vị trí" @click="togglePlace">
-        <Icon name="map-pin" :size="16" /> <span class="hidden sm:inline">{{ withPlace ? "Có vị trí" : "Vị trí" }}</span>
+        <Icon name="map-pin" :size="16" /> <span class="sr-only sm:not-sr-only">{{ withPlace ? "Có vị trí" : "Vị trí" }}</span>
       </button>
       <span v-if="preparing" class="text-xs text-ink-muted"><Icon name="loader" :size="14" spin /> Đang thu nhỏ ảnh…</span>
       <button type="submit" class="btn btn-primary ml-auto" :disabled="!canSend"><Icon name="send" :size="16" /> Gửi</button>
